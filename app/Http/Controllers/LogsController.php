@@ -55,6 +55,10 @@ class LogsController
                 $q->where('username', 'LIKE', '%' . $search . '%');
                 $q->orWhere('ip', 'LIKE', '%' . $search . '%');
                 $q->orWhere('media', 'LIKE', '%' . $search . '%');
+                $q->orWhere('description', 'LIKE', '%' . $search . '%');
+                $q->orWhere('browser', 'LIKE', '%' . $search . '%');
+                $q->orWhere('device_os', 'LIKE', '%' . $search . '%');
+                $q->orWhere('agent', 'LIKE', '%' . $search . '%');
 
                 if ($slugs) {
                     $q->orWhereIn('media', $slugs);
