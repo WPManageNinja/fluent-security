@@ -7,6 +7,7 @@ use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Hooks\Handlers\LoginSecurityHandler;
 use FluentAuth\App\Hooks\Handlers\TwoFaHandler;
 use FluentAuth\App\Services\AuthService;
+use FluentAuth\App\Services\TwoFa\AuthFactor;
 use FluentAuth\App\Services\TwoFa\TotpProvider;
 use FluentAuth\App\Services\TwoFa\TotpTwoFaMethod;
 use FluentAuth\App\Services\TwoFa\TwoFaService;
@@ -639,6 +640,75 @@ class TwoFaHandlerTest extends BaseTestCase
         }
 
         $this->assertFalse($seen, 'an ajax login has a browser behind it, and the filter is told so');
+    }
+
+    /**
+     * Signs the administrator in the way MagicLoginHandler::makeLogin() does: the mailbox
+     * is proven, the token flag is up, and the authenticator app is still owed.
+     */
+    private function asMagicLinkLoginOwingAnAuthenticatorApp(callable $fn)
+    {
+        $settings = Helper::getAuthSettings();
+        $settings['totp_2fa'] = 'yes';
+        $settings['totp_2fa_roles'] = ['administrator'];
+        update_option('__fls_auth_settings', $settings);
+        Helper::resetStatics();
+
+        TotpTwoFaMethod::activate($this->user, TotpProvider::generateSecret());
+
+        Helper::setSatisfiedFactors([AuthFactor::EMAIL]);
+        Helper::setTokenVerifiedLogin(true);
+
+        try {
+            return $fn();
+        } finally {
+            Helper::setTokenVerifiedLogin(false);
+        }
+    }
+
+    /**
+     * A magic link redeemed on xmlrpc.php or wp-cron.php is still a person following a
+     * link from their inbox. The unattended exemption exists for password clients with
+     * nobody at a keyboard, so it must not let the link stand in for the authenticator
+     * app the same link asks for on every other page.
+     *
+     * The filter forced true stands in for XML-RPC, as in the tests above, and also pins
+     * that a site answering it true cannot re-open the exemption for a mailed link.
+     */
+    public function testAMagicLinkOverAnUnattendedRequestIsNotLetPast()
+    {
+        $result = $this->asMagicLinkLoginOwingAnAuthenticatorApp(function () {
+            return $this->withUnattendedRequest(function () {
+                return $this->handler->maybeDenyHeadlessLogin($this->user);
+            });
+        });
+
+        $this->assertInstanceOf(\WP_Error::class, $result, 'a mailed link is never an unattended sign in');
+        $this->assertSame('fls_2fa_required', $result->get_error_code());
+        $this->assertNotNull($this->pendingRowFor($this->user), 'the authenticator challenge is raised for it');
+    }
+
+    /**
+     * The same rule at the other gate. wp-cron.php is not headless in cannotShowChallenge()
+     * terms, so this is the gate that stands between a link redeemed there and a session.
+     */
+    public function testAMagicLinkOverAnUnattendedRequestIsRedirectedToAChallenge()
+    {
+        $captured = $this->asMagicLinkLoginOwingAnAuthenticatorApp(function () {
+            return $this->captureRedirect(function () {
+                add_filter('fluent_auth/unattended_login_request', '__return_true');
+
+                try {
+                    $this->handler->maybe2FaRedirect($this->user);
+                } finally {
+                    remove_filter('fluent_auth/unattended_login_request', '__return_true');
+                }
+            });
+        });
+
+        $this->assertNotNull($captured, 'the challenge is raised for a mailed link');
+        $this->assertStringContainsString('fls_2fa_verify', $captured);
+        $this->assertNotNull($this->pendingRowFor($this->user));
     }
 
     /**
