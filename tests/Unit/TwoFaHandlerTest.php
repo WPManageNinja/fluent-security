@@ -667,12 +667,12 @@ class TwoFaHandlerTest extends BaseTestCase
     }
 
     /**
-     * A magic link redeemed on xmlrpc.php or wp-cron.php is still a person following a
-     * link from their inbox. The unattended exemption exists for password clients with
+     * A magic link redeemed on a request the plugin treats as unattended is still a
+     * person following a link from their inbox. The unattended exemption exists for password clients with
      * nobody at a keyboard, so it must not let the link stand in for the authenticator
      * app the same link asks for on every other page.
      *
-     * The filter forced true stands in for XML-RPC, as in the tests above, and also pins
+     * The filter forced true stands in for such a request, as in the tests above, and pins
      * that a site answering it true cannot re-open the exemption for a mailed link.
      */
     public function testAMagicLinkOverAnUnattendedRequestIsNotLetPast()
@@ -689,8 +689,8 @@ class TwoFaHandlerTest extends BaseTestCase
     }
 
     /**
-     * The same rule at the other gate. wp-cron.php is not headless in cannotShowChallenge()
-     * terms, so this is the gate that stands between a link redeemed there and a session.
+     * The same rule at the other gate, which is the one that decides for an unattended
+     * request that cannotShowChallenge() does not count as headless.
      */
     public function testAMagicLinkOverAnUnattendedRequestIsRedirectedToAChallenge()
     {
