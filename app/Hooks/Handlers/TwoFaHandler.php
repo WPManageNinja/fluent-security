@@ -1304,6 +1304,10 @@ class TwoFaHandler
      */
     private function isUnattendedRequest()
     {
+        if (Helper::isTokenVerifiedLogin()) {
+            return false;
+        }
+
         $unattended = (defined('XMLRPC_REQUEST') && XMLRPC_REQUEST)
             || (defined('WP_CLI') && WP_CLI)
             || wp_doing_cron();
