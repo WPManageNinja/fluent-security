@@ -712,6 +712,115 @@ class TwoFaHandlerTest extends BaseTestCase
     }
 
     /**
+     * Runs both gates the way wp_signon() reaches them on a magic-link sign in over an
+     * unattended request, and reports what each one did.
+     */
+    private function bothGatesForMagicLinkOnUnattendedRequest($user)
+    {
+        Helper::setSatisfiedFactors([AuthFactor::EMAIL]);
+        Helper::setTokenVerifiedLogin(true);
+
+        try {
+            $denied = $this->withUnattendedRequest(function () use ($user) {
+                return $this->handler->maybeDenyHeadlessLogin($user);
+            });
+
+            $redirect = $this->captureRedirect(function () use ($user) {
+                add_filter('fluent_auth/unattended_login_request', '__return_true');
+
+                try {
+                    $this->handler->maybe2FaRedirect($user);
+                } finally {
+                    remove_filter('fluent_auth/unattended_login_request', '__return_true');
+                }
+            });
+        } finally {
+            Helper::setTokenVerifiedLogin(false);
+        }
+
+        return [$denied, $redirect];
+    }
+
+    /**
+     * Nothing beyond the mailbox is owed, so a magic link still signs straight in
+     * wherever it is redeemed.
+     */
+    public function testAMagicLinkForAUserWithNoSecondFactorStillSignsInOverAnUnattendedRequest()
+    {
+        $subscriber = $this->factory->user->create_and_get(['role' => 'subscriber']);
+
+        [$denied, $redirect] = $this->bothGatesForMagicLinkOnUnattendedRequest($subscriber);
+
+        $this->assertSame($subscriber, $denied);
+        $this->assertNull($redirect);
+        $this->assertNull($this->pendingRowFor($subscriber));
+    }
+
+    /**
+     * An emailed code after a magic link is the same mailbox twice, so it is not asked
+     * for - on an unattended request as anywhere else.
+     */
+    public function testAMagicLinkForAnEmailCodeUserIsNotAskedForTheMailboxAgainOverAnUnattendedRequest()
+    {
+        $this->assertSame('yes', Helper::getSetting('email2fa'));
+
+        $mails = $this->mailsSentDuring(function () use (&$result) {
+            $result = $this->bothGatesForMagicLinkOnUnattendedRequest($this->user);
+        });
+
+        [$denied, $redirect] = $result;
+
+        $this->assertSame($this->user, $denied);
+        $this->assertNull($redirect);
+        $this->assertNull($this->pendingRowFor($this->user));
+        $this->assertSame([], $mails);
+    }
+
+    /**
+     * The documented XML-RPC trade still holds for a password client, including one
+     * whose account has an authenticator app: only a mailed link lost the exemption.
+     */
+    public function testAPasswordLoginWithAnAuthenticatorAppIsStillLetThroughOverAnUnattendedRequest()
+    {
+        $settings = Helper::getAuthSettings();
+        $settings['totp_2fa'] = 'yes';
+        $settings['totp_2fa_roles'] = ['administrator'];
+        update_option('__fls_auth_settings', $settings);
+        Helper::resetStatics();
+
+        TotpTwoFaMethod::activate($this->user, TotpProvider::generateSecret());
+
+        $this->assertFalse(Helper::isTokenVerifiedLogin());
+
+        $result = $this->withUnattendedRequest(function () {
+            return $this->handler->maybeDenyHeadlessLogin($this->user);
+        });
+
+        $this->assertSame($this->user, $result);
+        $this->assertNull($this->pendingRowFor($this->user));
+    }
+
+    /**
+     * Answering a challenge also raises the token flag. It is still accepted, because
+     * finishing a challenge is exempt from both gates before the unattended check.
+     */
+    public function testACorrectCodeIsStillAcceptedOverAnUnattendedRequest()
+    {
+        $issued = $this->issueCode();
+
+        add_filter('fluent_auth/unattended_login_request', '__return_true');
+
+        try {
+            $response = $this->verify($issued['code'], $issued['hash']);
+        } finally {
+            remove_filter('fluent_auth/unattended_login_request', '__return_true');
+        }
+
+        $this->assertArrayHasKey('redirect', $response);
+        $this->assertSame('used', $this->hashRow($issued['hash'])->status);
+    }
+
+    /**
      * REST is the other half of the policy, and it goes the other way: the login is
      * refused, because an application password is the supported way for a client to hold
      * a session. What it must not do is mail a code - a challenge raised for a caller
