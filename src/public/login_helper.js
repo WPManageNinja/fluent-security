@@ -294,13 +294,22 @@ function resetTurnstile(scope) {
  * A control that switches forms sits inside the part it hides, so the browser drops
  * focus to the page and the next Tab continues from where that control was. Coming
  * back from registration, that is past the login form, which comes first in the markup.
+ *
+ * Each field is tried rather than checked, because the browser already refuses focus to
+ * a hidden, disabled or inert one, including whatever another plugin prints through
+ * login_form_top. A field Tab skips, the usual honeypot, is passed over.
  */
 function focusFirstField(scope) {
     const fields = scope.querySelectorAll('input, select');
 
     for (let i = 0; i < fields.length; i++) {
-        if (fields[i].getClientRects().length) {
-            fields[i].focus();
+        if (fields[i].tabIndex < 0) {
+            continue;
+        }
+
+        fields[i].focus();
+
+        if (document.activeElement === fields[i]) {
             return;
         }
     }

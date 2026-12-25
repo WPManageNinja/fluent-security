@@ -14,7 +14,8 @@ const source = fs.readFileSync(path.join(root, 'src/public/login_helper.js'), 'u
  * getClientRects() is empty, as in a browser, for a hidden input (the user agent
  * stylesheet gives it display:none), for anything under `hide` or an inline display:none,
  * and for the children of #loginform.showing_magic_form other than #fls_magic_login
- * (magic_url.scss). Selectors cover the forms the file uses on this path: tag, #id,
+ * (magic_url.scss). focus() refuses those and disabled fields, and accepts tabindex -1,
+ * as a browser does. Selectors cover the forms the file uses on this path: tag, #id,
  * .class, compounds of those, descendants and comma lists.
  */
 class FakeElement {
@@ -23,7 +24,8 @@ class FakeElement {
         this.tagName = tag.toUpperCase();
         this.id = attrs.id || '';
         this.type = attrs.type || '';
-        this.disabled = false;
+        this.disabled = !!attrs.disabled;
+        this.tabIndex = attrs.tabindex === undefined ? 0 : attrs.tabindex;
         this.style = {display: attrs.display || ''};
         this.dataset = {};
         this.children = [];
@@ -67,7 +69,7 @@ class FakeElement {
     }
 
     focus() {
-        if (this.getClientRects().length) {
+        if (this.getClientRects().length && !this.disabled) {
             this.ownerDocument.activeElement = this;
         }
     }
@@ -143,7 +145,7 @@ class FakeElement {
  * sit in a <p> directly inside their wrapper, which is what parentNode.parentNode hides.
  * With magic login on, its block is printed inside #loginform (login_form_bottom).
  */
-function renderAuthForm({magic = false, magicPrimary = false, signupFields} = {}) {
+function renderAuthForm({magic = false, magicPrimary = false, signupFields, loginFormTop = []} = {}) {
     const document = {
         readyState: 'complete',
         activeElement: null,
@@ -159,6 +161,7 @@ function renderAuthForm({magic = false, magicPrimary = false, signupFields} = {}
     document.activeElement = document.body;
 
     const loginForm = el('form', {id: 'loginform'},
+        ...loginFormTop.map(({tag, ...attrs}) => el(tag, attrs)),
         el('input', {type: 'hidden'}),
         el('p', {}, el('input', {id: 'user_login', type: 'text'})),
         el('p', {}, el('input', {id: 'user_pass', type: 'password'})),
@@ -297,4 +300,22 @@ test('guard: opening the magic form on page load leaves focus where it was', () 
 
     assert.equal(document.activeElement.tagName, 'BODY');
     assert.ok(document.getElementById('fls_magic_logon').getClientRects().length);
+});
+
+test('a disabled field another plugin prints above Username is passed over', () => {
+    const document = renderAuthForm({loginFormTop: [{tag: 'input', id: 'other_plugin_code', type: 'text', disabled: true}]});
+
+    press(document, '#fls_show_signup');
+    press(document, '#fls_show_login');
+
+    assert.equal(document.activeElement.id, 'user_login');
+});
+
+test('a honeypot that Tab skips is passed over', () => {
+    const document = renderAuthForm({loginFormTop: [{tag: 'input', id: 'other_plugin_honeypot', type: 'text', tabindex: -1}]});
+
+    press(document, '#fls_show_signup');
+    press(document, '#fls_show_login');
+
+    assert.equal(document.activeElement.id, 'user_login');
 });
