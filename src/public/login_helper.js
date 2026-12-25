@@ -291,6 +291,22 @@ function resetTurnstile(scope) {
 }
 
 /**
+ * A control that switches forms sits inside the part it hides, so the browser drops
+ * focus to the page and the next Tab continues from where that control was. Coming
+ * back from registration, that is past the login form, which comes first in the markup.
+ */
+function focusFirstField(scope) {
+    const fields = scope.querySelectorAll('input, select');
+
+    for (let i = 0; i < fields.length; i++) {
+        if (fields[i].getClientRects().length) {
+            fields[i].focus();
+            return;
+        }
+    }
+}
+
+/**
  * Posts one of the plugin's own forms to admin-ajax and routes the reply. `callback`
  * takes over the success case where a form needs something other than handleSuccess().
  */
@@ -1028,6 +1044,10 @@ function initMagicLogin(passkeyButtonShowing) {
         showMagic.addEventListener('click', (e) => {
             e.preventDefault();
             openMagic();
+
+            if (logon) {
+                logon.focus();
+            }
         });
     }
 
@@ -1051,6 +1071,10 @@ function initMagicLogin(passkeyButtonShowing) {
 
             if (password) {
                 password.disabled = false;
+            }
+
+            if (loginForm) {
+                focusFirstField(loginForm);
             }
         });
     }
@@ -1317,6 +1341,7 @@ function initShortcodeForms() {
             shown.classList.toggle('hide');
             // Rendered while hidden, and its token may have run out since.
             resetTurnstile(shown);
+            focusFirstField(shown);
         });
     });
 }
