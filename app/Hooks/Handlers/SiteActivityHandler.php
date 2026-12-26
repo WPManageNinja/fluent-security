@@ -48,6 +48,30 @@ class SiteActivityHandler
          */
         add_filter('upgrader_pre_install', [$this, 'rememberVersionBeforeUpdate'], 10, 2);
         add_action('upgrader_process_complete', [$this, 'recordUpdates'], 10, 2);
+
+        add_action('fluent_auth/after_creating_user', [$this, 'recordSignup'], 10, 1);
+    }
+
+    /**
+     * An account somebody made for themselves, through one of our forms or a social login.
+     *
+     * @param int $userId
+     * @return void
+     */
+    public function recordSignup($userId)
+    {
+        $user = get_user_by('ID', $userId);
+
+        if (!$user) {
+            return;
+        }
+
+        $media = Helper::getLoginMedia();
+
+        $this->write('account_created', $media === 'web'
+            ? __('Filled in the sign-up form.', 'fluent-security')
+            /* translators: %s: a social login service, such as Google */
+            : sprintf(__('Signed up with %s.', 'fluent-security'), Helper::getLoginMediaLabel($media)), $user);
     }
 
     /**
@@ -240,11 +264,15 @@ class SiteActivityHandler
     /**
      * @param string $event
      * @param string $description
+     * @param \WP_User|null $user Who did it, when that is not whoever is signed in.
      * @return void
      */
-    private function write($event, $description)
+    private function write($event, $description, $user = null)
     {
-        $user = function_exists('wp_get_current_user') ? wp_get_current_user() : null;
+        if (!$user) {
+            $user = function_exists('wp_get_current_user') ? wp_get_current_user() : null;
+        }
+
         $agent = $this->getUserAgent();
 
         $data = [

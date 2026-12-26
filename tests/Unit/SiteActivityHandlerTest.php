@@ -4,6 +4,7 @@ namespace FluentAuth\Tests\Unit;
 
 use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Hooks\Handlers\SiteActivityHandler;
+use FluentAuth\App\Services\AuthService;
 
 /**
  * Plugins going on and off, on the record.
@@ -274,5 +275,39 @@ class SiteActivityHandlerTest extends BaseTestCase
         $this->handler->recordActivation(str_repeat('a', 500) . '/plugin.php');
 
         $this->assertLessThanOrEqual(255, strlen($this->rows()[0]->description));
+    }
+
+    /** Through registerNewUser() itself: the plugin's own hook is what has to hear it. */
+    public function test_a_sign_up_through_a_form_is_recorded_under_the_new_account()
+    {
+        $userId = AuthService::registerNewUser('newmember', 'newmember@example.test', 'Str0ng!pass', ['__validated' => true]);
+
+        $rows = $this->rows();
+        $this->assertCount(1, $rows);
+        $this->assertSame('site_activity', $rows[0]->status);
+        $this->assertSame('account_created', $rows[0]->media);
+        $this->assertSame('newmember', $rows[0]->username);
+        $this->assertSame((int)$userId, (int)$rows[0]->user_id);
+        $this->assertSame('Filled in the sign-up form.', $rows[0]->description);
+        $this->assertSame('Account created', Helper::getLoginMediaLabel($rows[0]->media));
+    }
+
+    public function test_a_social_sign_up_names_the_service()
+    {
+        update_option('users_can_register', 1);
+
+        $user = AuthService::doUserAuth(['email' => 'social@example.test', 'full_name' => 'Social Member'], 'google');
+
+        $rows = $this->rows();
+        $this->assertSame(['account_created', 'google'], wp_list_pluck($rows, 'media'), 'the sign-up, then the sign-in');
+        $this->assertSame($user->user_login, $rows[0]->username);
+        $this->assertSame('Signed up with Google.', $rows[0]->description);
+    }
+
+    public function test_an_account_made_by_other_code_is_left_alone()
+    {
+        $this->factory->user->create(['user_login' => 'made-elsewhere']);
+
+        $this->assertCount(0, $this->rows());
     }
 }
