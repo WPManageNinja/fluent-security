@@ -2,6 +2,7 @@
 
 namespace FluentAuth\App\Hooks\Handlers;
 
+use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Services\TwoFa\DeviceRequirement;
 use FluentAuth\App\Services\TwoFa\PasskeyTwoFaMethod;
 use FluentAuth\App\Services\TwoFa\TotpTwoFaMethod;
@@ -119,6 +120,7 @@ class TotpNudgeHandler
             return;
         }
 
+        Helper::keepOutOfPageCache();
         wp_safe_redirect(TotpSetupPageHandler::getUrl($this->currentUrl(), true));
         exit();
     }
