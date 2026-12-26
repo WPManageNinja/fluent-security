@@ -96,6 +96,40 @@ class PasswordResetEnumerationTest extends BaseTestCase
     }
 
     /**
+     * Wordfence redirects an unknown account to wp-login.php from `lostpassword_post`.
+     */
+    private function redirectUnknownAccounts()
+    {
+        add_action('lostpassword_post', function ($errors, $user) {
+            if (!$user && wp_safe_redirect('wp-login.php?checkemail=confirm')) {
+                throw new \WPDieException('redirected');
+            }
+        }, 1, 2);
+    }
+
+    public function testARedirectFromAnotherPluginGetsTheSameAnswer()
+    {
+        $this->redirectUnknownAccounts();
+
+        $real = $this->requestReset('real@example.test');
+        $fake = $this->requestReset('nobody@example.test');
+
+        $this->assertNotEmpty($real['message']);
+        $this->assertSame($real, $fake);
+    }
+
+    public function testAProbeAnotherPluginRedirectsIsStillRateLimited()
+    {
+        $this->redirectUnknownAccounts();
+
+        for ($i = 0; $i < 8; $i++) {
+            $response = $this->requestReset('nobody@example.test');
+        }
+
+        $this->assertStringContainsString('too many attempts', strtolower($response['message']));
+    }
+
+    /**
      * Unknown accounts write a row with no user_id. The column has to be omitted, not
      * set to '' or null - the query builder sends both as an empty string, which a
      * BIGINT column rejects outright under MySQL strict mode.
