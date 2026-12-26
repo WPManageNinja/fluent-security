@@ -101,7 +101,9 @@ class PasswordResetEnumerationTest extends BaseTestCase
     private function redirectUnknownAccounts()
     {
         add_action('lostpassword_post', function ($errors, $user) {
-            if (!$user && wp_safe_redirect('wp-login.php?checkemail=confirm')) {
+            if (!$user) {
+                wp_safe_redirect('wp-login.php?checkemail=confirm');
+                // Stands in for the exit that follows it in Wordfence.
                 throw new \WPDieException('redirected');
             }
         }, 1, 2);

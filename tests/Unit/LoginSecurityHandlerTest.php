@@ -507,6 +507,7 @@ class LoginSecurityHandlerTest extends BaseTestCase
             $blocks[] = $data;
         });
 
+        $_SERVER['HTTP_USER_AGENT'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
         $this->seedFailedAttempts(6);
 
         (new LoginSecurityHandler())->maybeBlockAppPasswordAuth(true);
@@ -516,6 +517,7 @@ class LoginSecurityHandlerTest extends BaseTestCase
         $this->assertSame(Helper::getIp(), $blocks[0]['ip']);
         $this->assertSame('admin', $blocks[0]['username']);
         $this->assertSame('app_password', $blocks[0]['media']);
+        $this->assertSame('windows', $blocks[0]['device_os']);
     }
 
     /**

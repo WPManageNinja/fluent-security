@@ -496,6 +496,7 @@ class MagicLoginTest extends BaseTestCase
     public function testAnAllowedAddressGetsMoreLinksButNotUnlimited()
     {
         $spend = new \ReflectionMethod(MagicLoginHandler::class, 'recordMagicProbe');
+        $spend->setAccessible(true);
 
         for ($i = 0; $i < 5; $i++) {
             $spend->invoke($this->handler);
@@ -506,10 +507,11 @@ class MagicLoginTest extends BaseTestCase
         $this->assertNotWPError(IpRules::save(['allow' => ['198.51.100.20'], 'block' => []]));
         $this->assertSame('Check your inbox', $this->magicFormReply('nobody_here_zz9')['heading']);
 
-        while ($this->countRecent() < 50) {
+        while ($this->countRecent() < 49) {
             $spend->invoke($this->handler);
         }
 
+        $this->assertSame('Check your inbox', $this->magicFormReply('nobody_here_zz9')['heading']);
         $this->assertStringContainsString('Too many tries', $this->magicFormReply('nobody_here_zz9')['message']);
     }
 
