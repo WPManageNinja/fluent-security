@@ -553,11 +553,9 @@ class RecoveryService
      */
     public static function log($action, $description)
     {
-        global $wpdb;
-
         $user = wp_get_current_user();
 
-        $wpdb->insert("{$wpdb->prefix}fls_auth_logs", [
+        Helper::insertLog([
             'username'    => $user ? $user->user_login : '',
             'user_id'     => $user ? $user->ID : null,
             'ip'          => Helper::getIp(),

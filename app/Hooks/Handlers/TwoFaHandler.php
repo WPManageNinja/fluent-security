@@ -502,12 +502,13 @@ class TwoFaHandler
             ], 422);
         }
 
-        $lockedMinutes = $this->wrongCodeLockMinutes($user);
+        $isCodeGuess = $method->isCodeGuess($_REQUEST);
+        $lockedMinutes = $isCodeGuess ? $this->wrongCodeLockMinutes($user) : 0;
 
         if ($lockedMinutes) {
             wp_send_json([
                 /* translators: %d: minutes */
-                'message' => sprintf(__('Too many tries. Please wait %d minutes and try again.', 'fluent-security'), $lockedMinutes)
+                'message' => sprintf(__('Too many wrong codes. Please wait %d minutes, then sign in again.', 'fluent-security'), $lockedMinutes)
             ], 422);
         }
 
@@ -554,7 +555,7 @@ class TwoFaHandler
         }
 
         if (!$verified) {
-            $this->recordFailedAttempt($logHash, $user, $method);
+            $this->recordFailedAttempt($logHash, $user, $method, $isCodeGuess);
 
             $message = $this->isNewestOfSeveralEmailChallenges($logHash, $method)
                 ? __('That code is not correct. If you got more than one email, use the code from the newest one.', 'fluent-security')
@@ -1417,6 +1418,10 @@ class TwoFaHandler
      */
     private function wrongCodeLockMinutes($user)
     {
+        if (!Helper::isLoginSecurityEnabled()) {
+            return 0;
+        }
+
         $limit = (int)Helper::getSetting('login_try_limit', 5);
         $minutes = (int)Helper::getSetting('login_try_timing', 30);
 
@@ -1447,9 +1452,10 @@ class TwoFaHandler
      * @param $logHash object
      * @param $user \WP_User
      * @param $method \FluentAuth\App\Services\TwoFa\BaseTwoFaMethod
+     * @param $isCodeGuess bool
      * @return void
      */
-    private function recordFailedAttempt($logHash, $user, $method)
+    private function recordFailedAttempt($logHash, $user, $method, $isCodeGuess)
     {
         // Burn the challenge once the cap is reached, it must not stay guessable.
         if ($logHash->used_count >= self::MAX_VERIFY_ATTEMPTS) {
@@ -1470,7 +1476,7 @@ class TwoFaHandler
         Helper::setLoginMedia($method->getLoginMedia());
 
         do_action('wp_login_failed', $user->user_login, new \WP_Error(
-            self::WRONG_CODE_ERROR,
+            $isCodeGuess ? self::WRONG_CODE_ERROR : 'fls_invalid_2fa_proof',
             __('That code is not correct.', 'fluent-security')
         ));
     }

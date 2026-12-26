@@ -203,6 +203,19 @@ abstract class BaseTwoFaMethod
     abstract public function verifyProof($user, $logHash, $request);
 
     /**
+     * Whether this submission is a code somebody could be guessing.
+     *
+     * The limit on wrong codes covers only these.
+     *
+     * @param $request array
+     * @return bool
+     */
+    public function isCodeGuess($request)
+    {
+        return true;
+    }
+
+    /**
      * The JSON a completed sign in answers with.
      *
      * Almost every method wants exactly one thing here - where to go next - and takes

@@ -9,6 +9,7 @@ use FluentAuth\App\Hooks\Handlers\TwoFaHandler;
 use FluentAuth\App\Services\AuthService;
 use FluentAuth\App\Services\IpRules;
 use FluentAuth\App\Services\TwoFa\AuthFactor;
+use FluentAuth\App\Services\TwoFa\EnrollmentTwoFaMethod;
 use FluentAuth\App\Services\TwoFa\TotpProvider;
 use FluentAuth\App\Services\TwoFa\TotpTwoFaMethod;
 use FluentAuth\App\Services\TwoFa\TwoFaService;
@@ -1738,6 +1739,47 @@ class TwoFaHandlerTest extends BaseTestCase
 
         $this->wrongCodeRows(1);
         $this->assertStringContainsString('30 minutes', $this->verify($issued['code'], $issued['hash'])['message']);
+    }
+
+    public function testTurningLoginSecurityOffInCodeTurnsTheCodeLimitOffToo()
+    {
+        $this->wrongCodeRows(20);
+        $issued = $this->issueCode();
+
+        add_filter('fluent_auth/login_security_enabled', '__return_false');
+
+        try {
+            $this->assertArrayHasKey('redirect', $this->verify($issued['code'], $issued['hash']));
+        } finally {
+            remove_filter('fluent_auth/login_security_enabled', '__return_false');
+        }
+    }
+
+    /* The secret is on the page during setup, so earlier wrong codes say nothing about it. */
+    public function testWrongCodesDoNotBlockSettingUpARequiredApp()
+    {
+        $settings = Helper::getAuthSettings();
+        $settings['totp_2fa'] = 'yes';
+        $settings['totp_2fa_roles'] = ['administrator'];
+        $settings['totp_required_roles'] = ['administrator'];
+        update_option('__fls_auth_settings', $settings);
+        Helper::resetStatics();
+        TwoFaService::resetMethods();
+
+        $this->wrongCodeRows(20);
+        $method = new EnrollmentTwoFaMethod();
+        $issued = $this->handler->sendAndGet2FaConfirmFormUrl($this->user, 'both', '', $method);
+        $method->renderForm(['login_hash' => $issued['login_hash']]);
+
+        $secret = TotpTwoFaMethod::getPendingSecret($this->user->ID);
+        $_REQUEST['fls_enroll_code'] = TotpProvider::getCodeForCounter($secret, (int)floor(time() / TotpProvider::PERIOD));
+
+        try {
+            $this->assertArrayHasKey('redirect', $this->verify('', $issued['login_hash']));
+        } finally {
+            unset($_REQUEST['fls_enroll_code']);
+            TwoFaService::resetMethods();
+        }
     }
 
     public function testAnAllowedAddressGetsMoreCodeTriesButNotUnlimited()

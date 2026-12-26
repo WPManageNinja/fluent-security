@@ -426,6 +426,14 @@ class EnrollmentTwoFaMethod extends BaseTwoFaMethod
     }
 
     /**
+     * Setting up shows the secret on the page, so there is nothing to guess.
+     */
+    public function isCodeGuess($request)
+    {
+        return false;
+    }
+
+    /**
      * Pairs the app, and only then lets the login finish.
      *
      * @param $user \WP_User

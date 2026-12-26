@@ -381,30 +381,6 @@ class LoginSecurityHandler
     }
 
     /**
-     * Writes a log row, cutting every value to what its column can hold.
-     *
-     * $wpdb refuses the whole row when one value does not fit, and the attempt limits count
-     * these rows. The browser name comes from the visitor and the reason can come from
-     * another plugin or a translation, so neither length is ours to assume.
-     *
-     * @param array $data
-     * @return int the row's id, 0 when it could not be written
-     */
-    private function insertLog($data)
-    {
-        global $wpdb;
-
-        $table = $wpdb->prefix . 'fls_auth_logs';
-
-        foreach ($data as $column => $value) {
-            $value = $wpdb->strip_invalid_text_for_column($table, $column, $value);
-            $data[$column] = is_wp_error($value) ? '' : $value;
-        }
-
-        return $wpdb->insert($table, $data) ? (int)$wpdb->insert_id : 0;
-    }
-
-    /**
      * @param $user \WP_User | \WP_Error
      * @param $username
      * @param $password
@@ -605,7 +581,7 @@ class LoginSecurityHandler
             }
 
             // Just log here
-            $this->insertLog($logData);
+            Helper::insertLog($logData);
 
             return $errors;
         }
@@ -690,7 +666,7 @@ class LoginSecurityHandler
             $data['user_id'] = $user->ID;
         }
 
-        $this->insertLog($data);
+        Helper::insertLog($data);
 
         $this->failedLogged[self::attemptPath($media)] = true;
     }
@@ -760,7 +736,7 @@ class LoginSecurityHandler
             'user_id'     => $user->ID
         ];
 
-        $this->insertLog($data);
+        Helper::insertLog($data);
 
         do_action('fluent_auth/user_login_success', $user);
 
@@ -931,7 +907,7 @@ class LoginSecurityHandler
                 continue;
             }
 
-            $this->insertLog([
+            Helper::insertLog([
                 'username'    => $user->user_login,
                 'created_at'  => current_time('mysql'),
                 'updated_at'  => current_time('mysql'),
@@ -1048,7 +1024,7 @@ class LoginSecurityHandler
             $data['user_id'] = $user->ID;
         }
 
-        $rowId = $this->insertLog($data);
+        $rowId = Helper::insertLog($data);
 
         $this->failedLogged[self::attemptPath($media)] = true;
 

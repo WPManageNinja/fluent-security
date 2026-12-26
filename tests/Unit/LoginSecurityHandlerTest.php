@@ -4,6 +4,8 @@ namespace FluentAuth\Tests\Unit;
 
 use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Hooks\Handlers\LoginSecurityHandler;
+use FluentAuth\App\Services\AppPasswords;
+use FluentAuth\App\Services\Recovery\RecoveryService;
 
 /**
  * The login attempt limit, and the separate count for Basic-auth application passwords,
@@ -610,6 +612,16 @@ class LoginSecurityHandlerTest extends BaseTestCase
             $this->handler->logAuthSuccess($user->user_login, $user);
             $this->assertSame(1, (int)$this->countRows('success'));
         });
+    }
+
+    /* 100 letters of Bangla are 300 bytes, and the description column holds 255. */
+    public function testATranslatedDescriptionDoesNotCostARecoveryOrAppPasswordRow()
+    {
+        RecoveryService::log('probe_recovery', str_repeat('ব', 100));
+        (new \ReflectionMethod(AppPasswords::class, 'log'))->invoke(null, $this->factory->user->create_and_get(), ['name' => str_repeat('ব', 100)]);
+
+        $this->assertNotNull(flsDb()->table('fls_auth_logs')->where('media', 'probe_recovery')->first());
+        $this->assertNotNull(flsDb()->table('fls_auth_logs')->where('media', 'app_password_revoked')->first());
     }
 
     private function withAgent($agent, callable $fn)
