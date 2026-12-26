@@ -84,7 +84,7 @@ class BaselineCheck extends Check
                     $files += (int)$change['count'];
                     $details[] = sprintf(
                         /* translators: 1: an extension name, 2: number of further files */
-                        __('%1$s — and %2$s more files', 'fluent-security'),
+                        __('%1$s (%2$s more files)', 'fluent-security'),
                         $row->label,
                         number_format_i18n((int)$change['count'])
                     );

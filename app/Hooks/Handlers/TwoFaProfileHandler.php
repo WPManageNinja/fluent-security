@@ -429,9 +429,9 @@ class TwoFaProfileHandler
             <p class="fls2fa__hint fls2fa__hint--warn">
                 <?php
                 if (!$context['is_self']) {
-                    esc_html_e('Not in use yet: a lone passkey is not asked for at sign-in until this account has a second way in.', 'fluent-security');
+                    esc_html_e('Not in use yet. This account needs another way to sign in before the passkey is asked for.', 'fluent-security');
                 } else {
-                    esc_html_e('Not in use yet. A lone passkey would lock you out of the account if the device were lost, so it is not asked for until there is a way back in behind it.', 'fluent-security');
+                    esc_html_e('Not in use yet. If you lost this device you would be locked out, so set up another way to sign in first.', 'fluent-security');
 
                     echo ' ';
 

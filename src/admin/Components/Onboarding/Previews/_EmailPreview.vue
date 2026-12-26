@@ -117,7 +117,7 @@ export default {
             </dl>
 
             <p class="fls_onb_mail_tail">
-                {{ $t('If this was not you, change the password on that account now.') }}
+                {{ $t('If you do not recognise this sign-in, change the password on that account now.') }}
             </p>
         </div>
 

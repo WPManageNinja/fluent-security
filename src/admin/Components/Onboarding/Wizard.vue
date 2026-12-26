@@ -191,7 +191,7 @@ export default {
                     this.scrollUp();
                 })
                 .catch(error => {
-                    this.error = (error && error.message) || this.$t('Something is wrong!');
+                    this.error = (error && error.message) || this.$t('Your settings could not be saved. Please try again.');
                 })
                 .finally(() => {
                     this.saving = false;

@@ -104,6 +104,8 @@ class Helper
 
         $defaults = [
             'disable_xmlrpc'          => 'no',
+            // Goes further than `disable_xmlrpc`, and only applies while that is on.
+            'block_xmlrpc_file'       => 'no',
             'disable_app_login'       => 'no',
             'login_try_limit'         => 5,
             'login_try_timing'        => 30,

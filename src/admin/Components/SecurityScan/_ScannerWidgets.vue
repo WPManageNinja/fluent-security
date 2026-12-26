@@ -250,7 +250,7 @@ export default {
                 });
         },
         resetIgnores() {
-            this.$confirm(this.$t('Are you sure you want to reset the ignored files and folders?'), {
+            this.$confirm(this.$t('Clear the ignore list? The next scan will report those files and folders again. The files themselves are not changed.'), {
                 type: 'warning',
                 showCancelButton: true,
                 cancelButtonText: this.$t('Cancel'),

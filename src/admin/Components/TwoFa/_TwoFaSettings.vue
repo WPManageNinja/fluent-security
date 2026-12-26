@@ -111,7 +111,7 @@ export default {
             left to be inferred from role pickers that look alike.
         -->
         <p class="fls_2fa_lede">
-            {{ $t('Switch on the methods this site offers, then choose who must hold one. Each method names the roles it applies to; the last block names the roles that cannot sign in without one.') }}
+            {{ $t('Turn on the sign-in methods you want to offer, and pick the roles for each one. Under "Make it required", pick the roles that must use one.') }}
         </p>
 
         <div class="fls_2fa_method" :class="{'fls_2fa_method_on': settings.totp_2fa === 'yes'}">
@@ -223,7 +223,7 @@ export default {
                 <div>
                     <strong>{{ $t('Make it required') }}</strong>
                     <p>
-                        {{ $t('Users in these roles cannot sign in until they have set one up. Leave it empty and it stays optional for everyone.') }}
+                        {{ $t('Users in these roles must pass a second step to sign in. Leave it empty and it stays optional for everyone.') }}
                     </p>
                 </div>
             </div>
@@ -291,9 +291,7 @@ export default {
                 </p>
 
                 <p v-if="requirementEnforceable && requiredRoleTitles.length && emailCanSatisfy" class="fls_2fa_note">
-                    <!-- translators: %s is a comma-separated list of user role names -->
-                    {{ $t('%s already get an emailed code, so nothing changes for them. Choose the first option to make them set up a passkey or the app instead.', requiredRoleTitles.join(', '))
-                    }}
+                    {{ $t('Nothing changes for users who already get an emailed code. Choose the first option to make everyone in these roles set up a passkey or the app.') }}
                 </p>
 
                 <!--

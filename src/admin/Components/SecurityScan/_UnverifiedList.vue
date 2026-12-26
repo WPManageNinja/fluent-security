@@ -244,7 +244,7 @@ export default {
 <template>
     <div class="fls_dcard" v-loading="busy">
         <div class="fls_dcard_head">
-            <h2>{{ $t('Premium & Custom Extensions') }}</h2>
+            <h2>{{ $t('Premium & Custom Plugins and Themes') }}</h2>
             <!-- translators: %s is the number of premium or custom plugins and themes -->
             <span class="fls_dcard_meta">{{ $_n('%s with no official copy', '%s with no official copy', items.length) }}</span>
         </div>
