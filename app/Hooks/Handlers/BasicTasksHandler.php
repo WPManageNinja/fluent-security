@@ -17,6 +17,8 @@ class BasicTasksHandler
         add_filter('xmlrpc_enabled', [$this, 'maybeDisableXmlRpc']);
         add_filter('xmlrpc_methods', [$this, 'maybeRemovePingbackMethods']);
         add_filter('wp_headers', [$this, 'maybeRemovePingbackHeader']);
+        // After Activator::maybeMigrateSettings() at 1.
+        add_action('plugins_loaded', [$this, 'maybeBlockXmlRpcFile'], 2);
 
         // Maybe disable List Users REST
         add_filter('rest_user_query', [$this, 'maybeInterceptRestUserQuery']);
@@ -146,6 +148,34 @@ class BasicTasksHandler
         }
 
         return $status;
+    }
+
+    /**
+     * Refuses the whole request, which `xmlrpc_enabled` cannot: core reads that filter when
+     * the XML-RPC server starts, after every plugin has loaded and run. wp_die() is no use
+     * here, because its XML-RPC handler prints nothing until that server exists.
+     *
+     * @return void
+     */
+    public function maybeBlockXmlRpcFile()
+    {
+        if (!$this->isBlockedXmlRpcFileRequest()) {
+            return;
+        }
+
+        status_header(403);
+        nocache_headers();
+        exit(esc_html__('XML-RPC is blocked on this site.', 'fluent-security'));
+    }
+
+    /**
+     * @return bool
+     */
+    public function isBlockedXmlRpcFileRequest()
+    {
+        return defined('XMLRPC_REQUEST') && XMLRPC_REQUEST
+            && Helper::getSetting('disable_xmlrpc') === 'yes'
+            && Helper::getSetting('block_xmlrpc_file') === 'yes';
     }
 
     /**

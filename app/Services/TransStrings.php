@@ -252,12 +252,13 @@ class TransStrings
             /* translators: %s is an IP address */
             'Block %s' => __('Block %s', 'fluent-security'),
             'Block IP' => __('Block IP', 'fluent-security'),
-            'Block XML-RPC requests' => __('Block XML-RPC requests', 'fluent-security'),
+            'Block XML-RPC logins and pingbacks' => __('Block XML-RPC logins and pingbacks', 'fluent-security'),
             /* translators: %s is an IP address */
             'Block all sign-ins from %s? Anyone else sharing this address will be blocked too. You can undo this under IP Rules.' => __('Block all sign-ins from %s? Anyone else sharing this address will be blocked too. You can undo this under IP Rules.', 'fluent-security'),
             /* translators: %1$s is a number field for failed attempts, %2$s a number field for minutes */
             'Block an IP address after %1$s failed attempts within %2$s minutes' => __('Block an IP address after %1$s failed attempts within %2$s minutes', 'fluent-security'),
             'Block application passwords' => __('Block application passwords', 'fluent-security'),
+            'Block the xmlrpc.php file completely' => __('Block the xmlrpc.php file completely', 'fluent-security'),
             'Blocked' => __('Blocked', 'fluent-security'),
             'Blocked addresses' => __('Blocked addresses', 'fluent-security'),
             'Body' => __('Body', 'fluent-security'),
@@ -1006,6 +1007,7 @@ class TransStrings
             'Step %1$s of %2$s' => __('Step %1$s of %2$s', 'fluent-security'),
             'Stop bots from signing up, logging in and asking for password resets.' => __('Stop bots from signing up, logging in and asking for password resets.', 'fluent-security'),
             'Stop treating as expected' => __('Stop treating as expected', 'fluent-security'),
+            'Stops every request to this file. Leave it off if you use Jetpack or WooPayments.' => __('Stops every request to this file. Leave it off if you use Jetpack or WooPayments.', 'fluent-security'),
             'Strict' => __('Strict', 'fluent-security'),
             'Strong' => __('Strong', 'fluent-security'),
             'Strongest' => __('Strongest', 'fluent-security'),

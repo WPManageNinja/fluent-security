@@ -692,8 +692,10 @@ class TwoFaHandler
          * An application password over XML-RPC comes through this chain too. It is the
          * one credential built to skip interactive factors; whether a site allows them
          * at all is `disable_app_login`, not this.
+         *
+         * The exemption is for API clients, so it starts with the XML-RPC server.
          */
-        if (self::$appPasswordUserId && self::$appPasswordUserId === (int)$user->ID) {
+        if (self::$appPasswordUserId && self::$appPasswordUserId === (int)$user->ID && !$this->isBeforeXmlRpcServer()) {
             return $user;
         }
 
@@ -906,12 +908,12 @@ class TwoFaHandler
          * anybody would see - just a client that wanted a session without answering for
          * it. Such a request is refused rather than passed, and nothing is mailed to it.
          *
-         * XML-RPC is tested here too and never reaches it. isUnattendedRequest() takes
-         * that route out of the caller above, where the login proceeds on the password
-         * alone; the test is kept because this is the one place the two are the same
-         * shape, and a site that puts XML-RPC back through the factor - by answering
-         * `fluent_auth/unattended_login_request` false - lands here and should be refused
-         * rather than waved past on a role check.
+         * An XML-RPC method call never reaches this. isUnattendedRequest() takes that
+         * route out of the caller above, where the login proceeds on the password alone.
+         * XML-RPC is tested here too for the logins that do: one made before the XML-RPC
+         * server starts, and any on a site that answers
+         * `fluent_auth/unattended_login_request` false. Both should be refused rather than
+         * waved past on a role check.
          */
         $isApiRequest = (defined('XMLRPC_REQUEST') && XMLRPC_REQUEST)
             || (defined('REST_REQUEST') && REST_REQUEST);
@@ -1304,7 +1306,7 @@ class TwoFaHandler
      */
     private function isUnattendedRequest()
     {
-        $unattended = (defined('XMLRPC_REQUEST') && XMLRPC_REQUEST)
+        $unattended = (defined('XMLRPC_REQUEST') && XMLRPC_REQUEST && !$this->isBeforeXmlRpcServer())
             || (defined('WP_CLI') && WP_CLI)
             || wp_doing_cron();
 
@@ -1314,6 +1316,20 @@ class TwoFaHandler
          * undefined once set, so a test that defined one would change every test after it.
          */
         return (bool)apply_filters('fluent_auth/unattended_login_request', $unattended);
+    }
+
+    /**
+     * Whether xmlrpc.php is still loading WordPress, with its server not started yet.
+     *
+     * XMLRPC_REQUEST is defined before that load, so the constant alone does not make an
+     * XML-RPC client: the methods only run once the server has started.
+     *
+     * @return bool
+     */
+    private function isBeforeXmlRpcServer()
+    {
+        return defined('XMLRPC_REQUEST') && XMLRPC_REQUEST
+            && (!did_action('wp_loaded') || doing_action('wp_loaded'));
     }
 
     /**
