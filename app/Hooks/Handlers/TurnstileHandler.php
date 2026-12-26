@@ -33,6 +33,7 @@ class TurnstileHandler
 
         add_action('woocommerce_login_form', [$this, 'renderOnWooForm']);
         add_action('woocommerce_register_form', [$this, 'renderOnWooForm']);
+        add_action('woocommerce_lostpassword_form', [$this, 'renderOnWooForm']);
         add_filter('woocommerce_process_login_errors', [$this, 'checkWooForm'], 10, 1);
         add_filter('woocommerce_process_registration_errors', [$this, 'checkWooForm'], 10, 1);
     }
@@ -105,14 +106,19 @@ class TurnstileHandler
      */
     public function checkLostPassword($errors)
     {
-        if (!did_action('login_form_lostpassword') && !did_action('login_form_retrievepassword')) {
+        if (did_action('login_form_lostpassword') || did_action('login_form_retrievepassword')) {
+            $result = Turnstile::check(Turnstile::LOGIN);
+
+            if (is_wp_error($result)) {
+                $errors->add($result->get_error_code(), $this->withErrorPrefix($result));
+            }
+
             return;
         }
 
-        $result = Turnstile::check(Turnstile::LOGIN);
-
-        if (is_wp_error($result)) {
-            $errors->add($result->get_error_code(), $this->withErrorPrefix($result));
+        // The field WooCommerce itself requires before it handles its lost password form.
+        if (isset($_POST['wc_reset_password'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+            $this->checkWooForm($errors);
         }
     }
 

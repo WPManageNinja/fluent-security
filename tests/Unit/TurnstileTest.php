@@ -413,6 +413,44 @@ class TurnstileTest extends BaseTestCase
         $this->assertFalse($errors->has_errors());
     }
 
+    public function test_the_woocommerce_lost_password_form_needs_a_token()
+    {
+        if (!class_exists('WooCommerce')) {
+            eval('class WooCommerce {}');
+        }
+
+        $this->guard(['woo']);
+
+        ob_start();
+        do_action('woocommerce_lostpassword_form');
+        $this->assertStringContainsString('cf-turnstile', ob_get_clean());
+
+        $_POST['wc_reset_password'] = 'true';
+
+        $errors = new \WP_Error();
+        do_action('lostpassword_post', $errors, false);
+        $this->assertContains('fls_turnstile_failed', $errors->get_error_codes());
+
+        $this->cloudflareSays(['success' => true]);
+        $this->sendToken();
+
+        $errors = new \WP_Error();
+        do_action('lostpassword_post', $errors, false);
+        $this->assertFalse($errors->has_errors());
+    }
+
+    public function test_a_woocommerce_field_does_not_excuse_the_wp_login_form()
+    {
+        $this->guard(['login']);
+        do_action('login_form_lostpassword');
+        $_POST['wc_reset_password'] = 'true';
+
+        $errors = new \WP_Error();
+        do_action('lostpassword_post', $errors, false);
+
+        $this->assertContains('fls_turnstile_failed', $errors->get_error_codes());
+    }
+
     /* -------------------------------------------------------- shortcode ajax */
 
     private function signupRequest($login)
