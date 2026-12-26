@@ -480,11 +480,13 @@ class LoginSecurityHandler
      * The same limit for wp-login.php, applied before another plugin can answer for an unknown
      * account. Applied later, only real accounts were counted and only they saw the refusal.
      *
+     * The user is optional: Tutor LMS, and WordPress before 5.4, fire the action without it.
+     *
      * @param \WP_Error $errors
      * @param \WP_User|false $userData
      * @return void
      */
-    public function limitLoginPageReset($errors, $userData)
+    public function limitLoginPageReset($errors, $userData = false)
     {
         if (Helper::isLoginPageReset() && $this->countPasswordReset(new \WP_Error(), $userData)->has_errors()) {
             Helper::refuseLoginPageReset('limited');
@@ -532,7 +534,13 @@ class LoginSecurityHandler
 
         $count = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->prefix}fls_auth_logs WHERE `ip` = %s AND `created_at` > %s AND `status` IN ('failed','blocked', 'password_reset')" . self::attemptPathSql('web'), $ip, $dateTime));
 
-        if (!$count || $count < $limit) {
+        // An office or venue sharing one allowed address. Still bounded: every request sends an email.
+        if (IpRules::isAllowed($ip)) {
+            $limit = max($limit, 50);
+        }
+
+        // An administrator sending links from the Users screen is not guessing.
+        if (current_user_can('edit_users') || !$count || $count < $limit) {
 
             $browserDetection = new \FluentAuth\App\Helpers\BrowserDetection();
 

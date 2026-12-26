@@ -358,6 +358,30 @@ class TurnstileTest extends BaseTestCase
         $this->assertSame(0, $this->mails);
     }
 
+    public function test_a_reset_refused_by_turnstile_does_not_count_towards_the_limit()
+    {
+        global $wpdb;
+
+        $this->guard(['login']);
+        do_action('login_form_lostpassword');
+
+        add_filter('wp_redirect', function ($location) {
+            throw new \RuntimeException($location);
+        });
+
+        $countResets = "SELECT COUNT(*) FROM {$wpdb->prefix}fls_auth_logs WHERE `status` = 'password_reset'";
+        $before = $wpdb->get_var($countResets);
+
+        try {
+            retrieve_password('nobody_here_zz9');
+            $this->fail('The reset was not refused');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('fls_reset=unverified', $e->getMessage());
+        }
+
+        $this->assertSame($before, $wpdb->get_var($countResets));
+    }
+
     public function test_the_lost_password_screen_says_why_a_reset_was_refused()
     {
         $this->guard(['login']);

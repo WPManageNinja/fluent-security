@@ -555,7 +555,8 @@ class Helper
      */
     public static function refuseLoginPageReset($reason)
     {
-        wp_safe_redirect(add_query_arg('fls_reset', $reason, network_site_url('wp-login.php?action=lostpassword', 'login')));
+        // Not wp_safe_redirect(), which refuses this URL where WordPress and the site have different hosts.
+        wp_redirect(add_query_arg('fls_reset', $reason, network_site_url('wp-login.php?action=lostpassword', 'login'))); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
         exit;
     }
 

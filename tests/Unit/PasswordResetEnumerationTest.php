@@ -4,6 +4,7 @@ namespace FluentAuth\Tests\Unit;
 
 use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Hooks\Handlers\CustomAuthHandler;
+use FluentAuth\App\Services\IpRules;
 
 /**
  * A password reset endpoint that answers differently for real and fake accounts is a
@@ -240,6 +241,79 @@ class PasswordResetEnumerationTest extends BaseTestCase
                 (int)$wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}fls_auth_logs WHERE `status` = 'password_reset'")
             );
         }
+    }
+
+    /**
+     * What the Users screen does for each selected user.
+     */
+    private function sendResetLinks($number)
+    {
+        $_SERVER['REMOTE_ADDR'] = '198.51.100.30';
+        Helper::resetStatics();
+        add_filter('pre_wp_mail', '__return_true', 1);
+
+        $sent = 0;
+
+        for ($i = 0; $i < $number; $i++) {
+            $sent += retrieve_password($this->factory->user->create_and_get()->user_login) === true ? 1 : 0;
+        }
+
+        return $sent;
+    }
+
+    public function testAnAdministratorCanSendMoreResetLinksThanTheLimit()
+    {
+        global $wpdb;
+
+        wp_set_current_user($this->factory->user->create(['role' => 'administrator']));
+
+        $this->assertSame(8, $this->sendResetLinks(8));
+        $this->assertSame(8, (int)$wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}fls_auth_logs WHERE `status` = 'password_reset'"));
+    }
+
+    public function testSomebodyWhoCannotEditUsersIsStillLimited()
+    {
+        wp_set_current_user($this->factory->user->create(['role' => 'editor']));
+
+        $this->assertSame(5, $this->sendResetLinks(8));
+    }
+
+    public function testAnAllowedAddressGetsMoreResetsButNotUnlimited()
+    {
+        wp_set_current_user(0);
+        $this->assertNotWPError(IpRules::save(['allow' => ['198.51.100.30'], 'block' => []]));
+
+        $this->assertSame(50, $this->sendResetLinks(52));
+
+        $this->assertNotWPError(IpRules::save(['allow' => ['198.51.100.31'], 'block' => []]));
+
+        $this->assertSame(0, $this->sendResetLinks(1));
+    }
+
+    /**
+     * Tutor LMS fires `lostpassword_post` with the errors only, as WordPress did before 5.4.
+     */
+    public function testAResetFromAPluginThatPassesNoUserIsNotBroken()
+    {
+        $errors = new \WP_Error();
+        do_action('lostpassword_post', $errors);
+
+        $this->assertFalse($errors->has_errors());
+    }
+
+    /**
+     * wp_safe_redirect() allows the host of the home URL only, and WordPress may be on another.
+     */
+    public function testARefusedResetReturnsToTheFormWhenWordPressHasItsOwnHost()
+    {
+        update_option('home', 'http://example.com');
+        update_option('siteurl', 'http://www.example.com');
+
+        for ($i = 0; $i < 6; $i++) {
+            $reply = $this->requestResetOnLoginPage('realuser');
+        }
+
+        $this->assertSame('http://www.example.com/wp-login.php?action=lostpassword&fls_reset=limited', $reply);
     }
 
     public function testTheLoginPageSaysWhyAResetWasLimited()
