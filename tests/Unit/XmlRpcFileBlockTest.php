@@ -5,6 +5,7 @@ namespace FluentAuth\Tests\Unit;
 use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Hooks\Handlers\BasicTasksHandler;
 use FluentAuth\App\Http\Controllers\SettingsController;
+use FluentAuth\App\Services\SecurityChecks;
 
 /**
  * "Block the xmlrpc.php file completely", which only applies under the switch it hangs off.
@@ -48,18 +49,35 @@ class XmlRpcFileBlockTest extends BaseTestCase
         $this->assertArrayNotHasKey('block_xmlrpc_file', Helper::getRecommendedSettings());
     }
 
-    public function testTheSettingsScreenSavesIt()
+    private function saveFromTheScreen($parent, $file)
     {
         $request = new \WP_REST_Request();
         $request->set_param('settings', array_merge(Helper::getAuthSettings(), [
-            'disable_xmlrpc'    => 'yes',
-            'block_xmlrpc_file' => 'yes'
+            'disable_xmlrpc'    => $parent,
+            'block_xmlrpc_file' => $file
         ]));
 
         SettingsController::updateSettings($request);
         Helper::resetStatics();
+    }
+
+    public function testTheSettingsScreenSavesIt()
+    {
+        $this->saveFromTheScreen('yes', 'yes');
 
         $this->assertSame('yes', Helper::getSetting('block_xmlrpc_file'));
+    }
+
+    public function testTheChecklistDoesNotBringBackABlockThatWasTurnedOff()
+    {
+        $this->saveFromTheScreen('yes', 'yes');
+        $this->saveFromTheScreen('no', 'yes');
+
+        SecurityChecks::apply('disable_xmlrpc');
+        Helper::resetStatics();
+
+        $this->assertSame('yes', Helper::getSetting('disable_xmlrpc'));
+        $this->assertSame('no', Helper::getSetting('block_xmlrpc_file'));
     }
 
     public function testTheBlockRunsRightAfterTheSettingsMigration()
