@@ -4,7 +4,7 @@ Tags: security, two factor authentication, limit login attempts, social login, l
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.3
-Stable tag: 3.2.1
+Stable tag: 3.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -311,6 +311,9 @@ It is not a malware scanner. It tells you which files no longer match the offici
 
 == Changelog ==
 
+= 3.2.2 - Date: Dec 26, 2026 =
+* Improvement: Tested up to WordPress 7.2.
+
 = 3.2.1 - Date: Dec 26, 2026 =
 * New: Block the xmlrpc.php file completely, under Settings > General.
 * New: The activity log shows sign-ups from FluentAuth forms and social login.
@@ -507,6 +510,9 @@ It is not a malware scanner. It tells you which files no longer match the offici
 * Initial Release
 
 == Upgrade Notice ==
+
+= 3.2.2 =
+Tested up to WordPress 7.2. If you use 3.2.0 or older, we recommend updating soon.
 
 = 3.2.1 =
 Fixes for the login attempt limit and two-factor login. We recommend updating soon.
