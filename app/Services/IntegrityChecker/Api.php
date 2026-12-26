@@ -17,6 +17,8 @@ class Api
      */
     const DEFAULT_URL = 'https://dash.fluentauth.com/api/v1/';
 
+    const DASHBOARD_URL = 'https://dash.fluentauth.com/dashboard/';
+
     /**
      * The alert relay.
      *
@@ -46,6 +48,20 @@ class Api
     public static function isDefaultRelay()
     {
         return self::getApiUrl() === self::DEFAULT_URL;
+    }
+
+    /**
+     * Where the owner manages their alerts, or '' for a site on its own relay: ours has never
+     * heard of it.
+     *
+     * A plain address with no key in it. The dashboard covers every site its owner connected,
+     * and an administrator of this one may not be that person.
+     *
+     * @return string
+     */
+    public static function getDashboardUrl()
+    {
+        return self::isDefaultRelay() ? self::DASHBOARD_URL : '';
     }
 
     public static function registerSite($infoData)

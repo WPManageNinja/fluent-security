@@ -225,6 +225,32 @@ class LegacyConnectionTest extends BaseTestCase
     }
 
     /**
+     * The address is the same for everybody and carries nothing of this site: any administrator
+     * here can open it, and the account behind it may cover other sites.
+     */
+    public function testTheScreenIsGivenAPlainDashboardAddress()
+    {
+        $this->connectedWith('site_aaaaaaaaaaaaaaaaaaaa', 'fask_' . str_repeat('b', 36));
+
+        $this->assertSame('https://dash.fluentauth.com/dashboard/', IntegrityHelper::getPublicSettings()['dashboard_url']);
+    }
+
+    public function testASiteOnItsOwnRelayIsNotSentToOurDashboard()
+    {
+        $own = function () {
+            return 'https://relay.example.test/api/v1/';
+        };
+
+        add_filter('fluent_auth/alerts_api_url', $own);
+
+        try {
+            $this->assertSame('', IntegrityHelper::getPublicSettings()['dashboard_url']);
+        } finally {
+            remove_filter('fluent_auth/alerts_api_url', $own);
+        }
+    }
+
+    /**
      * The retirement is actually wired to something a site reaches.
      *
      * Every test above calls maybeRetireLegacyConnection() by hand, so all of them would still

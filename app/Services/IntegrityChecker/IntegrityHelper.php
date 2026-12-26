@@ -185,6 +185,8 @@ class IntegrityHelper
 
         unset($settings['api_key']);
 
+        $settings['dashboard_url'] = Api::getDashboardUrl();
+
         return $settings;
     }
 

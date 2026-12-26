@@ -190,6 +190,7 @@ class TransStrings
             'After signing out' => __('After signing out', 'fluent-security'),
             'After their password, people confirm it is them with a fingerprint, face or PIN through Touch ID, Windows Hello, a password manager or a security key. Each user sets up their own from their profile page.' => __('After their password, people confirm it is them with a fingerprint, face or PIN through Touch ID, Windows Hello, a password manager or a security key. Each user sets up their own from their profile page.', 'fluent-security'),
             'After too many failed attempts' => __('After too many failed attempts', 'fluent-security'),
+            'Alerts Dashboard' => __('Alerts Dashboard', 'fluent-security'),
             'Alerts go to' => __('Alerts go to', 'fluent-security'),
             'All' => __('All', 'fluent-security'),
             'All Emails' => __('All Emails', 'fluent-security'),
@@ -743,6 +744,7 @@ class TransStrings
             'Open Monitoring' => __('Open Monitoring', 'fluent-security'),
             'Open Turnstile in your Cloudflare account and click Add widget.' => __('Open Turnstile in your Cloudflare account and click Add widget.', 'fluent-security'),
             'Open Updates' => __('Open Updates', 'fluent-security'),
+            'Open alerts dashboard' => __('Open alerts dashboard', 'fluent-security'),
             'Open its settings' => __('Open its settings', 'fluent-security'),
             'Open plugins' => __('Open plugins', 'fluent-security'),
             'Open the activity log' => __('Open the activity log', 'fluent-security'),
@@ -1300,6 +1302,8 @@ class TransStrings
             'Your current address is %s, and it is on this list.' => __('Your current address is %s, and it is on this list.', 'fluent-security'),
             /* translators: %s is your current IP address */
             'Your current address is %s.' => __('Your current address is %s.', 'fluent-security'),
+            /* translators: %s is an email address */
+            'Your dashboard shows all your connected sites and can also send alerts to Telegram. Sign in with %s. You do not need a password.' => __('Your dashboard shows all your connected sites and can also send alerts to Telegram. Sign in with %s. You do not need a password.', 'fluent-security'),
             'Your forms will stop checking for bots. You can add keys again at any time.' => __('Your forms will stop checking for bots. You can add keys again at any time.', 'fluent-security'),
             'Your name and email address' => __('Your name and email address', 'fluent-security'),
             'Your own' => __('Your own', 'fluent-security'),
