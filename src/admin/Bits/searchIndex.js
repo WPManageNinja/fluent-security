@@ -140,7 +140,7 @@ export const searchIndex = (vm) => {
         {
             group: 'Settings',
             title: vm.$t('Remote Auth'),
-            subtitle: vm.$t('Sign in against another site'),
+            subtitle: vm.$t('Let people sign in to your other sites'),
             to: {name: 'settings_server_mode'},
             keywords: ['server mode', 'central login', 'api'],
             when: (appVars) => !!appVars.has_server_mode

@@ -142,7 +142,7 @@ export default {
         </div>
 
         <p class="fls_onb_reassure">
-            {{ $t('You can add your own address to the allow list later, so this can never shut you out of your own site.') }}
+            {{ $t('You can add your own address to the allow list later. Then this limit will never lock you out.') }}
         </p>
     </div>
 </template>

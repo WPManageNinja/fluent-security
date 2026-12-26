@@ -859,13 +859,13 @@ class CustomAuthHandler
 
         if (!$nonce) {
             wp_send_json([
-                'message' => __('Security nonce is required', 'fluent-security')
+                'message' => __('This page has expired. Please reload it and try again.', 'fluent-security')
             ], 422);
         }
 
         if (!wp_verify_nonce(Arr::get($_REQUEST, '_nonce'), 'fsecurity_login_nonce')) {
             wp_send_json([
-                'message' => __('Security verification failed', 'fluent-security')
+                'message' => __('This page has expired. Please reload it and try again.', 'fluent-security')
             ], 422);
         }
 

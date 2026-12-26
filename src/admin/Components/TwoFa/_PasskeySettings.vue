@@ -123,7 +123,7 @@ export default {
                                 person is choosing.
                             -->
                             <p v-if="isPasskeyPrimary">
-                                {{ $t('Every role can register a passkey while login with a passkey is on. Turn that off to choose which roles may.') }}
+                                {{ $t('Every role can set one up while "Also let people skip the password" is ticked. Untick it to choose the roles.') }}
                             </p>
                             <p v-else>
                                 {{ $t('Only these roles can set one up. Pick none and nobody can.') }}

@@ -232,7 +232,7 @@ export default {
                 <div v-if="score.total" class="fls_dashboard__checks">
                     <span>{{ $t('Recommendations done') }}</span><b>{{ $t('%1$s of %2$s', score.done, score.total) }}</b>
                 </div>
-                <p v-if="score.total" class="fls_dashboard__caption">{{ $t('Counts recommendations that passed or that you dismissed. File scan results are not included.') }}</p>
+                <p v-if="score.total" class="fls_dashboard__caption">{{ $t('Dismissed recommendations and file scan results are not counted.') }}</p>
             </template>
         </div>
 

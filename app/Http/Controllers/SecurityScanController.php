@@ -89,7 +89,7 @@ class SecurityScanController
             IntegrityHelper::saveSettings($defaults);
 
             return [
-                'message' => __('Your settings has been saved successfully.', 'fluent-security'),
+                'message' => __('Settings have been updated', 'fluent-security'),
             ];
 
         }
@@ -226,7 +226,7 @@ class SecurityScanController
         return [
             'message'  => $isConfirmed
                 ? __('This site is connected. Daily scans will now be reported to your alert channels.', 'fluent-security')
-                : __('Your site has been successfully registered. Please provide the API token.', 'fluent-security'),
+                : __('This site is registered. Enter the API key we emailed you.', 'fluent-security'),
             'settings' => IntegrityHelper::getPublicSettings($settings)
         ];
 
@@ -720,7 +720,7 @@ class SecurityScanController
         if (!$expectedDir || !$realPath || strpos($realPath, $expectedDir . DIRECTORY_SEPARATOR) !== 0) {
             return new \WP_Error(
                 'invalid_data',
-                __('This file could not be viewed for security reason.', 'fluent-security'),
+                __('This file could not be viewed for security reasons.', 'fluent-security'),
                 ['status' => 400]
             );
         }
@@ -797,7 +797,7 @@ class SecurityScanController
         $realPath = realpath($filePath);
 
         if (!$realPath || !$expectedDir || strpos($realPath, $expectedDir . DIRECTORY_SEPARATOR) !== 0) {
-            return new \WP_Error('invalid_data', __('This file could not be viewed for security reason.', 'fluent-security'), ['status' => 400, 'data' => $file]);
+            return new \WP_Error('invalid_data', __('This file could not be viewed for security reasons.', 'fluent-security'), ['status' => 400, 'data' => $file]);
         }
 
         $allowed = $forViewing
@@ -917,7 +917,7 @@ class SecurityScanController
         $realPath = realpath($filePath);
 
         if (!$realPath || !$expectedDir || strpos($realPath, $expectedDir . DIRECTORY_SEPARATOR) !== 0) {
-            return new \WP_Error('invalid_data', __('This file could not be viewed for security reason.', 'fluent-security'), ['status' => 400]);
+            return new \WP_Error('invalid_data', __('This file could not be viewed for security reasons.', 'fluent-security'), ['status' => 400]);
         }
 
         /*
@@ -932,7 +932,7 @@ class SecurityScanController
             $normalised = $expectedDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, (string)$file);
 
             if ($realPath !== $normalised) {
-                return new \WP_Error('invalid_data', __('This file could not be viewed for security reason.', 'fluent-security'), ['status' => 400]);
+                return new \WP_Error('invalid_data', __('This file could not be viewed for security reasons.', 'fluent-security'), ['status' => 400]);
             }
         }
 
@@ -1334,7 +1334,7 @@ class SecurityScanController
         IntegrityHelper::saveSettings($settings);
 
         return [
-            'message'  => __('API has been reset successfully.', 'fluent-security'),
+            'message'  => __('This site has been disconnected from the alerts service.', 'fluent-security'),
             'settings' => IntegrityHelper::getPublicSettings($settings)
         ];
     }

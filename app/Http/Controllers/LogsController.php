@@ -215,7 +215,7 @@ class LogsController
         $wpdb->query("TRUNCATE TABLE {$wpdb->prefix}fls_auth_logs");
 
         return [
-            'message' => __('All Logs has been deleted', 'fluent-security')
+            'message' => __('All logs have been deleted.', 'fluent-security')
         ];
 
     }

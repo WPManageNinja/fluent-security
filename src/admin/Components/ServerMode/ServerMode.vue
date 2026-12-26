@@ -59,7 +59,7 @@ export default {
                 .catch(err => this.$notify.error(/* translators: %s is the browser's error message */ this.$t('Could not copy to clipboard: %s', err)));
         },
         removeSite(url) {
-            this.$confirm(this.$t('Remove this site? People will no longer be able to sign in to it through this one.'), {
+            this.$confirm(this.$t('Remove the connected site? People will no longer be able to sign in there with an account from this site.'), {
                 type: 'warning',
                 showCancelButton: true,
                 cancelButtonText: this.$t('Cancel'),

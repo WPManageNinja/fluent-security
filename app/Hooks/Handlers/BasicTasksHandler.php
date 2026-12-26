@@ -345,8 +345,8 @@ class BasicTasksHandler
         ?>
         <div style="padding-bottom: 10px;" class="notice notice-warning">
             <?php /* translators: %s: Plugin Name  */ ?>
-            <p><?php echo wp_kses_post(\sprintf(__('Thank you for installing %s Plugin. Please configure the security settings to enable enhanced security of your site', 'fluent-security'), '<b>FluentAuth</b>')); ?></p>
-            <a href="<?php echo esc_url($url); ?>"><?php esc_html_e('Configure Fluent Auth', 'fluent-security'); ?></a>
+            <p><?php echo wp_kses_post(\sprintf(__('Thank you for installing %s. Open the settings to choose how your site is protected.', 'fluent-security'), '<b>FluentAuth</b>')); ?></p>
+            <a href="<?php echo esc_url($url); ?>"><?php esc_html_e('Open the settings', 'fluent-security'); ?></a>
         </div>
         <?php
     }
