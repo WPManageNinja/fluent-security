@@ -4,7 +4,7 @@ Tags: security, two factor authentication, limit login attempts, social login, l
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.3
-Stable tag: 3.2.0
+Stable tag: 3.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -145,7 +145,7 @@ WordPress sends a lot of plain default emails. FluentAuth shows you what each on
 
 Turn off the parts of WordPress your site does not use.
 
-- Disable XML-RPC
+- Block XML-RPC logins and pingbacks, or the whole xmlrpc.php file
 - Disable application passwords and remote app login
 - See every application password on your site, who it belongs to and when it was last used, and revoke the ones nobody uses
 - Stop user listings being read through the REST API
@@ -310,6 +310,20 @@ It is not a malware scanner. It tells you which files no longer match the offici
 13. Security Checklist With One-Click Fixes
 
 == Changelog ==
+
+= 3.2.1 - Date: Dec 26, 2026 =
+* New: Block the xmlrpc.php file completely, under Settings > General.
+* New: The activity log shows sign-ups from FluentAuth forms and social login.
+* New: Open your alerts dashboard from the file scan screen.
+* Improvement: Login codes now follow your login attempt limit.
+* Improvement: Cloudflare Turnstile covers the WooCommerce lost password form.
+* Improvement: Blocked login emails are sent only for real accounts.
+* Improvement: Activity log search also looks in descriptions and browser details.
+* Fix: The login attempt limit and two-factor login now cover a few cases they missed.
+* Fix: Passkeys with long IDs, such as the Nitrokey 3, can be registered.
+* Fix: People no longer get stuck on the "add 2FA" page with older LiteSpeed Cache versions.
+* Fix: Password resets work with Wordfence, and administrators can send many reset links at once.
+* Change: The login banner title is now an h2. Custom CSS that targets its h1 needs an update.
 
 = 3.2.0 - Date: Nov 28, 2026 =
 * New: Login with LinkedIn. It only accepts an email address that LinkedIn has verified.
@@ -493,6 +507,9 @@ It is not a malware scanner. It tells you which files no longer match the offici
 * Initial Release
 
 == Upgrade Notice ==
+
+= 3.2.1 =
+Fixes for the login attempt limit and two-factor login. We recommend updating soon.
 
 = 3.0.0 =
 A major release. Adds passkey sign-in and passkey two-factor authentication, authenticator app two-factor authentication, a security checklist, plugin and theme file scanning, IP access rules and recovery tools. Your existing settings carry over, and a role you had already marked as requiring a second factor keeps exactly the meaning it had before.

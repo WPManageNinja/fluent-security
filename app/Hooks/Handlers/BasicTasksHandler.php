@@ -153,7 +153,8 @@ class BasicTasksHandler
     /**
      * Refuses the whole request, which `xmlrpc_enabled` cannot: core reads that filter when
      * the XML-RPC server starts, after every plugin has loaded and run. wp_die() is no use
-     * here, because its XML-RPC handler prints nothing until that server exists.
+     * here, because its XML-RPC handler prints nothing until that server exists. Translations
+     * cannot load this early either, so the message is English only.
      *
      * @return void
      */
@@ -165,7 +166,7 @@ class BasicTasksHandler
 
         status_header(403);
         nocache_headers();
-        exit(esc_html__('XML-RPC is blocked on this site.', 'fluent-security'));
+        exit('XML-RPC is blocked on this site.');
     }
 
     /**
