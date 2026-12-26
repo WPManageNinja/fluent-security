@@ -313,7 +313,7 @@ export default {
                             </a>
                         </div>
                         <p class="fls_list_search_hint">
-                            {{ $t('Search by username, IP address or how they signed in. Press Enter to search.') }}
+                            {{ $t('Search by username, IP address, browser, description or how they signed in. Press Enter to search.') }}
                         </p>
                     </div>
                 </div>

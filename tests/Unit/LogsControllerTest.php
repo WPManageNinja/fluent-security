@@ -178,6 +178,37 @@ class LogsControllerTest extends BaseTestCase
         $this->assertEquals(1, $this->logs(['search' => 'magic'])['total']);
     }
 
+    public function testSearchesTheDescriptionBrowserAndDevice()
+    {
+        $this->log(['username' => 'alice', 'description' => 'Signed in through User Switching']);
+        $this->log(['username' => 'bob', 'browser' => 'Firefox']);
+        $this->log(['username' => 'carol', 'device_os' => 'Android']);
+
+        foreach (['user switching' => 'alice', 'firefox' => 'bob', 'android' => 'carol'] as $search => $username) {
+            $found = $this->logs(['search' => $search]);
+
+            $this->assertEquals(1, $found['total'], $search);
+            $this->assertEquals($username, $found['data'][0]->username);
+        }
+
+        $this->assertEquals(0, $this->logs(['search' => 'firefox', 'statuses' => ['success']])['total']);
+    }
+
+    /**
+     * Chrome's user agent also names Safari and AppleWebKit, so searching it would return
+     * nearly every row for either word.
+     */
+    public function testDoesNotSearchTheUserAgent()
+    {
+        $chrome = 'Mozilla/5.0 (Macintosh) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
+
+        $this->log(['username' => 'alice', 'agent' => $chrome]);
+        $this->log(['username' => 'apple', 'agent' => $chrome]);
+
+        $this->assertEquals(0, $this->logs(['search' => 'safari'])['total']);
+        $this->assertEquals(1, $this->logs(['search' => 'apple'])['total']);
+    }
+
     /**
      * The table prints these three straight out, so a row without them renders blank cells.
      */
