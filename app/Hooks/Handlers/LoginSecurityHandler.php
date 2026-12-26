@@ -941,7 +941,7 @@ class LoginSecurityHandler
             'ip'          => $ipAddress,
             'error_code'  => 'blocked',
             'browser'     => Arr::get($browserData, 'browser_name'),
-            'device_os'   => Arr::get($browserData, 'os_family'),
+            'device_os'   => $browserDetection->getOS($agent)['os_family'],
             'description' => $reason ?: 'Blocked by Fluent Auth',
             'status'      => 'blocked',
             'media'       => $media,
@@ -955,6 +955,14 @@ class LoginSecurityHandler
         $wpdb->insert("{$wpdb->prefix}fls_auth_logs", $data);
 
         $this->failedLogged[self::attemptPath($media)] = true;
+
+        /**
+         * Fires when a blocked login gets a new log row: once per lockout, and at most once per
+         * login window for an address on the block list.
+         *
+         * @param array $data The log row: ip, username, media, description (the reason), agent.
+         */
+        do_action('fluent_auth/login_blocked', $data);
 
         $this->maybeSendBlockedEmail($user, $username);
     }

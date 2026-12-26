@@ -8,7 +8,7 @@ use FluentAuth\App\Helpers\Arr;
  * Cloudflare Turnstile on the forms a bot uses to make the site send email.
  *
  * Three places, each switched on by itself: the signup forms, the login and password
- * reset forms, and WooCommerce's My Account login and signup. Checkout is left alone on
+ * reset forms, and WooCommerce's My Account forms. Checkout is left alone on
  * purpose - a refusal there costs a sale.
  *
  * The keys are FluentAuth's own. Keys found in Fluent Forms or FluentCart are offered

@@ -197,7 +197,7 @@ class LoginCustomizerHandler
                                      alt="<?php echo esc_attr__('Logo', 'fluent-security'); ?>"/>
                             </div>
                         <?php endif; ?>
-                        <h1><?php echo wp_kses_post(Arr::get($formSettings, 'banner.title', '')); ?></h1>
+                        <h2><?php echo wp_kses_post(Arr::get($formSettings, 'banner.title', '')); ?></h2>
                         <p><?php echo wp_kses_post(Arr::get($formSettings, 'banner.description', '')); ?></p>
                     </div>
                 </div>
