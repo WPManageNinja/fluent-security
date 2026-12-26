@@ -1550,13 +1550,7 @@ class CustomAuthHandler
 
     public function sendSignupEmailVerificationHtml($formData, $echo = false)
     {
-        try {
-            $verifcationCode = random_int(100123, 900987);
-        } catch (\Exception $e) {
-            $verifcationCode = mt_rand(100123, 900987);
-        }
-
-        $verifcationCode = (string)$verifcationCode;
+        $verifcationCode = (string)random_int(100123, 900987);
 
         $ipAddress = Helper::getIp();
 

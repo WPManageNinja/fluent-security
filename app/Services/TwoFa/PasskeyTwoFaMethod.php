@@ -291,6 +291,16 @@ class PasskeyTwoFaMethod extends BaseTwoFaMethod
     }
 
     /**
+     * A passkey answer is a signature, so only a typed recovery code can be a guess.
+     */
+    public function isCodeGuess($request)
+    {
+        $typed = Arr::get((array)$request, 'login_passcode');
+
+        return is_string($typed) && $typed !== '';
+    }
+
+    /**
      * @param $user \WP_User
      * @param $logHash object
      * @param $request array

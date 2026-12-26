@@ -4,6 +4,7 @@ namespace FluentAuth\App\Hooks\Handlers;
 
 use FluentAuth\App\Helpers\Arr;
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Services\IpRules;
 use FluentAuth\App\Services\TwoFa\AuthFactor;
 use FluentAuth\App\Services\TwoFa\BaseTwoFaMethod;
 use FluentAuth\App\Services\TwoFa\DeviceRequirement;
@@ -26,6 +27,8 @@ class TwoFaHandler
      * Matches AuthService::verifyTokenHash so both flows behave the same way.
      */
     const MAX_VERIFY_ATTEMPTS = 5;
+
+    const WRONG_CODE_ERROR = 'fls_invalid_2fa_code';
 
     /**
      * How long a raised challenge stays answerable, in seconds.
@@ -499,6 +502,16 @@ class TwoFaHandler
             ], 422);
         }
 
+        $isCodeGuess = $method->isCodeGuess($_REQUEST);
+        $lockedMinutes = $isCodeGuess ? $this->wrongCodeLockMinutes($user) : 0;
+
+        if ($lockedMinutes) {
+            wp_send_json([
+                /* translators: %d: minutes */
+                'message' => sprintf(__('Too many wrong codes. Please wait %d minutes, then sign in again.', 'fluent-security'), $lockedMinutes)
+            ], 422);
+        }
+
         /*
          * The attempt is claimed in one statement, before the proof is compared. Reading
          * used_count and writing it back later let parallel guesses all see the same count,
@@ -542,7 +555,7 @@ class TwoFaHandler
         }
 
         if (!$verified) {
-            $this->recordFailedAttempt($logHash, $user, $method);
+            $this->recordFailedAttempt($logHash, $user, $method, $isCodeGuess);
 
             $message = $this->isNewestOfSeveralEmailChallenges($logHash, $method)
                 ? __('That code is not correct. If you got more than one email, use the code from the newest one.', 'fluent-security')
@@ -1390,15 +1403,59 @@ class TwoFaHandler
     }
 
     /**
+     * How long this address has to wait before it may try another code for this account.
+     *
+     * MAX_VERIFY_ATTEMPTS is per challenge, and an account can have several open at once.
+     *
+     * Only wrong codes count here. Counting wrong passwords too would shut out somebody
+     * locked at the password step who came back through a magic link and still owes a code.
+     *
+     * Matched on the username, as recordFailedAttempt() reports it: the log finds the user
+     * by email when a username looks like one, so its user_id can be missing.
+     *
+     * @param $user \WP_User
+     * @return int minutes, 0 when another try is allowed
+     */
+    private function wrongCodeLockMinutes($user)
+    {
+        if (!Helper::isLoginSecurityEnabled()) {
+            return 0;
+        }
+
+        $limit = (int)Helper::getSetting('login_try_limit', 5);
+        $minutes = (int)Helper::getSetting('login_try_timing', 30);
+
+        // Turning the login limit off is not a wish for unlimited guesses at a code.
+        if ($limit < 1 || $minutes < 1) {
+            $limit = 10;
+            $minutes = 30;
+        }
+
+        if (IpRules::isAllowed(Helper::getIp())) {
+            $limit = max($limit, 50);
+        }
+
+        $wrongCodes = flsDb()->table('fls_auth_logs')
+            ->where('ip', Helper::getIp())
+            ->where('username', $user->user_login)
+            ->where('error_code', self::WRONG_CODE_ERROR)
+            ->where('created_at', '>', date('Y-m-d H:i:s', current_time('timestamp') - $minutes * 60))
+            ->count();
+
+        return $wrongCodes >= $limit ? $minutes : 0;
+    }
+
+    /**
      * Burns the challenge once the cap is reached and reports the wrong answer. The
      * attempt itself was already counted when it was claimed.
      *
      * @param $logHash object
      * @param $user \WP_User
      * @param $method \FluentAuth\App\Services\TwoFa\BaseTwoFaMethod
+     * @param $isCodeGuess bool
      * @return void
      */
-    private function recordFailedAttempt($logHash, $user, $method)
+    private function recordFailedAttempt($logHash, $user, $method, $isCodeGuess)
     {
         // Burn the challenge once the cap is reached, it must not stay guessable.
         if ($logHash->used_count >= self::MAX_VERIFY_ATTEMPTS) {
@@ -1419,7 +1476,7 @@ class TwoFaHandler
         Helper::setLoginMedia($method->getLoginMedia());
 
         do_action('wp_login_failed', $user->user_login, new \WP_Error(
-            'fls_invalid_2fa_code',
+            $isCodeGuess ? self::WRONG_CODE_ERROR : 'fls_invalid_2fa_proof',
             __('That code is not correct.', 'fluent-security')
         ));
     }

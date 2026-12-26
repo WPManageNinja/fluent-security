@@ -3,6 +3,7 @@
 namespace FluentAuth\Tests\Unit;
 
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Hooks\Handlers\LoginSecurityHandler;
 use FluentAuth\App\Hooks\Handlers\TwoFaHandler;
 use FluentAuth\App\Services\TwoFa\TotpProvider;
 use FluentAuth\App\Services\TwoFa\PasskeyTwoFaMethod;
@@ -368,6 +369,49 @@ class PasskeyTwoFaMethodTest extends BaseTestCase
         ]));
     }
 
+    public function test_wrong_codes_do_not_block_a_passkey_but_do_block_a_recovery_code()
+    {
+        $user = $this->makeAdmin();
+        $this->enrol($user);
+        $codes = RecoveryCodes::generate($user);
+        $this->addWrongCodes($user);
+
+        $raised = (new TwoFaHandler())->sendAndGet2FaConfirmFormUrl($user, 'both', '', new PasskeyTwoFaMethod());
+
+        $reply = $this->submit($raised['login_hash'], ['login_passcode' => $codes[0]]);
+        $this->assertStringContainsString('Too many wrong codes', $reply['message']);
+
+        $row = flsDb()->table('fls_login_hashes')->where('login_hash', $raised['login_hash'])->first();
+        $response = $this->authenticator->createAssertionResponse([
+            'challenge' => Base64Url::decode($row->{PasskeyTwoFaMethod::CHALLENGE_COLUMN}),
+            'signCount' => 5
+        ]);
+
+        $reply = $this->submit($raised['login_hash'], ['webauthn_response' => wp_slash(wp_json_encode($response))]);
+        $this->assertArrayHasKey('redirect', $reply);
+    }
+
+    public function test_a_failed_passkey_is_logged_but_is_not_a_wrong_code()
+    {
+        $user = $this->makeAdmin();
+        $this->enrol($user);
+
+        $raised = (new TwoFaHandler())->sendAndGet2FaConfirmFormUrl($user, 'both', '', new PasskeyTwoFaMethod());
+        $row = flsDb()->table('fls_login_hashes')->where('login_hash', $raised['login_hash'])->first();
+        $response = $this->authenticator->createAssertionResponse([
+            'challenge' => Base64Url::decode($row->{PasskeyTwoFaMethod::CHALLENGE_COLUMN}),
+            'tamper'    => true
+        ]);
+
+        remove_all_actions('wp_login_failed');
+        add_action('wp_login_failed', [new LoginSecurityHandler(), 'logFailedAuth'], 10, 2);
+        $this->submit($raised['login_hash'], ['webauthn_response' => wp_slash(wp_json_encode($response))]);
+
+        $logged = flsDb()->table('fls_auth_logs')->where('username', $user->user_login)->first();
+        $this->assertSame('failed', $logged->status);
+        $this->assertNotSame(TwoFaHandler::WRONG_CODE_ERROR, $logged->error_code);
+    }
+
     public function test_a_missing_response_is_reported_rather_than_counted()
     {
         $method = new PasskeyTwoFaMethod();
@@ -549,6 +593,55 @@ class PasskeyTwoFaMethodTest extends BaseTestCase
     }
 
     // ----------------------------------------------------------------- scaffolding
+
+    /**
+     * Answers a challenge the way the login form does.
+     *
+     * @return array the JSON reply
+     */
+    private function submit($hash, $fields)
+    {
+        $before = $_REQUEST;
+        $_REQUEST = array_merge(['login_hash' => $hash], $fields);
+
+        $die = function () {
+            return function () {
+                throw new \WPDieException('sent');
+            };
+        };
+
+        add_filter('wp_doing_ajax', '__return_true');
+        add_filter('wp_die_ajax_handler', $die);
+
+        ob_start();
+        try {
+            (new TwoFaHandler())->verifyChallenge();
+        } catch (\WPDieException $e) {
+            // Expected: wp_send_json() ends in wp_die().
+        } finally {
+            $output = ob_get_clean();
+            remove_filter('wp_doing_ajax', '__return_true');
+            remove_filter('wp_die_ajax_handler', $die);
+            $_REQUEST = $before;
+        }
+
+        return (array)json_decode($output, true);
+    }
+
+    private function addWrongCodes($user, $count = 5)
+    {
+        for ($i = 0; $i < $count; $i++) {
+            Helper::insertLog([
+                'username'   => $user->user_login,
+                'user_id'    => $user->ID,
+                'ip'         => Helper::getIp(),
+                'status'     => 'failed',
+                'error_code' => TwoFaHandler::WRONG_CODE_ERROR,
+                'created_at' => current_time('mysql'),
+                'updated_at' => current_time('mysql')
+            ]);
+        }
+    }
 
     /**
      * @return \WP_User

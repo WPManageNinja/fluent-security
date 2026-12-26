@@ -220,8 +220,6 @@ class AppPasswords
 
     private static function log($user, $item)
     {
-        global $wpdb;
-
         $actor = wp_get_current_user();
 
         $data = [
@@ -230,7 +228,7 @@ class AppPasswords
             'status'      => SiteActivityHandler::STATUS,
             'media'       => 'app_password_revoked',
             /* translators: 1: the application password's name, 2: the user's login name */
-            'description' => mb_substr(sprintf(__('Revoked the application password "%1$s" of %2$s.', 'fluent-security'), $item['name'], $user->user_login), 0, 250),
+            'description' => sprintf(__('Revoked the application password "%1$s" of %2$s.', 'fluent-security'), $item['name'], $user->user_login),
             'created_at'  => current_time('mysql'),
             'updated_at'  => current_time('mysql')
         ];
@@ -239,6 +237,6 @@ class AppPasswords
             $data['user_id'] = $actor->ID;
         }
 
-        $wpdb->insert("{$wpdb->prefix}fls_auth_logs", $data);
+        Helper::insertLog($data);
     }
 }

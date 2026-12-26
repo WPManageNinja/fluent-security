@@ -527,6 +527,30 @@ class Helper
         return (bool)apply_filters('fluent_auth/login_security_enabled', true);
     }
 
+    /**
+     * Writes a log row, cutting every value to what its column can hold.
+     *
+     * $wpdb refuses the whole row when one value does not fit, and the attempt limits count
+     * these rows. The browser name comes from the visitor and the reason can come from
+     * another plugin or a translation, so neither length is ours to assume.
+     *
+     * @param array $data
+     * @return int the row's id, 0 when it could not be written
+     */
+    public static function insertLog($data)
+    {
+        global $wpdb;
+
+        $table = $wpdb->prefix . 'fls_auth_logs';
+
+        foreach ($data as $column => $value) {
+            $value = $wpdb->strip_invalid_text_for_column($table, $column, $value);
+            $data[$column] = is_wp_error($value) ? '' : $value;
+        }
+
+        return $wpdb->insert($table, $data) ? (int)$wpdb->insert_id : 0;
+    }
+
     public static function getSetting($key, $default = false)
     {
         $config = self::getAuthSettings();

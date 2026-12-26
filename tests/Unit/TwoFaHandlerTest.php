@@ -7,7 +7,9 @@ use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Hooks\Handlers\LoginSecurityHandler;
 use FluentAuth\App\Hooks\Handlers\TwoFaHandler;
 use FluentAuth\App\Services\AuthService;
+use FluentAuth\App\Services\IpRules;
 use FluentAuth\App\Services\TwoFa\AuthFactor;
+use FluentAuth\App\Services\TwoFa\EnrollmentTwoFaMethod;
 use FluentAuth\App\Services\TwoFa\TotpProvider;
 use FluentAuth\App\Services\TwoFa\TotpTwoFaMethod;
 use FluentAuth\App\Services\TwoFa\TwoFaService;
@@ -1591,6 +1593,219 @@ class TwoFaHandlerTest extends BaseTestCase
         );
 
         $this->assertGreaterThanOrEqual(1, $count);
+    }
+
+    /**
+     * Each guess is its own request on a real site, so each gets its own logger.
+     */
+    private function guessOnce($hash)
+    {
+        // The plugin's own logger may or may not have a row left to write in this process.
+        remove_all_actions('wp_login_failed');
+
+        $logger = new LoginSecurityHandler();
+        add_action('wp_login_failed', [$logger, 'logFailedAuth'], 10, 2);
+
+        try {
+            return $this->verify('000000', $hash);
+        } finally {
+            remove_action('wp_login_failed', [$logger, 'logFailedAuth'], 10);
+        }
+    }
+
+    private function wrongCodeRows($count, $changes = [])
+    {
+        global $wpdb;
+
+        for ($i = 0; $i < $count; $i++) {
+            $wpdb->insert($wpdb->prefix . 'fls_auth_logs', array_merge([
+                'username'   => $this->user->user_login,
+                'user_id'    => $this->user->ID,
+                'ip'         => Helper::getIp(),
+                'status'     => 'failed',
+                'error_code' => TwoFaHandler::WRONG_CODE_ERROR,
+                'media'      => 'two_factor_email',
+                'created_at' => current_time('mysql'),
+                'updated_at' => current_time('mysql')
+            ], $changes));
+        }
+    }
+
+    private function useLoginLimit($limit, $minutes)
+    {
+        $settings = Helper::getAuthSettings();
+        $settings['login_try_limit'] = $limit;
+        $settings['login_try_timing'] = $minutes;
+        update_option('__fls_auth_settings', $settings);
+        Helper::resetStatics();
+    }
+
+    public function testWrongCodesAreLimitedAcrossSeveralOpenChallenges()
+    {
+        $first = $this->issueCode();
+        $second = $this->issueCode();
+
+        for ($i = 0; $i < 3; $i++) {
+            $this->guessOnce($first['hash']);
+        }
+        for ($i = 0; $i < 2; $i++) {
+            $this->guessOnce($second['hash']);
+        }
+
+        $reply = $this->verify($second['code'], $second['hash']);
+
+        $this->assertArrayNotHasKey('redirect', $reply);
+        $this->assertStringContainsString('30 minutes', $reply['message']);
+
+        $row = $this->hashRow($second['hash']);
+        $this->assertSame('issued', $row->status);
+        $this->assertSame(2, (int)$row->used_count, 'a refused try is not compared, so it spends nothing');
+    }
+
+    public function testARightCodeStillWorksOneTryBelowTheLimit()
+    {
+        $this->wrongCodeRows(4);
+        $issued = $this->issueCode();
+
+        $this->assertArrayHasKey('redirect', $this->verify($issued['code'], $issued['hash']));
+    }
+
+    /* A magic link lets somebody locked at the password step back in, and they may still owe a code. */
+    public function testWrongPasswordsDoNotBlockACode()
+    {
+        $this->wrongCodeRows(20, ['error_code' => 'incorrect_password', 'media' => 'web']);
+        $issued = $this->issueCode();
+
+        $this->assertArrayHasKey('redirect', $this->verify($issued['code'], $issued['hash']));
+    }
+
+    /**
+     * @dataProvider wrongCodesThatDoNotCount
+     */
+    public function testOnlyRecentWrongCodesFromHereForThisAccountCount($changes)
+    {
+        if (isset($changes['minutes_ago'])) {
+            $changes = ['created_at' => date('Y-m-d H:i:s', current_time('timestamp') - $changes['minutes_ago'] * 60)];
+        }
+
+        $this->wrongCodeRows(20, $changes);
+        $issued = $this->issueCode();
+
+        $this->assertArrayHasKey('redirect', $this->verify($issued['code'], $issued['hash']));
+    }
+
+    public function wrongCodesThatDoNotCount()
+    {
+        return [
+            'another address' => [['ip' => '203.0.113.99']],
+            'another account' => [['username' => 'somebody_else']],
+            'too long ago'    => [['minutes_ago' => 31]]
+        ];
+    }
+
+    /* Another form in the same request can fail first, and it is logged first. */
+    public function testAWrongCodeIsLoggedAfterAnotherFailedLoginInTheSameRequest()
+    {
+        remove_all_actions('wp_login_failed');
+        $logger = new LoginSecurityHandler();
+        add_action('wp_login_failed', [$logger, 'logFailedAuth'], 10, 2);
+
+        $issued = $this->issueCode();
+        do_action('wp_login_failed', 'somebody_else', new \WP_Error('incorrect_password', 'No'));
+        $this->verify('000000', $issued['hash']);
+
+        $this->assertSame(1, (int)flsDb()->table('fls_auth_logs')
+            ->where('error_code', TwoFaHandler::WRONG_CODE_ERROR)
+            ->where('username', $this->user->user_login)
+            ->count());
+    }
+
+    /* The log finds no user for a username that looks like an old email address. */
+    public function testWrongCodesCountWhenTheLogHasNoUserId()
+    {
+        $this->wrongCodeRows(5, ['user_id' => null]);
+        $issued = $this->issueCode();
+
+        $this->assertArrayNotHasKey('redirect', $this->verify($issued['code'], $issued['hash']));
+    }
+
+    public function testCodesStayLimitedWhenTheLoginLimitIsOff()
+    {
+        $this->useLoginLimit(0, 0);
+
+        $this->wrongCodeRows(9);
+        $issued = $this->issueCode();
+        $this->assertSame('That code is not correct. Please try again.', $this->verify('000000', $issued['hash'])['message']);
+
+        $this->wrongCodeRows(1);
+        $this->assertStringContainsString('30 minutes', $this->verify($issued['code'], $issued['hash'])['message']);
+    }
+
+    public function testTurningLoginSecurityOffInCodeTurnsTheCodeLimitOffToo()
+    {
+        $this->wrongCodeRows(20);
+        $issued = $this->issueCode();
+
+        add_filter('fluent_auth/login_security_enabled', '__return_false');
+
+        try {
+            $this->assertArrayHasKey('redirect', $this->verify($issued['code'], $issued['hash']));
+        } finally {
+            remove_filter('fluent_auth/login_security_enabled', '__return_false');
+        }
+    }
+
+    /* The secret is on the page during setup, so earlier wrong codes say nothing about it. */
+    public function testWrongCodesDoNotBlockSettingUpARequiredApp()
+    {
+        $settings = Helper::getAuthSettings();
+        $settings['totp_2fa'] = 'yes';
+        $settings['totp_2fa_roles'] = ['administrator'];
+        $settings['totp_required_roles'] = ['administrator'];
+        update_option('__fls_auth_settings', $settings);
+        Helper::resetStatics();
+        TwoFaService::resetMethods();
+
+        $this->wrongCodeRows(20);
+        $method = new EnrollmentTwoFaMethod();
+        $issued = $this->handler->sendAndGet2FaConfirmFormUrl($this->user, 'both', '', $method);
+        $method->renderForm(['login_hash' => $issued['login_hash']]);
+
+        $secret = TotpTwoFaMethod::getPendingSecret($this->user->ID);
+        $_REQUEST['fls_enroll_code'] = TotpProvider::getCodeForCounter($secret, (int)floor(time() / TotpProvider::PERIOD));
+
+        try {
+            $this->assertArrayHasKey('redirect', $this->verify('', $issued['login_hash']));
+        } finally {
+            unset($_REQUEST['fls_enroll_code']);
+            TwoFaService::resetMethods();
+        }
+    }
+
+    public function testAnAllowedAddressGetsMoreCodeTriesButNotUnlimited()
+    {
+        $hadAddress = array_key_exists('REMOTE_ADDR', $_SERVER) ? $_SERVER['REMOTE_ADDR'] : null;
+        $_SERVER['REMOTE_ADDR'] = '198.51.100.21';
+        Helper::resetStatics();
+
+        try {
+            $this->assertNotWPError(IpRules::save(['allow' => ['198.51.100.21'], 'block' => []]));
+
+            $this->wrongCodeRows(49);
+            $issued = $this->issueCode();
+            $this->assertSame('That code is not correct. Please try again.', $this->verify('000000', $issued['hash'])['message']);
+
+            $this->wrongCodeRows(1);
+            $this->assertArrayNotHasKey('redirect', $this->verify($issued['code'], $issued['hash']));
+        } finally {
+            delete_option(IpRules::OPTION);
+            if ($hadAddress === null) {
+                unset($_SERVER['REMOTE_ADDR']);
+            } else {
+                $_SERVER['REMOTE_ADDR'] = $hadAddress;
+            }
+            Helper::resetStatics();
+        }
     }
 
     public function testAnExpiredCodeIsRejectedWithoutBeingCompared()

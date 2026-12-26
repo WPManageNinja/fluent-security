@@ -581,7 +581,7 @@ class LoginSecurityHandler
             }
 
             // Just log here
-            flsDb()->table('fls_auth_logs')->insert($logData);
+            Helper::insertLog($logData);
 
             return $errors;
         }
@@ -602,7 +602,14 @@ class LoginSecurityHandler
             $media = Helper::getLoginMedia();
         }
 
-        if (!empty($this->failedLogged[self::attemptPath($media)]) || !Helper::isLoginSecurityEnabled()) {
+        if (!Helper::isLoginSecurityEnabled()) {
+            return;
+        }
+
+        // A wrong login code always gets its row: another form's failure in the same request is not it.
+        $isWrongCode = $error->get_error_code() === TwoFaHandler::WRONG_CODE_ERROR;
+
+        if (!$isWrongCode && !empty($this->failedLogged[self::attemptPath($media)])) {
             return;
         }
 
@@ -628,8 +635,6 @@ class LoginSecurityHandler
         if ($error->get_error_code() === 'fls_turnstile_failed') {
             return;
         }
-
-        global $wpdb;
 
         $byField = 'login';
         if (is_email($username)) {
@@ -661,7 +666,7 @@ class LoginSecurityHandler
             $data['user_id'] = $user->ID;
         }
 
-        $wpdb->insert("{$wpdb->prefix}fls_auth_logs", $data);
+        Helper::insertLog($data);
 
         $this->failedLogged[self::attemptPath($media)] = true;
     }
@@ -712,8 +717,6 @@ class LoginSecurityHandler
 
         $media = Helper::getLoginMedia();
 
-        global $wpdb;
-
         // Check if HTTP_USER_AGENT exists before accessing it
         $agent = !empty($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field($_SERVER['HTTP_USER_AGENT']) : 'Unknown User Agent';
 
@@ -733,7 +736,7 @@ class LoginSecurityHandler
             'user_id'     => $user->ID
         ];
 
-        $wpdb->insert("{$wpdb->prefix}fls_auth_logs", $data);
+        Helper::insertLog($data);
 
         do_action('fluent_auth/user_login_success', $user);
 
@@ -904,7 +907,7 @@ class LoginSecurityHandler
                 continue;
             }
 
-            $wpdb->insert("{$wpdb->prefix}fls_auth_logs", [
+            Helper::insertLog([
                 'username'    => $user->user_login,
                 'created_at'  => current_time('mysql'),
                 'updated_at'  => current_time('mysql'),
@@ -1021,8 +1024,7 @@ class LoginSecurityHandler
             $data['user_id'] = $user->ID;
         }
 
-        $wpdb->insert("{$wpdb->prefix}fls_auth_logs", $data);
-        $rowId = $wpdb->insert_id;
+        $rowId = Helper::insertLog($data);
 
         $this->failedLogged[self::attemptPath($media)] = true;
 
