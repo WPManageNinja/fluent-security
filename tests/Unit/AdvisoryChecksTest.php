@@ -190,7 +190,10 @@ class AdvisoryChecksTest extends BaseTestCase
 
     public function test_an_administrator_called_admin_is_flagged()
     {
-        $this->factory->user->create(['role' => 'administrator', 'user_login' => 'admin']);
+        // The test library installs one already, and creating a second throws since WordPress 7.2.
+        if (!username_exists('admin')) {
+            $this->factory->user->create(['role' => 'administrator', 'user_login' => 'admin']);
+        }
 
         $finding = $this->only((new AdminUsernameCheck())->run());
 

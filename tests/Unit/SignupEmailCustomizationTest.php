@@ -235,7 +235,8 @@ class SignupEmailCustomizationTest extends BaseTestCase
         $this->send(['first_name' => wp_slash("O'Brien")]);
         $this->assertCount(1, $this->sent);
         $this->assertStringContainsString('Your registration verification code for', $this->sent[0]['subject']);
-        $this->assertStringContainsString('Hello O&#039;Brien,', $this->sent[0]['message']);
+        // WordPress 7.2 writes the apostrophe as &#39;, older versions as &#039;.
+        $this->assertMatchesRegularExpression('/Hello O&#0?39;Brien,/', $this->sent[0]['message']);
         $this->assertStringContainsString('Verification Code:', $this->sent[0]['message']);
         $this->assertStringContainsString('10 minutes', $this->sent[0]['message']);
     }

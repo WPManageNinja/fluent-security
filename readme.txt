@@ -2,7 +2,7 @@
 Contributors: techjewel, wpmanageninja, adreastrian
 Tags: security, two factor authentication, limit login attempts, social login, login
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.3
 Stable tag: 3.2.1
 License: GPLv2 or later
