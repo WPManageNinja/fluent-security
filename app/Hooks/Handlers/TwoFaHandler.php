@@ -1146,6 +1146,7 @@ class TwoFaHandler
             }
         }
 
+        Helper::keepOutOfPageCache();
         wp_safe_redirect(TwoFaService::getChallengeUrl($hash));
         exit();
     }

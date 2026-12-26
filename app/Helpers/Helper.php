@@ -537,6 +537,22 @@ class Helper
     }
 
     /**
+     * For a redirect on an ordinary page that is meant for one visitor, one time.
+     *
+     * nocache_headers() alone is not enough: LiteSpeed Cache ignores it and reads the constant.
+     *
+     * @return void
+     */
+    public static function keepOutOfPageCache()
+    {
+        if (!defined('DONOTCACHEPAGE')) {
+            define('DONOTCACHEPAGE', true); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
+        }
+
+        nocache_headers();
+    }
+
+    /**
      * Whether this request is the lost password form of wp-login.php, sent or opened.
      *
      * @return bool
