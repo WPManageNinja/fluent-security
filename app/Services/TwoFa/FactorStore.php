@@ -141,8 +141,8 @@ class FactorStore
          * number of them coexist.
          *
          * 180 characters of it are indexed so the key fits the length utf8mb4 allows on
-         * older MySQL. Credential ids run to 86 characters and a recovery hash to 64,
-         * so nothing real is ever truncated.
+         * older MySQL. PasskeyStore hashes any credential id longer than that, so nothing
+         * is ever truncated.
          */
         $sql = "CREATE TABLE $table (
             `id` BIGINT UNSIGNED NOT NULL PRIMARY KEY AUTO_INCREMENT,
