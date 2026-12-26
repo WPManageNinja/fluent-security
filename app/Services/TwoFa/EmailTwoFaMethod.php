@@ -114,13 +114,7 @@ class EmailTwoFaMethod extends BaseTwoFaMethod
      */
     public function prepareChallenge($user)
     {
-        try {
-            $code = random_int(100123, 900987);
-        } catch (\Exception $e) {
-            $code = mt_rand(100123, 900987);
-        }
-
-        $code = (string)$code;
+        $code = (string)random_int(100123, 900987);
 
         return [
             'columns' => [

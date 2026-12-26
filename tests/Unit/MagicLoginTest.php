@@ -516,6 +516,96 @@ class MagicLoginTest extends BaseTestCase
     }
 
     /**
+     * @return int how many emails the callback sent
+     */
+    private function countMails(callable $fn)
+    {
+        $sent = 0;
+        $spy = function () use (&$sent) {
+            $sent++;
+            return true;
+        };
+
+        add_filter('pre_wp_mail', $spy);
+
+        try {
+            $fn();
+        } finally {
+            remove_filter('pre_wp_mail', $spy);
+        }
+
+        return $sent;
+    }
+
+    private function openLinksFromElsewhere($count, $changes = [])
+    {
+        for ($i = 0; $i < $count; $i++) {
+            $row = $this->rowFor($this->issueLink());
+            flsDb()->table('fls_login_hashes')
+                ->where('id', $row->id)
+                ->update(array_merge(['ip_address' => '203.0.113.' . ($i + 1)], $changes));
+        }
+    }
+
+    public function testAnInboxHoldingTenOpenLinksGetsNoMore()
+    {
+        $this->openLinksFromElsewhere(9);
+
+        $reply = [];
+        $ask = function () use (&$reply) {
+            $reply = $this->magicFormReply('magic_probe@example.test');
+        };
+
+        $this->assertSame(1, $this->countMails($ask), 'the tenth link is still sent');
+        $sentReply = $reply;
+        $before = $this->countRecent();
+
+        $this->assertSame(0, $this->countMails($ask), 'the eleventh is not');
+        $this->assertSame($sentReply, $reply, 'and the reply does not say so');
+        $this->assertSame($before + 1, $this->countRecent(), 'but it is spent from the allowance');
+    }
+
+    public function testUsedOrExpiredLinksDoNotHoldANewOneBack()
+    {
+        $this->openLinksFromElsewhere(10, ['status' => 'used']);
+        $this->openLinksFromElsewhere(10, ['valid_till' => date('Y-m-d H:i:s', current_time('timestamp') - 60)]);
+
+        $this->assertSame(1, $this->countMails(function () {
+            $this->magicFormReply('magic_probe@example.test');
+        }));
+    }
+
+    public function testAFailedEmailGivesTheSameReplyAsAMissingAccount()
+    {
+        add_filter('pre_wp_mail', '__return_false');
+
+        try {
+            $real = $this->magicFormReply('magic_probe@example.test');
+        } finally {
+            remove_filter('pre_wp_mail', '__return_false');
+        }
+
+        $missing = $this->magicFormReply('nobody_here@example.test');
+
+        $this->assertSame(
+            str_replace('nobody_here@example.test', 'magic_probe@example.test', $missing['message']),
+            $real['message']
+        );
+        $this->assertTrue($real['result']);
+        $this->assertSame($missing['result'], $real['result']);
+    }
+
+    public function testATokenCanBeMadeFromAnEmailAddress()
+    {
+        $this->handler->register();
+
+        $token = apply_filters('fluent_auth/login_token_by_user_email', '', 'magic_probe@example.test', 10);
+
+        $this->assertTrue($this->handler->isRedeemable($token));
+        $this->assertSame('', apply_filters('fluent_auth/login_token_by_user_email', '', 'nobody_here@example.test', 10));
+    }
+
+    /**
      * And what it writes must never be a way in: no user, and a status nothing redeems.
      */
     public function testTheRecordedProbeIsNotRedeemable()

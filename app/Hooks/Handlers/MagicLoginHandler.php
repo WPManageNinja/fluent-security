@@ -50,7 +50,7 @@ class MagicLoginHandler
                 return '';
             }
 
-            $user = get_user_by('user_email', $emailId);
+            $user = get_user_by('email', $emailId);
             if (!$user) {
                 return '';
             }
@@ -258,6 +258,12 @@ class MagicLoginHandler
         // Now we have a valid user and let's send the email
         $validity = apply_filters('fluent_auth/default_token_validity', 10, $user);
 
+        if ($this->hasEnoughOpenLinks($user, $validity)) {
+            $this->recordMagicProbe();
+
+            wp_send_json($this->sentConfirmation($username), 200);
+        }
+
         if (!empty($_REQUEST['redirect_to']) && filter_var($_REQUEST['redirect_to'], FILTER_VALIDATE_URL)) {
             $redirect_to = sanitize_url($_REQUEST['redirect_to']);
         } else if (!empty($_COOKIE['_fls_redirect_to']) && is_string($_COOKIE['_fls_redirect_to'])) {
@@ -276,17 +282,38 @@ class MagicLoginHandler
             $emailData = BuiltInEmails::magicLink($user, $loginUrl, $validity);
         }
 
-        $result = \wp_mail(
+        \wp_mail(
             $user->user_email,
             $emailData['subject'],
             $emailData['body'],
             SystemEmailService::getEmailHeaders()
         );
 
-        $confirmation = $this->sentConfirmation($username);
-        $confirmation['result'] = $result;
+        // Whether the mail went out is not said: only a request for a real account can fail there.
+        wp_send_json($this->sentConfirmation($username), 200);
+    }
 
-        wp_send_json($confirmation, 200);
+    /**
+     * Whether this account was just sent ten links that nobody has used.
+     *
+     * The allowance above is per address, so several addresses together could fill one
+     * inbox. Only links that still work count, so whoever is refused another has one.
+     *
+     * @param $user \WP_User
+     * @param $validity int minutes
+     * @return bool
+     */
+    private function hasEnoughOpenLinks($user, $validity)
+    {
+        $now = current_time('timestamp');
+
+        return flsDb()->table('fls_login_hashes')
+            ->where('user_id', $user->ID)
+            ->where('use_type', 'magic_login')
+            ->where('status', 'issued')
+            ->where('valid_till', '>', date('Y-m-d H:i:s', $now))
+            ->where('created_at', '>', date('Y-m-d H:i:s', $now - (int)$validity * 60))
+            ->count() >= 10;
     }
 
     /**
