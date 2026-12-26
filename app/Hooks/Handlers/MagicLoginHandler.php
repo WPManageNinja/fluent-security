@@ -4,6 +4,7 @@ namespace FluentAuth\App\Hooks\Handlers;
 
 use FluentAuth\App\Helpers\Arr;
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Services\IpRules;
 use FluentAuth\App\Services\LoginAssets;
 use FluentAuth\App\Services\SmartCodeParser;
 use FluentAuth\App\Services\BuiltInEmails;
@@ -177,6 +178,11 @@ class MagicLoginHandler
         if ($loginLimit < 1 || $timingMinutes < 1) {
             $loginLimit = (int)apply_filters('fluent_auth/magic_login_floor_limit', 10);
             $timingMinutes = (int)apply_filters('fluent_auth/magic_login_floor_timing', 30);
+        }
+
+        // An office or venue sharing one allowed address. Still bounded: every request sends an email.
+        if (IpRules::isAllowed(Helper::getIp())) {
+            $loginLimit = max($loginLimit, 50);
         }
 
         $dateTime = date('Y-m-d H:i:s', current_time('timestamp') - $timingMinutes * 60);
