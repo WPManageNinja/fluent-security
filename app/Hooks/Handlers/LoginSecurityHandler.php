@@ -956,6 +956,13 @@ class LoginSecurityHandler
 
         $this->failedLogged[self::attemptPath($media)] = true;
 
+        /**
+         * Fires when a login is newly blocked, not on each further attempt while it stays blocked.
+         *
+         * @param array $data The log row: ip, username, media, description (the reason), agent.
+         */
+        do_action('fluent_auth/login_blocked', $data);
+
         $this->maybeSendBlockedEmail($user, $username);
     }
 

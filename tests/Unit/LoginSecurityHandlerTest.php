@@ -497,6 +497,27 @@ class LoginSecurityHandlerTest extends BaseTestCase
         $this->assertSame(1, $blockedCount);
     }
 
+    public function testABlockIsAnnouncedOnceNotOnEveryFurtherAttempt()
+    {
+        $_SERVER['PHP_AUTH_USER'] = 'admin';
+        $_SERVER['PHP_AUTH_PW'] = 'wrong password';
+
+        $blocks = [];
+        add_action('fluent_auth/login_blocked', function ($data) use (&$blocks) {
+            $blocks[] = $data;
+        });
+
+        $this->seedFailedAttempts(6);
+
+        (new LoginSecurityHandler())->maybeBlockAppPasswordAuth(true);
+        (new LoginSecurityHandler())->maybeBlockAppPasswordAuth(true);
+
+        $this->assertCount(1, $blocks);
+        $this->assertSame(Helper::getIp(), $blocks[0]['ip']);
+        $this->assertSame('admin', $blocks[0]['username']);
+        $this->assertSame('app_password', $blocks[0]['media']);
+    }
+
     /**
      * The same filter gates the Application Passwords UI on the profile screen.
      * Requests without Basic auth credentials must be left completely alone,
