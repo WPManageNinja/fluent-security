@@ -242,6 +242,32 @@ class PasswordResetEnumerationTest extends BaseTestCase
         }
     }
 
+    /**
+     * Tutor LMS fires `lostpassword_post` with the errors only, as WordPress did before 5.4.
+     */
+    public function testAResetFromAPluginThatPassesNoUserIsNotBroken()
+    {
+        $errors = new \WP_Error();
+        do_action('lostpassword_post', $errors);
+
+        $this->assertFalse($errors->has_errors());
+    }
+
+    /**
+     * wp_safe_redirect() allows the host of the home URL only, and WordPress may be on another.
+     */
+    public function testARefusedResetReturnsToTheFormWhenWordPressHasItsOwnHost()
+    {
+        update_option('home', 'http://example.com');
+        update_option('siteurl', 'http://www.example.com');
+
+        for ($i = 0; $i < 6; $i++) {
+            $reply = $this->requestResetOnLoginPage('realuser');
+        }
+
+        $this->assertSame('http://www.example.com/wp-login.php?action=lostpassword&fls_reset=limited', $reply);
+    }
+
     public function testTheLoginPageSaysWhyAResetWasLimited()
     {
         $errors = new \WP_Error();

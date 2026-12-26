@@ -480,11 +480,13 @@ class LoginSecurityHandler
      * The same limit for wp-login.php, applied before another plugin can answer for an unknown
      * account. Applied later, only real accounts were counted and only they saw the refusal.
      *
+     * The user is optional: Tutor LMS, and WordPress before 5.4, fire the action without it.
+     *
      * @param \WP_Error $errors
      * @param \WP_User|false $userData
      * @return void
      */
-    public function limitLoginPageReset($errors, $userData)
+    public function limitLoginPageReset($errors, $userData = false)
     {
         if (Helper::isLoginPageReset() && $this->countPasswordReset(new \WP_Error(), $userData)->has_errors()) {
             Helper::refuseLoginPageReset('limited');
