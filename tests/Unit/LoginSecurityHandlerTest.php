@@ -573,6 +573,61 @@ class LoginSecurityHandlerTest extends BaseTestCase
         $this->assertSame(0, $this->countRows('failed'));
     }
 
+    /**
+     * The limit counts log rows, and $wpdb refuses a whole row over one value that does not fit.
+     *
+     * @dataProvider oversizedValues
+     */
+    public function testAnOversizedValueDoesNotCostTheFailedRow($agent, $message)
+    {
+        $this->withAgent($agent, function () use ($message) {
+            for ($i = 0; $i < 5; $i++) {
+                (new LoginSecurityHandler())->logFailedAuth('admin', new \WP_Error('incorrect_password', $message));
+            }
+            $this->assertSame(5, (int)$this->countRows('failed'));
+
+            $refused = $this->handler->maybeCheckLoginAttempts(new \WP_User(1), 'admin', 'right');
+            $this->assertWpErrorWithCode($refused, 'login_error');
+            $this->assertSame(1, (int)$this->countRows('blocked'));
+        });
+    }
+
+    public function oversizedValues()
+    {
+        return [
+            'long browser name'            => [str_repeat('a', 220), 'No'],
+            'browser name that escapes'    => ['<' . str_repeat('"', 189), 'No'],
+            'long non-Latin browser name'  => [str_repeat('ব', 220), 'No'],
+            'long message'                 => ['Mozilla/5.0', str_repeat('a', 300)],
+            'translated message, in bytes' => ['Mozilla/5.0', str_repeat('ব', 100)]
+        ];
+    }
+
+    public function testAnOversizedBrowserNameDoesNotCostTheSuccessRow()
+    {
+        $this->withAgent(str_repeat('a', 220), function () {
+            $user = $this->factory->user->create_and_get();
+            $this->handler->logAuthSuccess($user->user_login, $user);
+            $this->assertSame(1, (int)$this->countRows('success'));
+        });
+    }
+
+    private function withAgent($agent, callable $fn)
+    {
+        $previous = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : null;
+        $_SERVER['HTTP_USER_AGENT'] = $agent;
+
+        try {
+            $fn();
+        } finally {
+            if ($previous === null) {
+                unset($_SERVER['HTTP_USER_AGENT']);
+            } else {
+                $_SERVER['HTTP_USER_AGENT'] = $previous;
+            }
+        }
+    }
+
     public function testMissingUserAgentDoesNotBreakLogging()
     {
         $originalAgent = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : null;

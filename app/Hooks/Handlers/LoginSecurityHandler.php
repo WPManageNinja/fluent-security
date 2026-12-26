@@ -381,6 +381,30 @@ class LoginSecurityHandler
     }
 
     /**
+     * Writes a log row, cutting every value to what its column can hold.
+     *
+     * $wpdb refuses the whole row when one value does not fit, and the attempt limits count
+     * these rows. The browser name comes from the visitor and the reason can come from
+     * another plugin or a translation, so neither length is ours to assume.
+     *
+     * @param array $data
+     * @return int the row's id, 0 when it could not be written
+     */
+    private function insertLog($data)
+    {
+        global $wpdb;
+
+        $table = $wpdb->prefix . 'fls_auth_logs';
+
+        foreach ($data as $column => $value) {
+            $value = $wpdb->strip_invalid_text_for_column($table, $column, $value);
+            $data[$column] = is_wp_error($value) ? '' : $value;
+        }
+
+        return $wpdb->insert($table, $data) ? (int)$wpdb->insert_id : 0;
+    }
+
+    /**
      * @param $user \WP_User | \WP_Error
      * @param $username
      * @param $password
@@ -581,7 +605,7 @@ class LoginSecurityHandler
             }
 
             // Just log here
-            flsDb()->table('fls_auth_logs')->insert($logData);
+            $this->insertLog($logData);
 
             return $errors;
         }
@@ -602,7 +626,14 @@ class LoginSecurityHandler
             $media = Helper::getLoginMedia();
         }
 
-        if (!empty($this->failedLogged[self::attemptPath($media)]) || !Helper::isLoginSecurityEnabled()) {
+        if (!Helper::isLoginSecurityEnabled()) {
+            return;
+        }
+
+        // A wrong login code always gets its row: another form's failure in the same request is not it.
+        $isWrongCode = $error->get_error_code() === TwoFaHandler::WRONG_CODE_ERROR;
+
+        if (!$isWrongCode && !empty($this->failedLogged[self::attemptPath($media)])) {
             return;
         }
 
@@ -628,8 +659,6 @@ class LoginSecurityHandler
         if ($error->get_error_code() === 'fls_turnstile_failed') {
             return;
         }
-
-        global $wpdb;
 
         $byField = 'login';
         if (is_email($username)) {
@@ -661,7 +690,7 @@ class LoginSecurityHandler
             $data['user_id'] = $user->ID;
         }
 
-        $wpdb->insert("{$wpdb->prefix}fls_auth_logs", $data);
+        $this->insertLog($data);
 
         $this->failedLogged[self::attemptPath($media)] = true;
     }
@@ -712,8 +741,6 @@ class LoginSecurityHandler
 
         $media = Helper::getLoginMedia();
 
-        global $wpdb;
-
         // Check if HTTP_USER_AGENT exists before accessing it
         $agent = !empty($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field($_SERVER['HTTP_USER_AGENT']) : 'Unknown User Agent';
 
@@ -733,7 +760,7 @@ class LoginSecurityHandler
             'user_id'     => $user->ID
         ];
 
-        $wpdb->insert("{$wpdb->prefix}fls_auth_logs", $data);
+        $this->insertLog($data);
 
         do_action('fluent_auth/user_login_success', $user);
 
@@ -904,7 +931,7 @@ class LoginSecurityHandler
                 continue;
             }
 
-            $wpdb->insert("{$wpdb->prefix}fls_auth_logs", [
+            $this->insertLog([
                 'username'    => $user->user_login,
                 'created_at'  => current_time('mysql'),
                 'updated_at'  => current_time('mysql'),
@@ -1021,8 +1048,7 @@ class LoginSecurityHandler
             $data['user_id'] = $user->ID;
         }
 
-        $wpdb->insert("{$wpdb->prefix}fls_auth_logs", $data);
-        $rowId = $wpdb->insert_id;
+        $rowId = $this->insertLog($data);
 
         $this->failedLogged[self::attemptPath($media)] = true;
 

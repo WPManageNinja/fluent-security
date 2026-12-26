@@ -575,6 +575,18 @@ class MagicLoginTest extends BaseTestCase
         }));
     }
 
+    public function testLongLivedTokensFromOtherPluginsDoNotHoldALinkBack()
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->issueLink(7 * 24 * 60);
+        }
+        flsDb()->table('fls_login_hashes')->where('user_id', $this->user->ID)->update(['ip_address' => '203.0.113.7']);
+
+        $this->assertSame(1, $this->countMails(function () {
+            $this->magicFormReply('magic_probe@example.test');
+        }));
+    }
+
     public function testAFailedEmailGivesTheSameReplyAsAMissingAccount()
     {
         add_filter('pre_wp_mail', '__return_false');

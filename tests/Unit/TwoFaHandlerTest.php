@@ -1599,6 +1599,9 @@ class TwoFaHandlerTest extends BaseTestCase
      */
     private function guessOnce($hash)
     {
+        // The plugin's own logger may or may not have a row left to write in this process.
+        remove_all_actions('wp_login_failed');
+
         $logger = new LoginSecurityHandler();
         add_action('wp_login_failed', [$logger, 'logFailedAuth'], 10, 2);
 
@@ -1697,6 +1700,23 @@ class TwoFaHandlerTest extends BaseTestCase
             'another account' => [['username' => 'somebody_else']],
             'too long ago'    => [['minutes_ago' => 31]]
         ];
+    }
+
+    /* Another form in the same request can fail first, and it is logged first. */
+    public function testAWrongCodeIsLoggedAfterAnotherFailedLoginInTheSameRequest()
+    {
+        remove_all_actions('wp_login_failed');
+        $logger = new LoginSecurityHandler();
+        add_action('wp_login_failed', [$logger, 'logFailedAuth'], 10, 2);
+
+        $issued = $this->issueCode();
+        do_action('wp_login_failed', 'somebody_else', new \WP_Error('incorrect_password', 'No'));
+        $this->verify('000000', $issued['hash']);
+
+        $this->assertSame(1, (int)flsDb()->table('fls_auth_logs')
+            ->where('error_code', TwoFaHandler::WRONG_CODE_ERROR)
+            ->where('username', $this->user->user_login)
+            ->count());
     }
 
     /* The log finds no user for a username that looks like an old email address. */

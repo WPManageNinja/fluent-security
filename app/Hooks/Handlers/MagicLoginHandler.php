@@ -298,6 +298,7 @@ class MagicLoginHandler
      *
      * The allowance above is per address, so several addresses together could fill one
      * inbox. Only links that still work count, so whoever is refused another has one.
+     * Tokens other plugins made to last longer are not what this form sends, so they don't.
      *
      * @param $user \WP_User
      * @param $validity int minutes
@@ -312,7 +313,7 @@ class MagicLoginHandler
             ->where('use_type', 'magic_login')
             ->where('status', 'issued')
             ->where('valid_till', '>', date('Y-m-d H:i:s', $now))
-            ->where('created_at', '>', date('Y-m-d H:i:s', $now - (int)$validity * 60))
+            ->where('valid_till', '<=', date('Y-m-d H:i:s', $now + $validity * 60))
             ->count() >= 10;
     }
 
