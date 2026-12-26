@@ -177,3 +177,8 @@
     --el-button-active-border-color: #A83320;
     --el-button-active-text-color: #FFFFFF;
 }
+
+/* wp-admin underlines every link, and some buttons are links. */
+a.el-button {
+    text-decoration: none;
+}

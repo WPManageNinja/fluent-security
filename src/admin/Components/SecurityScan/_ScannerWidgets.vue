@@ -67,8 +67,11 @@ export default {
             // translators: %1$s is the number of plugins and themes checked, %2$s the number installed
             return this.$t('%1$s of %2$s', this.coverage.checked, this.coverage.total);
         },
+        isConnected() {
+            return this.settings.status === 'active';
+        },
         isScheduled() {
-            return this.settings.status === 'active' && this.settings.auto_scan === 'yes';
+            return this.isConnected && this.settings.auto_scan === 'yes';
         },
         /*
          * Disowned from the alerts dashboard, and still holding a working key - one click puts
@@ -335,7 +338,7 @@ export default {
             </template>
 
             <!-- Has an API key, has not switched scheduling on. -->
-            <template v-else-if="settings.status === 'active'">
+            <template v-else-if="isConnected">
                 <p>{{ $t('__autoscan_promo__') }}</p>
 
                 <div class="fls_scan_aside_actions">
@@ -372,6 +375,31 @@ export default {
             </template>
         </div>
 
+        <!-- Nobody without a connection has a dashboard to open. -->
+        <div v-if="isConnected || relayDisabled" class="fls_aside_block">
+            <h3>{{ $t('Alerts Dashboard') }}</h3>
+
+            <p v-if="isConnected">{{ $t('__disconnect_note__') }}</p>
+
+            <template v-if="settings.dashboard_url">
+                <p v-if="settings.account_email_id">
+                    <!-- translators: %s is an email address -->
+                    {{ $t('Your dashboard shows all your connected sites and can also send alerts to Telegram. Sign in with %s. You do not need a password.', settings.account_email_id) }}
+                </p>
+
+                <div class="fls_scan_aside_actions">
+                    <el-button tag="a" size="small" :href="settings.dashboard_url"
+                               target="_blank" rel="noopener">
+                        {{ $t('Open alerts dashboard') }}
+                    </el-button>
+                </div>
+            </template>
+
+            <p v-if="isConnected" class="fls_note">
+                <a href="#" @click.prevent="resetApi()">{{ $t('Disconnect this site') }}</a>
+            </p>
+        </div>
+
         <div class="fls_aside_block">
             <h3>{{ $t('Last Scan') }}</h3>
 
@@ -398,11 +426,6 @@ export default {
             -->
             <p v-if="settings.last_scan_error" class="fls_note is_warning">
                 {{ settings.last_scan_error }}
-            </p>
-
-            <p v-if="settings.status === 'active'" class="fls_note">
-                {{ $t('__disconnect_note__') }}
-                <a href="#" @click.prevent="resetApi()">{{ $t('Disconnect this site') }}</a>.
             </p>
         </div>
 
