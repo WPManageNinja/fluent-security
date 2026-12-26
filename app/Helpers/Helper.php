@@ -386,7 +386,8 @@ class Helper
             'plugin_deactivated'   => __('Plugin deactivated', 'fluent-security'),
             'plugin_updated'       => __('Plugin updated', 'fluent-security'),
             'password_reset_request' => __('Password reset requested', 'fluent-security'),
-            'app_password_revoked'   => __('Application password revoked', 'fluent-security')
+            'app_password_revoked'   => __('Application password revoked', 'fluent-security'),
+            'account_created'        => __('Account created', 'fluent-security')
         ]);
     }
 

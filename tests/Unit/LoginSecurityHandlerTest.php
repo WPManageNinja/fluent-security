@@ -222,7 +222,7 @@ class LoginSecurityHandlerTest extends BaseTestCase
         try {
             $send = new \ReflectionMethod(LoginSecurityHandler::class, 'maybeSendBlockedEmail');
             $send->setAccessible(true);
-            $send->invoke($this->handler, $user, $user->user_login);
+            $send->invoke($this->handler, $user, $user->user_login, 1);
         } finally {
             remove_filter('pre_wp_mail', $capture, 10);
         }
@@ -1817,6 +1817,8 @@ class LoginSecurityHandlerTest extends BaseTestCase
         update_option('__fls_auth_settings', $settings);
         Helper::resetStatics();
 
+        self::factory()->user->create(['user_login' => 'blocked-user']);
+
         $mail = null;
         $spy = function ($atts) use (&$mail) {
             $mail = $atts;
@@ -1825,7 +1827,7 @@ class LoginSecurityHandlerTest extends BaseTestCase
         add_filter('wp_mail', $spy);
 
         try {
-            $this->invokeNotification('maybeSendBlockedEmail', [new \WP_Error('blocked', 'Blocked'), 'blocked-user']);
+            $this->invokeNotification('maybeSendBlockedEmail', [new \WP_Error('blocked', 'Blocked'), 'blocked-user', 1]);
         } finally {
             remove_filter('wp_mail', $spy);
         }
@@ -1872,5 +1874,95 @@ class LoginSecurityHandlerTest extends BaseTestCase
         return (int)flsDb()->table('fls_auth_logs')
             ->where('user_id', $userId)
             ->count();
+    }
+
+    /**
+     * Locks the address out, then tries each name in turn from it.
+     *
+     * @param callable|null $beforeAttempt gets the attempt's index; returns whether mail works
+     * @return array the names the owner was emailed about
+     */
+    private function emailedAboutBlocked(array $usernames, $beforeAttempt = null)
+    {
+        $settings = Helper::getAuthSettings();
+        $settings['notify_on_blocked'] = 'yes';
+        $settings['notification_email'] = 'owner@example.test';
+        update_option('__fls_auth_settings', $settings);
+        Helper::resetStatics();
+
+        $subjects = [];
+        $mailWorks = true;
+        $capture = function ($short, $atts) use (&$subjects, &$mailWorks) {
+            if ($mailWorks) {
+                $subjects[] = substr($atts['subject'], strrpos($atts['subject'], ' - ') + 3);
+            }
+            return $mailWorks;
+        };
+        add_filter('pre_wp_mail', $capture, 10, 2);
+
+        $this->seedFailedAttempts(6, 'web');
+
+        foreach ($usernames as $index => $username) {
+            // Past the one-a-minute limit, so only the rule under test can stop an email.
+            delete_option('fls_last_blocked_email_send_time');
+            $mailWorks = $beforeAttempt ? $beforeAttempt($index) : true;
+            $result = (new LoginSecurityHandler())->maybeCheckLoginAttempts(new \WP_Error('invalid_username', ''), $username, 'wrong');
+            $this->assertWPError($result);
+        }
+
+        remove_filter('pre_wp_mail', $capture, 10);
+
+        return $subjects;
+    }
+
+    public function testABlockedGuessAtANameThatDoesNotExistIsLoggedButNotEmailed()
+    {
+        $this->assertSame([], $this->emailedAboutBlocked(['no-such-user', 'nobody@example.test']));
+        $this->assertSame(1, $this->countRows('blocked'));
+    }
+
+    public function testABlockedRealAccountIsEmailedByUsernameOrEmail()
+    {
+        self::factory()->user->create(['user_login' => 'realone', 'user_email' => 'realone@example.test']);
+
+        $this->assertSame(['realone'], $this->emailedAboutBlocked(['realone']));
+
+        global $wpdb;
+        $wpdb->query("DELETE FROM {$wpdb->prefix}fls_auth_logs");
+
+        $this->assertSame(['realone@example.test'], $this->emailedAboutBlocked(['realone@example.test']));
+    }
+
+    public function testOneLockoutSendsOneEmailForTheFirstRealAccount()
+    {
+        self::factory()->user->create(['user_login' => 'realone']);
+        self::factory()->user->create(['user_login' => 'realtwo']);
+
+        $this->assertSame(['realone'], $this->emailedAboutBlocked(['no-such-user', 'realone', 'realone', 'realtwo']));
+        $this->assertSame(1, $this->countRows('blocked'));
+    }
+
+    public function testAnEmailHeldBackByTheMinuteLimitGoesOutOnALaterAttempt()
+    {
+        self::factory()->user->create(['user_login' => 'realone']);
+
+        $names = $this->emailedAboutBlocked(['realone', 'realone', 'realone'], function ($index) {
+            if ($index === 0) {
+                // Another lockout was emailed about a moment ago.
+                update_option('fls_last_blocked_email_send_time', time(), false);
+            }
+            return true;
+        });
+
+        $this->assertSame(['realone'], $names);
+    }
+
+    public function testAnEmailThatFailedToSendIsTriedAgain()
+    {
+        self::factory()->user->create(['user_login' => 'realone']);
+
+        $this->assertSame(['realone'], $this->emailedAboutBlocked(['realone', 'realone', 'realone'], function ($index) {
+            return $index > 0;
+        }));
     }
 }

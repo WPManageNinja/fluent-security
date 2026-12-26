@@ -11,6 +11,12 @@ use FluentAuth\App\Services\SystemEmailService;
 class LoginSecurityHandler
 {
     /**
+     * `error_code` of a blocked row whose lockout the owner was emailed about. Kept on the row,
+     * so it goes when the lockout or the log does.
+     */
+    const BLOCKED_EMAILED = 'blocked_emailed';
+
+    /**
      * Which attempt paths already have a row for this request, keyed by attemptPath().
      * Per path, because one request can carry both: a Basic header checked at bootstrap
      * and an account password checked later. One shared flag let the first silence the
@@ -983,6 +989,12 @@ class LoginSecurityHandler
                 'id' => $prev->id
             ]);
             $this->failedLogged[self::attemptPath($media)] = true;
+
+            // The attempt that started the lockout may have been a made-up name, with no email sent.
+            if ($prev->error_code !== self::BLOCKED_EMAILED) {
+                $this->maybeSendBlockedEmail($user, $username, $prev->id);
+            }
+
             return;
         }
 
@@ -1010,6 +1022,7 @@ class LoginSecurityHandler
         }
 
         $wpdb->insert("{$wpdb->prefix}fls_auth_logs", $data);
+        $rowId = $wpdb->insert_id;
 
         $this->failedLogged[self::attemptPath($media)] = true;
 
@@ -1021,7 +1034,7 @@ class LoginSecurityHandler
          */
         do_action('fluent_auth/login_blocked', $data);
 
-        $this->maybeSendBlockedEmail($user, $username);
+        $this->maybeSendBlockedEmail($user, $username, $rowId);
     }
 
     /**
@@ -1251,11 +1264,17 @@ class LoginSecurityHandler
     /**
      * @param $user \WP_User | \WP_Error
      * @param $userName string
+     * @param $rowId int The log row of this lockout.
      * @return bool
      */
-    private function maybeSendBlockedEmail($user, $userName)
+    private function maybeSendBlockedEmail($user, $userName, $rowId)
     {
         if (Helper::getSetting('notify_on_blocked') !== 'yes') {
+            return false;
+        }
+
+        // Bots mostly guess names that do not exist here.
+        if (!get_user_by('login', $userName) && !get_user_by('email', $userName)) {
             return false;
         }
 
@@ -1323,6 +1342,13 @@ class LoginSecurityHandler
 
         $headers = SystemEmailService::getEmailHeaders();
 
-        return \wp_mail($adminEmail, $subject, $body, $headers);
+        $sent = \wp_mail($adminEmail, $subject, $body, $headers);
+
+        if ($sent) {
+            global $wpdb;
+            $wpdb->update($wpdb->prefix . 'fls_auth_logs', ['error_code' => self::BLOCKED_EMAILED], ['id' => $rowId]);
+        }
+
+        return $sent;
     }
 }
