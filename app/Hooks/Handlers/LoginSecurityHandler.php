@@ -534,7 +534,10 @@ class LoginSecurityHandler
 
         $count = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->prefix}fls_auth_logs WHERE `ip` = %s AND `created_at` > %s AND `status` IN ('failed','blocked', 'password_reset')" . self::attemptPathSql('web'), $ip, $dateTime));
 
-        if (!$count || $count < $limit) {
+        // An administrator sending links from the Users screen is not guessing.
+        $isExempt = current_user_can('edit_users') || IpRules::isAllowed($ip);
+
+        if ($isExempt || !$count || $count < $limit) {
 
             $browserDetection = new \FluentAuth\App\Helpers\BrowserDetection();
 
