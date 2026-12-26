@@ -29,7 +29,9 @@ class TurnstileHandler
         add_action('lostpassword_form', [$this, 'renderOnLoginPage']);
         // After core checks the password at 20, so a pass there cannot override this.
         add_filter('authenticate', [$this, 'checkLogin'], 30, 1);
-        add_action('lostpassword_post', [$this, 'checkLostPassword'], 10, 1);
+        // Before Wordfence, which redirects unknown accounts from this action at 1.
+        add_action('lostpassword_post', [$this, 'checkLostPassword'], 0, 0);
+        add_action('lost_password', [$this, 'explainLostPasswordRefusal'], 10, 1);
 
         add_action('woocommerce_login_form', [$this, 'renderOnWooForm']);
         add_action('woocommerce_register_form', [$this, 'renderOnWooForm']);
@@ -100,19 +102,32 @@ class TurnstileHandler
     }
 
     /**
-     * @param \WP_Error $errors
+     * Sends a refused reset back to the form rather than adding an error to it. WordPress has
+     * already added its own for an unknown email, and that would tell which accounts exist.
+     *
      * @return void
      */
-    public function checkLostPassword($errors)
+    public function checkLostPassword()
     {
         if (!did_action('login_form_lostpassword') && !did_action('login_form_retrievepassword')) {
             return;
         }
 
-        $result = Turnstile::check(Turnstile::LOGIN);
+        if (is_wp_error(Turnstile::check(Turnstile::LOGIN))) {
+            wp_safe_redirect(add_query_arg('fls_turnstile', 'failed', network_site_url('wp-login.php?action=lostpassword', 'login')));
+            exit;
+        }
+    }
 
-        if (is_wp_error($result)) {
-            $errors->add($result->get_error_code(), $this->withErrorPrefix($result));
+    /**
+     * @param \WP_Error $errors
+     * @return void
+     */
+    public function explainLostPasswordRefusal($errors)
+    {
+        if (isset($_GET['fls_turnstile']) && $errors instanceof \WP_Error) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            $refusal = Turnstile::refusal();
+            $errors->add($refusal->get_error_code(), $this->withErrorPrefix($refusal));
         }
     }
 
