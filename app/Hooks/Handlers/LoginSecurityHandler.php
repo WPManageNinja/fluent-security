@@ -40,6 +40,9 @@ class LoginSecurityHandler
     {
         add_filter('authenticate', [$this, 'maybeCheckLoginAttempts'], 999, 3);
         add_filter('lostpassword_errors', [$this, 'maybeBlockPasswordReset'], 10, 2);
+        // After Turnstile at -1 and before Wordfence, which redirects unknown accounts at 1.
+        add_action('lostpassword_post', [$this, 'limitLoginPageReset'], 0, 2);
+        add_action('lost_password', [$this, 'explainLimitedReset'], 10, 1);
         add_action('wp_login_failed', [$this, 'logFailedAuth'], 10, 2);
         add_action('wp_login', [$this, 'logAuthSuccess'], 10, 2);
 
@@ -465,6 +468,53 @@ class LoginSecurityHandler
      */
     public function maybeBlockPasswordReset($errors, $userData)
     {
+        // Counted by limitLoginPageReset() already.
+        if (Helper::isLoginPageReset()) {
+            return $errors;
+        }
+
+        return $this->countPasswordReset($errors, $userData);
+    }
+
+    /**
+     * The same limit for wp-login.php, applied before another plugin can answer for an unknown
+     * account. Applied later, only real accounts were counted and only they saw the refusal.
+     *
+     * @param \WP_Error $errors
+     * @param \WP_User|false $userData
+     * @return void
+     */
+    public function limitLoginPageReset($errors, $userData)
+    {
+        if (Helper::isLoginPageReset() && $this->countPasswordReset(new \WP_Error(), $userData)->has_errors()) {
+            Helper::refuseLoginPageReset('limited');
+        }
+    }
+
+    /**
+     * @param \WP_Error $errors
+     * @return void
+     */
+    public function explainLimitedReset($errors)
+    {
+        if (Helper::wasLoginPageResetRefused('limited') && $errors instanceof \WP_Error) {
+            $errors->add('blocked', $this->resetLimitMessage());
+        }
+    }
+
+    private function resetLimitMessage()
+    {
+        /* translators: %d: minutes */
+        return sprintf(__('Too many attempts from your network. Please wait %d minutes and try again.', 'fluent-security'), (int)Helper::getSetting('login_try_timing'));
+    }
+
+    /**
+     * @param \WP_Error $errors
+     * @param \WP_User|false $userData
+     * @return \WP_Error
+     */
+    private function countPasswordReset($errors, $userData)
+    {
         if (!Helper::isLoginSecurityEnabled()) {
             return $errors;
         }
@@ -522,8 +572,7 @@ class LoginSecurityHandler
             return $errors;
         }
 
-        /* translators: %d: minutes */
-        return new \WP_Error('blocked', sprintf(__('Too many attempts from your network. Please wait %d minutes and try again.', 'fluent-security'), $minutes));
+        return new \WP_Error('blocked', $this->resetLimitMessage());
     }
 
     /**

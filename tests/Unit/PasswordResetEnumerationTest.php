@@ -178,4 +178,78 @@ class PasswordResetEnumerationTest extends BaseTestCase
 
         $this->assertStringContainsString('too many attempts', strtolower($response['message']));
     }
+
+    /**
+     * One reset on wp-login.php, beside a plugin that redirects unknown accounts as
+     * Wordfence does. Returns where the visitor ends up.
+     */
+    private function requestResetOnLoginPage($usernameOrEmail)
+    {
+        if (!did_action('login_form_lostpassword')) {
+            // WordPress names it in the email, and other tests unset it.
+            $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+            do_action('login_form_lostpassword');
+
+            $redirect = function ($location) {
+                throw new \RuntimeException($location);
+            };
+
+            add_filter('pre_wp_mail', '__return_true', 1);
+            add_filter('wp_redirect', $redirect);
+            add_action('lostpassword_post', function ($errors, $user) {
+                if (!$user) {
+                    wp_safe_redirect('wp-login.php?checkemail=confirm');
+                }
+            }, 1, 2);
+        }
+
+        try {
+            $result = retrieve_password($usernameOrEmail);
+        } catch (\RuntimeException $e) {
+            return $e->getMessage();
+        }
+
+        // What wp-login.php does with a reset that went through.
+        return $result === true ? 'wp-login.php?checkemail=confirm' : $result->get_error_message();
+    }
+
+    public function testTheLoginPageLimitAnswersTheSameForEveryAccount()
+    {
+        for ($i = 0; $i < 8; $i++) {
+            $this->requestResetOnLoginPage('realuser');
+        }
+
+        $real = $this->requestResetOnLoginPage('realuser');
+
+        $this->assertStringContainsString('fls_reset=limited', $real);
+        $this->assertSame($real, $this->requestResetOnLoginPage('definitely-not-a-user'));
+        $this->assertSame($real, $this->requestResetOnLoginPage('nobody@example.test'));
+    }
+
+    /**
+     * An unknown account that did not count would show itself by leaving the limit alone.
+     */
+    public function testTheLoginPageCountsEachResetOnceForEveryAccount()
+    {
+        global $wpdb;
+
+        foreach (['realuser', 'definitely-not-a-user', 'nobody@example.test'] as $index => $account) {
+            $this->assertStringContainsString('checkemail=confirm', $this->requestResetOnLoginPage($account));
+            $this->assertSame(
+                $index + 1,
+                (int)$wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}fls_auth_logs WHERE `status` = 'password_reset'")
+            );
+        }
+    }
+
+    public function testTheLoginPageSaysWhyAResetWasLimited()
+    {
+        $errors = new \WP_Error();
+        do_action('lost_password', $errors);
+        $this->assertFalse($errors->has_errors());
+
+        $_GET['fls_reset'] = 'limited';
+        do_action('lost_password', $errors);
+        $this->assertStringContainsString('too many attempts', strtolower($errors->get_error_message()));
+    }
 }

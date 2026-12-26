@@ -354,7 +354,7 @@ class TurnstileTest extends BaseTestCase
         }
 
         $this->assertCount(1, array_unique($replies, SORT_REGULAR), print_r($replies, true));
-        $this->assertStringContainsString('action=lostpassword&fls_turnstile=failed', $replies[$user->user_login]);
+        $this->assertStringContainsString('action=lostpassword&fls_reset=unverified', $replies[$user->user_login]);
         $this->assertSame(0, $this->mails);
     }
 
@@ -366,7 +366,7 @@ class TurnstileTest extends BaseTestCase
         do_action('lost_password', $errors);
         $this->assertFalse($errors->has_errors());
 
-        $_GET['fls_turnstile'] = 'failed';
+        $_GET['fls_reset'] = 'unverified';
         do_action('lost_password', $errors);
         $this->assertStringContainsString('security check', $errors->get_error_message());
     }
@@ -552,10 +552,13 @@ class TurnstileTest extends BaseTestCase
         do_action('login_form_lostpassword');
         $_POST['wc_reset_password'] = 'true';
 
-        $errors = new \WP_Error();
-        do_action('lostpassword_post', $errors, false);
+        add_filter('wp_redirect', function ($location) {
+            throw new \RuntimeException($location);
+        });
 
-        $this->assertContains('fls_turnstile_failed', $errors->get_error_codes());
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('fls_reset=unverified');
+        do_action('lostpassword_post', new \WP_Error(), false);
     }
 
     /* -------------------------------------------------------- shortcode ajax */

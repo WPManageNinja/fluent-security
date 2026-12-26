@@ -2,6 +2,7 @@
 
 namespace FluentAuth\App\Hooks\Handlers;
 
+use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Services\Turnstile;
 
 /**
@@ -29,8 +30,8 @@ class TurnstileHandler
         add_action('lostpassword_form', [$this, 'renderOnLoginPage']);
         // After core checks the password at 20, so a pass there cannot override this.
         add_filter('authenticate', [$this, 'checkLogin'], 30, 1);
-        // Before Wordfence, which redirects unknown accounts from this action at 1.
-        add_action('lostpassword_post', [$this, 'checkLostPassword'], 0, 0);
+        // Before the reset limit at 0, and Wordfence, which redirects unknown accounts at 1.
+        add_action('lostpassword_post', [$this, 'checkLostPassword'], -1, 0);
         add_action('lost_password', [$this, 'explainLostPasswordRefusal'], 10, 1);
 
         add_action('woocommerce_login_form', [$this, 'renderOnWooForm']);
@@ -104,20 +105,12 @@ class TurnstileHandler
     }
 
     /**
-     * Sends a refused reset back to the form rather than adding an error to it. WordPress has
-     * already added its own for an unknown email, and that would tell which accounts exist.
-     *
      * @return void
      */
     public function checkLostPassword()
     {
-        if (!did_action('login_form_lostpassword') && !did_action('login_form_retrievepassword')) {
-            return;
-        }
-
-        if (is_wp_error(Turnstile::check(Turnstile::LOGIN))) {
-            wp_safe_redirect(add_query_arg('fls_turnstile', 'failed', network_site_url('wp-login.php?action=lostpassword', 'login')));
-            exit;
+        if (Helper::isLoginPageReset() && is_wp_error(Turnstile::check(Turnstile::LOGIN))) {
+            Helper::refuseLoginPageReset('unverified');
         }
     }
 
@@ -127,7 +120,7 @@ class TurnstileHandler
      */
     public function explainLostPasswordRefusal($errors)
     {
-        if (isset($_GET['fls_turnstile']) && $errors instanceof \WP_Error) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        if (Helper::wasLoginPageResetRefused('unverified') && $errors instanceof \WP_Error) {
             $refusal = Turnstile::refusal();
             $errors->add($refusal->get_error_code(), $this->withErrorPrefix($refusal));
         }
