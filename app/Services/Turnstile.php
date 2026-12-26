@@ -291,7 +291,7 @@ class Turnstile
     /**
      * @return \WP_Error
      */
-    private static function refusal()
+    public static function refusal()
     {
         return new \WP_Error('fls_turnstile_failed', __('Please complete the security check and try again.', 'fluent-security'));
     }

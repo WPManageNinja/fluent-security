@@ -323,15 +323,63 @@ class TurnstileTest extends BaseTestCase
         $this->assertSame($user, (new TurnstileHandler())->checkLogin($user));
     }
 
-    public function test_the_wp_login_lost_password_form_needs_a_token()
+    /**
+     * Wordfence redirects an unknown account from `lostpassword_post`, and WordPress adds its
+     * own error for an unknown email. Neither may show through a refusal.
+     */
+    public function test_a_refused_wp_login_reset_answers_the_same_for_every_account()
     {
         $this->guard(['login']);
         do_action('login_form_lostpassword');
 
-        $errors = new \WP_Error();
-        (new TurnstileHandler())->checkLostPassword($errors);
+        add_action('lostpassword_post', function ($errors, $user) {
+            if (!$user) {
+                wp_safe_redirect('wp-login.php?checkemail=confirm');
+            }
+        }, 1, 2);
 
-        $this->assertContains('fls_turnstile_failed', $errors->get_error_codes());
+        add_filter('wp_redirect', function ($location) {
+            throw new \RuntimeException($location);
+        });
+
+        $user = self::factory()->user->create_and_get();
+        $replies = [];
+
+        foreach ([$user->user_login, $user->user_email, 'nobody_here_zz9', 'nobody@example.test'] as $typed) {
+            try {
+                $replies[$typed] = retrieve_password($typed);
+            } catch (\RuntimeException $e) {
+                $replies[$typed] = $e->getMessage();
+            }
+        }
+
+        $this->assertCount(1, array_unique($replies, SORT_REGULAR), print_r($replies, true));
+        $this->assertStringContainsString('action=lostpassword&fls_reset=unverified', $replies[$user->user_login]);
+        $this->assertSame(0, $this->mails);
+    }
+
+    public function test_the_lost_password_screen_says_why_a_reset_was_refused()
+    {
+        $this->guard(['login']);
+
+        $errors = new \WP_Error();
+        do_action('lost_password', $errors);
+        $this->assertFalse($errors->has_errors());
+
+        $_GET['fls_reset'] = 'unverified';
+        do_action('lost_password', $errors);
+        $this->assertStringContainsString('security check', $errors->get_error_message());
+    }
+
+    public function test_a_wp_login_reset_goes_through_once_the_token_passes()
+    {
+        $this->guard(['login']);
+        $this->cloudflareSays(['success' => true]);
+        $this->sendToken();
+        do_action('login_form_lostpassword');
+
+        $this->assertTrue(retrieve_password(self::factory()->user->create_and_get()->user_login));
+        $this->assertSame(1, $this->mails);
     }
 
     /**
@@ -504,10 +552,13 @@ class TurnstileTest extends BaseTestCase
         do_action('login_form_lostpassword');
         $_POST['wc_reset_password'] = 'true';
 
-        $errors = new \WP_Error();
-        do_action('lostpassword_post', $errors, false);
+        add_filter('wp_redirect', function ($location) {
+            throw new \RuntimeException($location);
+        });
 
-        $this->assertContains('fls_turnstile_failed', $errors->get_error_codes());
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('fls_reset=unverified');
+        do_action('lostpassword_post', new \WP_Error(), false);
     }
 
     /* -------------------------------------------------------- shortcode ajax */

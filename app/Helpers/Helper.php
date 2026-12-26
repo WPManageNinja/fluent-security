@@ -536,6 +536,38 @@ class Helper
         return $default;
     }
 
+    /**
+     * Whether this request is the lost password form of wp-login.php, sent or opened.
+     *
+     * @return bool
+     */
+    public static function isLoginPageReset()
+    {
+        return did_action('login_form_lostpassword') || did_action('login_form_retrievepassword');
+    }
+
+    /**
+     * Sends a refused reset back to the form rather than adding an error to it. WordPress may
+     * have added its own for an unknown email, and that would tell which accounts exist.
+     *
+     * @param string $reason
+     * @return void
+     */
+    public static function refuseLoginPageReset($reason)
+    {
+        wp_safe_redirect(add_query_arg('fls_reset', $reason, network_site_url('wp-login.php?action=lostpassword', 'login')));
+        exit;
+    }
+
+    /**
+     * @param string $reason
+     * @return bool
+     */
+    public static function wasLoginPageResetRefused($reason)
+    {
+        return isset($_GET['fls_reset']) && $_GET['fls_reset'] === $reason; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+    }
+
     public static function getIp($anonymize = false)
     {
         if (self::$resolvedIp === null) {

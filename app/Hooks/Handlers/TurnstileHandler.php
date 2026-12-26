@@ -2,6 +2,7 @@
 
 namespace FluentAuth\App\Hooks\Handlers;
 
+use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Services\Turnstile;
 
 /**
@@ -29,7 +30,9 @@ class TurnstileHandler
         add_action('lostpassword_form', [$this, 'renderOnLoginPage']);
         // After core checks the password at 20, so a pass there cannot override this.
         add_filter('authenticate', [$this, 'checkLogin'], 30, 1);
-        add_action('lostpassword_post', [$this, 'checkLostPassword'], 10, 1);
+        // Before the reset limit at 0, and Wordfence, which redirects unknown accounts at 1.
+        add_action('lostpassword_post', [$this, 'checkLostPassword'], -1, 0);
+        add_action('lost_password', [$this, 'explainLostPasswordRefusal'], 10, 1);
 
         add_action('woocommerce_login_form', [$this, 'renderOnWooForm']);
         add_action('woocommerce_register_form', [$this, 'renderOnWooForm']);
@@ -102,19 +105,24 @@ class TurnstileHandler
     }
 
     /**
+     * @return void
+     */
+    public function checkLostPassword()
+    {
+        if (Helper::isLoginPageReset() && is_wp_error(Turnstile::check(Turnstile::LOGIN))) {
+            Helper::refuseLoginPageReset('unverified');
+        }
+    }
+
+    /**
      * @param \WP_Error $errors
      * @return void
      */
-    public function checkLostPassword($errors)
+    public function explainLostPasswordRefusal($errors)
     {
-        if (!did_action('login_form_lostpassword') && !did_action('login_form_retrievepassword')) {
-            return;
-        }
-
-        $result = Turnstile::check(Turnstile::LOGIN);
-
-        if (is_wp_error($result)) {
-            $errors->add($result->get_error_code(), $this->withErrorPrefix($result));
+        if (Helper::wasLoginPageResetRefused('unverified') && $errors instanceof \WP_Error) {
+            $refusal = Turnstile::refusal();
+            $errors->add($refusal->get_error_code(), $this->withErrorPrefix($refusal));
         }
     }
 
