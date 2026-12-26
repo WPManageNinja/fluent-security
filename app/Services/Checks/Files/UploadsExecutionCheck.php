@@ -456,7 +456,7 @@ class UploadsExecutionCheck extends Check
             /* translators: %s: a folder path */
             sprintf(__('Folder: %s', 'fluent-security'), Arr::get($uploads, 'basedir', '')),
             /* translators: %s: the result of the test */
-            sprintf(__('Tested by requesting a PHP file over HTTP — result: %s', 'fluent-security'), Arr::get($result, 'reason', ''))
+            sprintf(__('Tested by requesting a PHP file over HTTP. Result: %s', 'fluent-security'), Arr::get($result, 'reason', ''))
         ];
 
         $note = Arr::get($result, 'note');

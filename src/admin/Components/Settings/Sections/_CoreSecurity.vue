@@ -23,8 +23,13 @@ export default {
     <div>
         <div class="fls_grid_2">
             <SettingToggle v-model="settings.disable_xmlrpc" recommend="yes"
-                           :label="$t('Block XML-RPC requests')"
-                           :description="$t('An older way for apps to sign in, now used mostly for guessing passwords. The WordPress mobile app may still need it.')"/>
+                           :label="$t('Block XML-RPC logins and pingbacks')"
+                           :description="$t('An older way for apps to sign in, now used mostly for guessing passwords. The WordPress mobile app may still need it.')">
+                <SettingToggle v-if="settings.disable_xmlrpc === 'yes'"
+                               v-model="settings.block_xmlrpc_file"
+                               :label="$t('Block the xmlrpc.php file completely')"
+                               :description="$t('Stops every request to this file. Leave it off if you use Jetpack or WooPayments.')"/>
+            </SettingToggle>
 
             <!--
                 No recommendation on purpose. Blocking these is sound hardening on a site

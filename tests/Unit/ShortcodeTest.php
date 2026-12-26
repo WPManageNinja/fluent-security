@@ -612,7 +612,7 @@ class ShortcodeTest extends BaseTestCase
 
         $response = $this->postLogin($user, 'correct-horse', ['nonce' => 'not-the-nonce']);
 
-        $this->assertStringContainsString('Security verification failed', $response['message']);
+        $this->assertStringContainsString('This page has expired', $response['message']);
     }
 
     // ------------------------------- the challenge form, once it is on the page

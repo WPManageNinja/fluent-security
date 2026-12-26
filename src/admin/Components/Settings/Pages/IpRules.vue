@@ -206,7 +206,7 @@ export default {
 
                 <p class="fls_note">
                     <!-- translators: %s is a line of PHP code to paste into wp-config.php -->
-                    {{ $t('You cannot block your own address. If you are ever locked out anyway, add %s to wp-config.php to switch every IP rule off and get back in.', "define('FLUENT_AUTH_DISABLE_IP_RESTRICTION', true);") }}
+                    {{ $t('You cannot block your own address. If you are ever locked out anyway, add %s to wp-config.php. That switches off the block list and the role restriction, so you can get back in.', "define('FLUENT_AUTH_DISABLE_IP_RESTRICTION', true);") }}
                 </p>
             </SettingsCard>
         </div>

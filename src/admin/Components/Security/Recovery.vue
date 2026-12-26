@@ -96,7 +96,7 @@ export default {
             }
 
             // translators: %s is a time span, e.g. 5 mins or 2 hours
-            return this.$t('Checked %s ago. Each reinstall replaces every file with a fresh copy from WordPress.org, and once they are all done, sign everyone out again.', this.files.checked_human);
+            return this.$t('Checked %s ago. Each reinstall puts back a fresh copy from WordPress.org. When they are all done, sign everyone out again.', this.files.checked_human);
         },
         /* "3 files changed · 1 not in the release · 2 missing", or nothing. */
         coreStatusLine() {
@@ -167,13 +167,13 @@ export default {
             if (!this.secureIsDestructive) {
                 /* Only reachable with a session store this plugin cannot count. */
                 if (!this.impact.sessions) {
-                    return this.$t('This site has no application passwords, so nothing here is permanent. Everyone just signs in again.');
+                    return this.$t('This site has no application passwords. Everyone just signs in again.');
                 }
 
                 // translators: %s is the number of signed-in sessions on this site
                 return this.$_n(
-                    'There is %s open session and no application passwords, so nothing here is permanent. Everyone just signs in again.',
-                    'There are %s open sessions and no application passwords, so nothing here is permanent. Everyone just signs in again.',
+                    'There is %s open session and no application passwords. Everyone just signs in again.',
+                    'There are %s open sessions and no application passwords. Everyone just signs in again.',
                     this.impact.sessions
                 );
             }
@@ -232,7 +232,7 @@ export default {
                 {
                     key: 'passwords',
                     title: this.$t('Ask people to choose a new password'),
-                    body: this.$t('This emails a link. It does not stop the old password working until somebody uses it, so do step 1 first.'),
+                    body: this.$t('This emails each person a link. Their old password keeps working until they choose a new one, so do step 1 first.'),
                     warning: false
                 }
             ];

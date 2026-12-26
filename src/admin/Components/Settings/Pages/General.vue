@@ -64,7 +64,7 @@ export default {
 <template>
     <div>
         <SettingsHeader :heading="$t('Settings')"
-                        :description="$t('Everything saved together, in one place.')"
+                        :description="$t('One Save button saves everything on this page.')"
                         :saving="saving" :disabled="!settings" @save="saveSettings()">
             <template #actions>
                 <el-button link size="large" @click="applyRecommended()">
@@ -104,7 +104,7 @@ export default {
                     in rather than a step after one - see _PasskeySettings.vue.
                 -->
                 <SettingsCard id="passkeys" :title="$t('Passkeys')"
-                                 :description="$t('The safest way to sign in. There is no password to type, steal or guess.')">
+                                 :description="$t('The safest way to prove who is signing in. People use a fingerprint, face or PIN, so there is no code to steal.')">
                     <PasskeySettings :settings="settings" :user_roles="user_roles"/>
                 </SettingsCard>
 

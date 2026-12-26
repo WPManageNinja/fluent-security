@@ -190,7 +190,7 @@ class SystemEmailsController
         update_option('fa_system_email_settings', $allEmailSettings, false);
 
         return [
-            'message' => __('Email settings has been succcesfully updated', 'fluent-security')
+            'message' => __('Email settings have been updated.', 'fluent-security')
         ];
     }
 
@@ -280,7 +280,7 @@ class SystemEmailsController
         update_option('fa_system_email_settings', $globalSettings, false);
 
         return [
-            'message' => __('Email template settings has been succcesfully updated', 'fluent-security')
+            'message' => __('Email template settings have been updated.', 'fluent-security')
         ];
     }
 

@@ -373,7 +373,7 @@ class HiddenUsersCheck extends Check
 
             $details[] = sprintf(
                 /* translators: 1: username, 2: email address, 3: role and capability names, 4: user ID, 5: date the account was created */
-                __('%1$s (%2$s) — %3$s, user ID %4$d, created %5$s', 'fluent-security'),
+                __('%1$s (%2$s): %3$s, user ID %4$d, created %5$s', 'fluent-security'),
                 $account->user_login,
                 $account->user_email,
                 $grants ? implode(', ', $grants) : __('no role on this site', 'fluent-security'),

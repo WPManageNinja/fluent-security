@@ -209,6 +209,11 @@ class SettingsController
             $settings['passkey_primary_login'] = 'no';
         }
 
+        // Not kept behind a hidden switch, where turning the parent on again would revive it.
+        if (Arr::get($settings, 'disable_xmlrpc') !== 'yes') {
+            $settings['block_xmlrpc_file'] = 'no';
+        }
+
         if ($errors) {
             /*
              * The first field's own sentence, not "Form Validation failed". The admin app

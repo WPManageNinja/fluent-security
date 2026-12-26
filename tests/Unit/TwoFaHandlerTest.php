@@ -7,6 +7,7 @@ use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Hooks\Handlers\LoginSecurityHandler;
 use FluentAuth\App\Hooks\Handlers\TwoFaHandler;
 use FluentAuth\App\Services\AuthService;
+use FluentAuth\App\Services\TwoFa\AuthFactor;
 use FluentAuth\App\Services\TwoFa\TotpProvider;
 use FluentAuth\App\Services\TwoFa\TotpTwoFaMethod;
 use FluentAuth\App\Services\TwoFa\TwoFaService;
@@ -639,6 +640,184 @@ class TwoFaHandlerTest extends BaseTestCase
         }
 
         $this->assertFalse($seen, 'an ajax login has a browser behind it, and the filter is told so');
+    }
+
+    /**
+     * Signs the administrator in the way MagicLoginHandler::makeLogin() does: the mailbox
+     * is proven, the token flag is up, and the authenticator app is still owed.
+     */
+    private function asMagicLinkLoginOwingAnAuthenticatorApp(callable $fn)
+    {
+        $settings = Helper::getAuthSettings();
+        $settings['totp_2fa'] = 'yes';
+        $settings['totp_2fa_roles'] = ['administrator'];
+        update_option('__fls_auth_settings', $settings);
+        Helper::resetStatics();
+
+        TotpTwoFaMethod::activate($this->user, TotpProvider::generateSecret());
+
+        Helper::setSatisfiedFactors([AuthFactor::EMAIL]);
+        Helper::setTokenVerifiedLogin(true);
+
+        try {
+            return $fn();
+        } finally {
+            Helper::setTokenVerifiedLogin(false);
+        }
+    }
+
+    /**
+     * A magic link redeemed on a request the plugin treats as unattended is still a
+     * person following a link from their inbox. The unattended exemption exists for password clients with
+     * nobody at a keyboard, so it must not let the link stand in for the authenticator
+     * app the same link asks for on every other page.
+     *
+     * The filter forced true stands in for such a request, as in the tests above, and pins
+     * that a site answering it true cannot re-open the exemption for a mailed link.
+     */
+    public function testAMagicLinkOverAnUnattendedRequestIsNotLetPast()
+    {
+        $result = $this->asMagicLinkLoginOwingAnAuthenticatorApp(function () {
+            return $this->withUnattendedRequest(function () {
+                return $this->handler->maybeDenyHeadlessLogin($this->user);
+            });
+        });
+
+        $this->assertInstanceOf(\WP_Error::class, $result, 'a mailed link is never an unattended sign in');
+        $this->assertSame('fls_2fa_required', $result->get_error_code());
+        $this->assertNotNull($this->pendingRowFor($this->user), 'the authenticator challenge is raised for it');
+    }
+
+    /**
+     * The same rule at the other gate, which is the one that decides for an unattended
+     * request that cannotShowChallenge() does not count as headless.
+     */
+    public function testAMagicLinkOverAnUnattendedRequestIsRedirectedToAChallenge()
+    {
+        $captured = $this->asMagicLinkLoginOwingAnAuthenticatorApp(function () {
+            return $this->captureRedirect(function () {
+                add_filter('fluent_auth/unattended_login_request', '__return_true');
+
+                try {
+                    $this->handler->maybe2FaRedirect($this->user);
+                } finally {
+                    remove_filter('fluent_auth/unattended_login_request', '__return_true');
+                }
+            });
+        });
+
+        $this->assertNotNull($captured, 'the challenge is raised for a mailed link');
+        $this->assertStringContainsString('fls_2fa_verify', $captured);
+        $this->assertNotNull($this->pendingRowFor($this->user));
+    }
+
+    /**
+     * Runs both gates the way wp_signon() reaches them on a magic-link sign in over an
+     * unattended request, and reports what each one did.
+     */
+    private function bothGatesForMagicLinkOnUnattendedRequest($user)
+    {
+        Helper::setSatisfiedFactors([AuthFactor::EMAIL]);
+        Helper::setTokenVerifiedLogin(true);
+
+        try {
+            $denied = $this->withUnattendedRequest(function () use ($user) {
+                return $this->handler->maybeDenyHeadlessLogin($user);
+            });
+
+            $redirect = $this->captureRedirect(function () use ($user) {
+                add_filter('fluent_auth/unattended_login_request', '__return_true');
+
+                try {
+                    $this->handler->maybe2FaRedirect($user);
+                } finally {
+                    remove_filter('fluent_auth/unattended_login_request', '__return_true');
+                }
+            });
+        } finally {
+            Helper::setTokenVerifiedLogin(false);
+        }
+
+        return [$denied, $redirect];
+    }
+
+    /**
+     * Nothing beyond the mailbox is owed, so a magic link still signs straight in
+     * wherever it is redeemed.
+     */
+    public function testAMagicLinkForAUserWithNoSecondFactorStillSignsInOverAnUnattendedRequest()
+    {
+        $subscriber = $this->factory->user->create_and_get(['role' => 'subscriber']);
+
+        [$denied, $redirect] = $this->bothGatesForMagicLinkOnUnattendedRequest($subscriber);
+
+        $this->assertSame($subscriber, $denied);
+        $this->assertNull($redirect);
+        $this->assertNull($this->pendingRowFor($subscriber));
+    }
+
+    /**
+     * An emailed code after a magic link is the same mailbox twice, so it is not asked
+     * for - on an unattended request as anywhere else.
+     */
+    public function testAMagicLinkForAnEmailCodeUserIsNotAskedForTheMailboxAgainOverAnUnattendedRequest()
+    {
+        $this->assertSame('yes', Helper::getSetting('email2fa'));
+
+        $mails = $this->mailsSentDuring(function () use (&$result) {
+            $result = $this->bothGatesForMagicLinkOnUnattendedRequest($this->user);
+        });
+
+        [$denied, $redirect] = $result;
+
+        $this->assertSame($this->user, $denied);
+        $this->assertNull($redirect);
+        $this->assertNull($this->pendingRowFor($this->user));
+        $this->assertSame([], $mails);
+    }
+
+    /**
+     * The documented XML-RPC trade still holds for a password client, including one
+     * whose account has an authenticator app: only a mailed link lost the exemption.
+     */
+    public function testAPasswordLoginWithAnAuthenticatorAppIsStillLetThroughOverAnUnattendedRequest()
+    {
+        $settings = Helper::getAuthSettings();
+        $settings['totp_2fa'] = 'yes';
+        $settings['totp_2fa_roles'] = ['administrator'];
+        update_option('__fls_auth_settings', $settings);
+        Helper::resetStatics();
+
+        TotpTwoFaMethod::activate($this->user, TotpProvider::generateSecret());
+
+        $this->assertFalse(Helper::isTokenVerifiedLogin());
+
+        $result = $this->withUnattendedRequest(function () {
+            return $this->handler->maybeDenyHeadlessLogin($this->user);
+        });
+
+        $this->assertSame($this->user, $result);
+        $this->assertNull($this->pendingRowFor($this->user));
+    }
+
+    /**
+     * Answering a challenge also raises the token flag. It is still accepted, because
+     * finishing a challenge is exempt from both gates before the unattended check.
+     */
+    public function testACorrectCodeIsStillAcceptedOverAnUnattendedRequest()
+    {
+        $issued = $this->issueCode();
+
+        add_filter('fluent_auth/unattended_login_request', '__return_true');
+
+        try {
+            $response = $this->verify($issued['code'], $issued['hash']);
+        } finally {
+            remove_filter('fluent_auth/unattended_login_request', '__return_true');
+        }
+
+        $this->assertArrayHasKey('redirect', $response);
+        $this->assertSame('used', $this->hashRow($issued['hash'])->status);
     }
 
     /**
