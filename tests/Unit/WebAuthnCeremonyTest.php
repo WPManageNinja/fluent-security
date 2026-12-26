@@ -2,10 +2,12 @@
 
 namespace FluentAuth\Tests\Unit;
 
+use FluentAuth\App\Services\TwoFa\FactorStore;
 use FluentAuth\App\Services\TwoFa\WebAuthn\AuthenticatorData;
 use FluentAuth\App\Services\TwoFa\WebAuthn\Assertion;
 use FluentAuth\App\Services\TwoFa\WebAuthn\Base64Url;
 use FluentAuth\App\Services\TwoFa\WebAuthn\CoseKey;
+use FluentAuth\App\Services\TwoFa\WebAuthn\PasskeyStore;
 use FluentAuth\App\Services\TwoFa\WebAuthn\Registration;
 use FluentAuth\App\Services\TwoFa\WebAuthn\UserHandle;
 use FluentAuth\App\Services\TwoFa\WebAuthn\WebAuthnException;
@@ -511,6 +513,65 @@ class WebAuthnCeremonyTest extends BaseTestCase
         ]);
 
         $this->assertSame(4, Assertion::verify($response, $credential, $this->challenge, $user));
+    }
+    // ------------------------------------------------------- long credential ids
+
+    /**
+     * A Nitrokey 3 sends 158 bytes, 211 characters once encoded.
+     */
+    public function test_a_long_credential_id_can_be_registered_and_used()
+    {
+        FactorStore::ensureTable();
+        $user = $this->makeUser();
+        $this->authenticator->credentialId = random_bytes(158);
+        $encoded = Base64Url::encode($this->authenticator->credentialId);
+
+        $this->assertIsInt($this->store($user));
+
+        $credential = PasskeyStore::findByCredentialId($encoded);
+        $this->assertSame($encoded, $credential->credential_id);
+
+        $response = $this->authenticator->createAssertionResponse([
+            'challenge' => $this->challenge,
+            'signCount' => 7
+        ]);
+        $this->assertSame(7, Assertion::verify($response, $credential, $this->challenge, $user));
+
+        $this->assertSame('already_registered', $this->store($this->makeUser())->get_error_code());
+    }
+
+    public function test_long_credential_ids_that_start_alike_stay_apart()
+    {
+        FactorStore::ensureTable();
+        $start = random_bytes(150);
+        $owners = [];
+
+        foreach (['aaaaaaaa', 'bbbbbbbb'] as $end) {
+            $user = $this->makeUser();
+            $this->authenticator->credentialId = $start . $end;
+            $this->assertIsInt($this->store($user));
+            $owners[Base64Url::encode($start . $end)] = $user->ID;
+        }
+
+        foreach ($owners as $credentialId => $userId) {
+            $this->assertSame($userId, PasskeyStore::findByCredentialId($credentialId)->user_id);
+        }
+    }
+
+    public function test_a_credential_id_over_the_webauthn_maximum_is_refused()
+    {
+        FactorStore::ensureTable();
+        $verified = ['credential_id' => Base64Url::encode(random_bytes(1024))];
+
+        $this->assertSame('invalid_credential', PasskeyStore::add($this->makeUser(), $verified)->get_error_code());
+    }
+
+    private function store($user)
+    {
+        $challenge = random_bytes(32);
+        $response = $this->authenticator->createRegistrationResponse(['challenge' => $challenge]);
+
+        return PasskeyStore::add($user, Registration::verify($response, $challenge), 'Key');
     }
 
     // ----------------------------------------------------------------- scaffolding

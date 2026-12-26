@@ -413,6 +413,103 @@ class TurnstileTest extends BaseTestCase
         $this->assertFalse($errors->has_errors());
     }
 
+    public function test_the_woocommerce_lost_password_form_needs_a_token()
+    {
+        $this->loadWooStubs();
+        $this->guard(['woo']);
+
+        ob_start();
+        do_action('woocommerce_lostpassword_form');
+        $this->assertStringContainsString('cf-turnstile', ob_get_clean());
+
+        $_POST = ['wc_reset_password' => 'true', 'user_login' => 'shopper'];
+        (new TurnstileHandler())->checkWooLostPassword();
+
+        $this->assertCount(1, $GLOBALS['fls_test_notices']);
+        $this->assertArrayNotHasKey('wc_reset_password', $_POST);
+
+        $GLOBALS['fls_test_notices'] = [];
+        $this->cloudflareSays(['success' => true]);
+        $this->sendToken();
+        $_POST['wc_reset_password'] = 'true';
+        $_POST['user_login'] = 'shopper';
+        (new TurnstileHandler())->checkWooLostPassword();
+
+        $this->assertSame([], $GLOBALS['fls_test_notices']);
+        $this->assertSame('true', $_POST['wc_reset_password']);
+    }
+
+    /**
+     * Wordfence redirects unknown accounts from `lostpassword_post`, so a refusal there would
+     * be shown for real accounts only.
+     */
+    public function test_the_woocommerce_lost_password_check_runs_before_the_account_is_looked_up()
+    {
+        $this->loadWooStubs();
+        $this->guard(['woo']);
+
+        $this->assertLessThan(20, has_action('wp_loaded', [$this->registeredHandler(), 'checkWooLostPassword']));
+
+        $_POST = ['wc_reset_password' => 'true', 'user_login' => 'shopper'];
+        $errors = new \WP_Error();
+        do_action('lostpassword_post', $errors, false);
+
+        $this->assertFalse($errors->has_errors());
+    }
+
+    /**
+     * WooCommerce sends the same field from the form that sets the new password.
+     */
+    public function test_the_woocommerce_new_password_form_is_left_alone()
+    {
+        $this->loadWooStubs();
+        $this->guard(['woo']);
+
+        $_POST = ['wc_reset_password' => 'true', 'password_1' => 'a', 'password_2' => 'a'];
+        (new TurnstileHandler())->checkWooLostPassword();
+
+        $this->assertSame([], $GLOBALS['fls_test_notices']);
+        $this->assertSame('true', $_POST['wc_reset_password']);
+    }
+
+    private function loadWooStubs()
+    {
+        $GLOBALS['fls_test_notices'] = [];
+
+        if (!class_exists('WooCommerce')) {
+            eval('class WooCommerce {}');
+        }
+
+        if (!function_exists('wc_add_notice')) {
+            eval('function wc_add_notice($message, $type = "success") { $GLOBALS["fls_test_notices"][] = $message; }');
+        }
+    }
+
+    private function registeredHandler()
+    {
+        foreach ($GLOBALS['wp_filter']['woocommerce_lostpassword_form']->callbacks as $callbacks) {
+            foreach ($callbacks as $callback) {
+                if (is_array($callback['function']) && $callback['function'][0] instanceof TurnstileHandler) {
+                    return $callback['function'][0];
+                }
+            }
+        }
+
+        $this->fail('TurnstileHandler is not on the WooCommerce form');
+    }
+
+    public function test_a_woocommerce_field_does_not_excuse_the_wp_login_form()
+    {
+        $this->guard(['login']);
+        do_action('login_form_lostpassword');
+        $_POST['wc_reset_password'] = 'true';
+
+        $errors = new \WP_Error();
+        do_action('lostpassword_post', $errors, false);
+
+        $this->assertContains('fls_turnstile_failed', $errors->get_error_codes());
+    }
+
     /* -------------------------------------------------------- shortcode ajax */
 
     private function signupRequest($login)

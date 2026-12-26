@@ -116,6 +116,21 @@ class BuiltInEmailsTest extends BaseTestCase
         $this->assertStringContainsString('Filtered body 123456', $preview['body']);
     }
 
+    public function test_the_line_naming_the_site_can_be_translated()
+    {
+        $translate = function ($translation, $text) {
+            return $text === 'This email has been sent from: %s' ? 'Enviado desde: %s' : $translation;
+        };
+        add_filter('gettext', $translate, 10, 2);
+
+        $user = $this->factory->user->create_and_get();
+        $body = BuiltInEmails::magicLink($user, 'https://example.org/?token=1', 10)['body'];
+
+        remove_filter('gettext', $translate, 10);
+
+        $this->assertStringContainsString('Enviado desde: ' . site_url(), $body);
+    }
+
     /**
      * Social sign-ups get this email too, and their password is a random one they never
      * saw, so the default says nothing about passwords.

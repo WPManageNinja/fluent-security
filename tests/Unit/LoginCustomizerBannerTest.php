@@ -82,6 +82,16 @@ class LoginCustomizerBannerTest extends BaseTestCase
         $this->assertStringContainsString('fls_layout_banner_left', $html);
     }
 
+    public function test_the_form_title_is_the_only_main_heading()
+    {
+        $this->saveBanner('login', ['title' => 'Shown banner title']);
+
+        $html = $this->renderScreen('login', 'login');
+
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertStringContainsString('<h2>Shown banner title</h2>', $html);
+    }
+
     public function test_a_hidden_banner_is_not_printed_on_the_login_screen()
     {
         $this->saveBanner('login', [

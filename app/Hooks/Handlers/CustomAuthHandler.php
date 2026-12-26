@@ -1173,7 +1173,28 @@ class CustomAuthHandler
          */
         $user_data = apply_filters('lostpassword_user_data', $user_data, $errors);
 
+        /*
+         * From here every outcome answers identically. Anything that varies with whether
+         * the account exists, or is allowed to reset, hands out the same information the
+         * early return used to.
+         */
+        $sentResponse = [
+            'message' => __('Please check your email for the reset link', 'fluent-security')
+        ];
+
+        /*
+         * Wordfence redirects an unknown account to wp-login.php from this action. The form
+         * reads JSON, so a redirect would show nothing and give away that there is no account.
+         */
+        $answerInstead = function ($location) use ($errors, $user_data, $sentResponse) {
+            $this->sendResetReply($errors, $user_data, $sentResponse);
+
+            return $location;
+        };
+
+        add_filter('wp_redirect', $answerInstead, 1);
         do_action('lostpassword_post', $errors, $user_data);
+        remove_filter('wp_redirect', $answerInstead, 1);
 
         $errors = apply_filters('lostpassword_errors', $errors, $user_data);
 
@@ -1183,15 +1204,6 @@ class CustomAuthHandler
                 'message' => $errors->get_error_message()
             ], 422);
         }
-
-        /*
-         * From here every outcome answers identically. Anything that varies with whether
-         * the account exists, or is allowed to reset, hands out the same information the
-         * early return used to.
-         */
-        $sentResponse = [
-            'message' => __('Please check your email for the reset link', 'fluent-security')
-        ];
 
         if (!$user_data) {
             wp_send_json($sentResponse);
@@ -1289,6 +1301,27 @@ class CustomAuthHandler
         \wp_mail($user_data->user_email, $notification_email['subject'], $notification_email['message'], $notification_email['headers']);
 
         wp_send_json($sentResponse);
+    }
+
+    /**
+     * Ends a reset request that another plugin tried to redirect.
+     *
+     * @param \WP_Error $errors
+     * @param \WP_User|false $user_data
+     * @param array $confirmation
+     * @return void
+     */
+    private function sendResetReply($errors, $user_data, $confirmation)
+    {
+        $errors = apply_filters('lostpassword_errors', $errors, $user_data);
+
+        if ($errors->has_errors()) {
+            wp_send_json([
+                'message' => $errors->get_error_message()
+            ], 422);
+        }
+
+        wp_send_json($confirmation);
     }
 
     public function validateSignUpData($data)

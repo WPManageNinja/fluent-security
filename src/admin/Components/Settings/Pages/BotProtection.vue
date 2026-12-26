@@ -316,7 +316,7 @@ export default {
                 </SettingToggle>
 
                 <SettingToggle v-if="has_woo" v-model="settings.woo" :label="$t('WooCommerce account forms')"
-                               :description="$t('Login and signup on the My Account page. Checkout is not changed.')"/>
+                               :description="$t('Login, signup and lost password on the My Account page. Checkout is not changed.')"/>
             </SettingsCard>
         </div>
     </div>

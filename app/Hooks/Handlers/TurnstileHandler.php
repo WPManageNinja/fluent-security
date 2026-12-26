@@ -33,6 +33,8 @@ class TurnstileHandler
 
         add_action('woocommerce_login_form', [$this, 'renderOnWooForm']);
         add_action('woocommerce_register_form', [$this, 'renderOnWooForm']);
+        add_action('woocommerce_lostpassword_form', [$this, 'renderOnWooForm']);
+        add_action('wp_loaded', [$this, 'checkWooLostPassword'], 19);
         add_filter('woocommerce_process_login_errors', [$this, 'checkWooForm'], 10, 1);
         add_filter('woocommerce_process_registration_errors', [$this, 'checkWooForm'], 10, 1);
     }
@@ -113,6 +115,27 @@ class TurnstileHandler
 
         if (is_wp_error($result)) {
             $errors->add($result->get_error_code(), $this->withErrorPrefix($result));
+        }
+    }
+
+    /**
+     * Before WooCommerce handles the form at 20, not on `lostpassword_post`: Wordfence
+     * redirects unknown accounts from there, so only a real account would see the refusal.
+     *
+     * @return void
+     */
+    public function checkWooLostPassword()
+    {
+        // WooCommerce's new password form sends the first field without the second.
+        if (!isset($_POST['wc_reset_password'], $_POST['user_login']) || !function_exists('wc_add_notice')) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+            return;
+        }
+
+        $result = Turnstile::check(Turnstile::WOO);
+
+        if (is_wp_error($result)) {
+            wc_add_notice($result->get_error_message(), 'error');
+            unset($_POST['wc_reset_password']);
         }
     }
 

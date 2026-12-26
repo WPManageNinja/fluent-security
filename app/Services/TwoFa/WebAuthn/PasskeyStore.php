@@ -15,6 +15,9 @@ use FluentAuth\App\Services\TwoFa\FactorStore;
  */
 class PasskeyStore
 {
+    /** WebAuthn allows 1023 bytes, which is this many base64url characters. */
+    const MAX_ID_LENGTH = 1364;
+
     /**
      * @return bool
      */
@@ -50,9 +53,26 @@ class PasskeyStore
      */
     public static function findByCredentialId($credentialId)
     {
-        $row = FactorStore::findByIdentifier(FactorStore::TYPE_PASSKEY, $credentialId);
+        $row = FactorStore::findByIdentifier(FactorStore::TYPE_PASSKEY, self::identifierFor($credentialId));
 
         return $row ? self::hydrate($row) : null;
+    }
+
+    /**
+     * The identifier column is indexed to 180 characters, so a longer id (a Nitrokey 3 sends
+     * 211) is filed under its hash. Cut short instead, two credentials could share one row.
+     *
+     * @param $credentialId string
+     * @return string
+     */
+    private static function identifierFor($credentialId)
+    {
+        if (!is_string($credentialId) || strlen($credentialId) <= 180) {
+            return $credentialId;
+        }
+
+        // The colon is not a base64url character, so this never equals another passkey's own id.
+        return 'sha256:' . hash('sha256', $credentialId);
     }
 
     /**
@@ -74,13 +94,7 @@ class PasskeyStore
 
         $credentialId = isset($verified['credential_id']) ? (string)$verified['credential_id'] : '';
 
-        /*
-         * Refused here rather than truncated, because the identifier is indexed to 180
-         * characters. A credential longer than that would be stored under a prefix that
-         * a second credential could also match, and two passkeys answering to one row is
-         * worse than one authenticator that cannot be registered.
-         */
-        if ($credentialId === '' || strlen($credentialId) > 180) {
+        if ($credentialId === '' || strlen($credentialId) > self::MAX_ID_LENGTH) {
             return new \WP_Error(
                 'invalid_credential',
                 __('This authenticator returned an unusable credential', 'fluent-security')
@@ -96,21 +110,29 @@ class PasskeyStore
             return new \WP_Error('already_registered', __('That passkey is already registered', 'fluent-security'));
         }
 
+        $identifier = self::identifierFor($credentialId);
+
+        $meta = [
+            'algorithm'       => (int)$verified['algorithm'],
+            'transports'      => array_values(array_filter((array)$transports, 'is_string')),
+            'aaguid'          => isset($verified['aaguid']) ? substr((string)$verified['aaguid'], 0, 32) : '',
+            'backup_eligible' => !empty($verified['backup_eligible'])
+        ];
+
+        if ($identifier !== $credentialId) {
+            $meta['credential_id'] = $credentialId;
+        }
+
         $id = FactorStore::insert([
             'user_id'    => $userId,
             'type'       => FactorStore::TYPE_PASSKEY,
             'status'     => FactorStore::STATUS_ACTIVE,
             // Unique per type, which is what enforces section 7.1 step 20 in the database.
-            'identifier' => $credentialId,
+            'identifier' => $identifier,
             'secret'     => (string)$verified['public_key'],
             'counter'    => (int)$verified['sign_count'],
             'label'      => self::sanitiseLabel($label),
-            'meta'       => [
-                'algorithm'       => (int)$verified['algorithm'],
-                'transports'      => array_values(array_filter((array)$transports, 'is_string')),
-                'aaguid'          => isset($verified['aaguid']) ? substr((string)$verified['aaguid'], 0, 32) : '',
-                'backup_eligible' => !empty($verified['backup_eligible'])
-            ]
+            'meta'       => $meta
         ]);
 
         if (is_wp_error($id)) {
@@ -208,7 +230,8 @@ class PasskeyStore
         return (object)[
             'id'              => (int)$row->id,
             'user_id'         => (int)$row->user_id,
-            'credential_id'   => (string)$row->identifier,
+            // Only a hashed identifier keeps the full id here.
+            'credential_id'   => isset($meta['credential_id']) ? (string)$meta['credential_id'] : (string)$row->identifier,
             'public_key'      => (string)$row->secret,
             'sign_count'      => (int)$row->counter,
             'algorithm'       => isset($meta['algorithm']) ? (int)$meta['algorithm'] : 0,
