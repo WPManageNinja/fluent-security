@@ -278,12 +278,12 @@ class PasswordResetEnumerationTest extends BaseTestCase
         $this->assertSame(5, $this->sendResetLinks(8));
     }
 
-    public function testAnAllowedAddressIsNotLimited()
+    public function testAnAllowedAddressGetsMoreResetsButNotUnlimited()
     {
         wp_set_current_user(0);
         $this->assertNotWPError(IpRules::save(['allow' => ['198.51.100.30'], 'block' => []]));
 
-        $this->assertSame(8, $this->sendResetLinks(8));
+        $this->assertSame(50, $this->sendResetLinks(52));
 
         $this->assertNotWPError(IpRules::save(['allow' => ['198.51.100.31'], 'block' => []]));
 
