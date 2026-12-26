@@ -905,7 +905,7 @@ class TransStrings
             'Scheduled scans' => __('Scheduled scans', 'fluent-security'),
             'Search' => __('Search', 'fluent-security'),
             'Search by name, username or email address. Press Enter to search.' => __('Search by name, username or email address. Press Enter to search.', 'fluent-security'),
-            'Search by username, IP address or how they signed in. Press Enter to search.' => __('Search by username, IP address or how they signed in. Press Enter to search.', 'fluent-security'),
+            'Search by username, IP address, browser, description or how they signed in. Press Enter to search.' => __('Search by username, IP address, browser, description or how they signed in. Press Enter to search.', 'fluent-security'),
             'Search checks' => __('Search checks', 'fluent-security'),
             'Search settings and pages' => __('Search settings and pages', 'fluent-security'),
             'Search user or password name' => __('Search user or password name', 'fluent-security'),
