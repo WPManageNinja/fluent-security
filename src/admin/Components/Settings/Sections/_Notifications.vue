@@ -38,7 +38,7 @@ export default {
 
         <SettingToggle v-model="settings.notify_on_blocked"
                        :label="$t('Tell me when someone is blocked')"
-                       :description="$t('Emails you when the plugin blocks a login attempt. No more than one a minute, however many are blocked.')"/>
+                       :description="$t('Emails you when the plugin blocks a login to an account that exists on your site. You get one email a minute at most.')"/>
 
         <SettingRow :label="$t('Summary report')"
                     :description="$t('A count of successful, failed and blocked logins for the period. Nothing is sent if there were none.')">

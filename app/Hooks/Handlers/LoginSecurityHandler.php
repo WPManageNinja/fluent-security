@@ -983,6 +983,7 @@ class LoginSecurityHandler
                 'id' => $prev->id
             ]);
             $this->failedLogged[self::attemptPath($media)] = true;
+            $this->maybeSendBlockedEmail($user, $username, $prev->id);
             return;
         }
 
@@ -1010,6 +1011,7 @@ class LoginSecurityHandler
         }
 
         $wpdb->insert("{$wpdb->prefix}fls_auth_logs", $data);
+        $rowId = $wpdb->insert_id;
 
         $this->failedLogged[self::attemptPath($media)] = true;
 
@@ -1021,7 +1023,7 @@ class LoginSecurityHandler
          */
         do_action('fluent_auth/login_blocked', $data);
 
-        $this->maybeSendBlockedEmail($user, $username);
+        $this->maybeSendBlockedEmail($user, $username, $rowId);
     }
 
     /**
@@ -1251,13 +1253,30 @@ class LoginSecurityHandler
     /**
      * @param $user \WP_User | \WP_Error
      * @param $userName string
+     * @param $rowId int The log row of this lockout.
      * @return bool
      */
-    private function maybeSendBlockedEmail($user, $userName)
+    private function maybeSendBlockedEmail($user, $userName, $rowId)
     {
         if (Helper::getSetting('notify_on_blocked') !== 'yes') {
             return false;
         }
+
+        // Bots mostly guess names that do not exist here.
+        if (!get_user_by('login', $userName) && !get_user_by('email', $userName)) {
+            return false;
+        }
+
+        /*
+         * One email per lockout, for the first real account. That may not be the attempt that
+         * started the lockout, so every attempt in it comes through here.
+         */
+        $handledKey = 'fls_blocked_email_' . $rowId;
+        if (get_transient($handledKey)) {
+            return false;
+        }
+
+        set_transient($handledKey, 1, DAY_IN_SECONDS);
 
         $adminEmail = Helper::getSetting('notification_email');
         if (!$adminEmail) {

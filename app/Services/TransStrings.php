@@ -403,7 +403,7 @@ class TransStrings
             'Emailed codes only. Nobody can set up an authenticator app or a passkey until one of those is switched on.' => __('Emailed codes only. Nobody can set up an authenticator app or a passkey until one of those is switched on.', 'fluent-security'),
             'Emails a sign-in link. The heading between the tags is yours to change or remove.' => __('Emails a sign-in link. The heading between the tags is yours to change or remove.', 'fluent-security'),
             'Emails left on Built-in keep sending exactly as they do today.' => __('Emails left on Built-in keep sending exactly as they do today.', 'fluent-security'),
-            'Emails you when the plugin blocks a login attempt. No more than one a minute, however many are blocked.' => __('Emails you when the plugin blocks a login attempt. No more than one a minute, however many are blocked.', 'fluent-security'),
+            'Emails you when the plugin blocks a login to an account that exists on your site. You get one email a minute at most.' => __('Emails you when the plugin blocks a login to an account that exists on your site. You get one email a minute at most.', 'fluent-security'),
             'Enable magic login' => __('Enable magic login', 'fluent-security'),
             'Encrypt authenticator app data' => __('Encrypt authenticator app data', 'fluent-security'),
             'Encrypted' => __('Encrypted', 'fluent-security'),
