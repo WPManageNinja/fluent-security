@@ -36,8 +36,52 @@ class TotpProfileHandlerTest extends BaseTestCase
     public function tearDown(): void
     {
         $_POST = [];
+        unset($_COOKIE[LOGGED_IN_COOKIE]);
         wp_set_current_user(0);
         parent::tearDown();
+    }
+
+    private function useSession($token)
+    {
+        $_COOKIE[LOGGED_IN_COOKIE] = wp_generate_auth_cookie($this->user->ID, time() + 3600, 'logged_in', $token);
+        $this->actAs($this->user);
+    }
+
+    private function pairTheApp()
+    {
+        $_POST['fls_totp_confirm_code'] = $this->codeFor(TotpTwoFaMethod::getOrCreatePendingSecret($this->user));
+        $this->handler->handleUpdate($this->user->ID);
+    }
+
+    public function testRecoveryCodesAreShownOnlyToTheSessionThatPairedTheApp()
+    {
+        $this->useSession('owner');
+        $this->pairTheApp();
+
+        $this->useSession('somebody-else');
+        $this->assertFalse(TotpProfileHandler::pullNotice($this->user->ID));
+
+        $this->useSession('owner');
+        $notice = TotpProfileHandler::pullNotice($this->user->ID);
+        $this->assertCount(TotpTwoFaMethod::RECOVERY_CODE_COUNT, $notice['codes']);
+        $this->assertFalse(TotpProfileHandler::pullNotice($this->user->ID), 'They are shown once.');
+    }
+
+    /** On older WordPress, 6.5 for one, wp_update_user() signs in again without the old token. */
+    public function testRecoveryCodesFollowASessionReplacedByAPasswordChange()
+    {
+        $this->useSession('before');
+        $this->pairTheApp();
+
+        $other = $this->factory->user->create();
+        do_action('set_logged_in_cookie', '', 0, 0, $other, 'logged_in', 'not-theirs');
+        do_action('set_logged_in_cookie', '', 0, 0, $this->user->ID, 'logged_in', 'after');
+
+        $this->useSession('not-theirs');
+        $this->assertFalse(TotpProfileHandler::pullNotice($this->user->ID));
+
+        $this->useSession('after');
+        $this->assertNotEmpty(TotpProfileHandler::pullNotice($this->user->ID)['codes']);
     }
 
     private function actAs($user)

@@ -46,6 +46,7 @@ class DeviceEnrollmentGateTest extends BaseTestCase
     {
         remove_all_filters('fluent_auth/device_factor_required');
         remove_all_filters('fluent_auth/passkey_allow_without_fallback');
+        unset($_COOKIE[LOGGED_IN_COOKIE]);
         wp_set_current_user(0);
         parent::tearDown();
     }
@@ -107,6 +108,19 @@ class DeviceEnrollmentGateTest extends BaseTestCase
         $settings['email2fa_roles'] = $roles;
         update_option('__fls_auth_settings', $settings);
         Helper::resetStatics();
+    }
+
+    /** Signs in with the password and returns the pending login row. */
+    private function startEnrollment()
+    {
+        $raised = (new TwoFaHandler())->sendAndGet2FaConfirmFormUrl($this->admin, 'both');
+
+        return flsDb()->table('fls_login_hashes')->where('login_hash', $raised['login_hash'])->first();
+    }
+
+    private function secretFor($row)
+    {
+        return TotpTwoFaMethod::getLoginSecret($this->admin, $row->login_hash);
     }
 
     private function currentCode($secret)
@@ -311,14 +325,10 @@ class DeviceEnrollmentGateTest extends BaseTestCase
         $this->policy(['administrator'], ['administrator']);
         $this->enablePasskeys();
 
-        $raised = (new TwoFaHandler())->sendAndGet2FaConfirmFormUrl($this->admin, 'both');
-
-        $row = flsDb()->table('fls_login_hashes')
-            ->where('login_hash', $raised['login_hash'])
-            ->first();
+        $row = $this->startEnrollment();
 
         $this->assertNotEmpty($row->{EnrollmentTwoFaMethod::CHALLENGE_COLUMN});
-        $this->assertNotEmpty(TotpTwoFaMethod::getPendingSecret($this->admin->ID));
+        $this->assertNotEmpty($this->secretFor($row));
     }
 
     /**
@@ -1096,9 +1106,9 @@ class DeviceEnrollmentGateTest extends BaseTestCase
         $this->policy(['administrator'], ['administrator']);
 
         $method = new EnrollmentTwoFaMethod();
-        $method->prepareChallenge($this->admin);
+        $row = $this->startEnrollment();
 
-        $result = $method->verifyProof($this->admin, (object)[], ['fls_enroll_code' => '000000']);
+        $result = $method->verifyProof($this->admin, $row, ['fls_enroll_code' => '000000']);
 
         $this->assertFalse($result, 'A wrong code is a guess, not a hard error.');
         $this->assertFalse(TotpTwoFaMethod::isEnrolled($this->admin));
@@ -1109,9 +1119,9 @@ class DeviceEnrollmentGateTest extends BaseTestCase
         $this->policy(['administrator'], ['administrator']);
 
         $method = new EnrollmentTwoFaMethod();
-        $method->prepareChallenge($this->admin);
+        $row = $this->startEnrollment();
 
-        $this->assertWpErrorWithCode($method->verifyProof($this->admin, (object)[], []), 'invalid_code');
+        $this->assertWpErrorWithCode($method->verifyProof($this->admin, $row, []), 'invalid_code');
         $this->assertFalse(TotpTwoFaMethod::isEnrolled($this->admin));
     }
 
@@ -1120,12 +1130,12 @@ class DeviceEnrollmentGateTest extends BaseTestCase
         $this->policy(['administrator'], ['administrator']);
 
         $method = new EnrollmentTwoFaMethod();
-        $method->prepareChallenge($this->admin);
+        $row = $this->startEnrollment();
 
-        $secret = TotpTwoFaMethod::getPendingSecret($this->admin->ID);
+        $secret = $this->secretFor($row);
         $code = $this->currentCode($secret);
 
-        $this->assertTrue($method->verifyProof($this->admin, (object)[], ['fls_enroll_code' => $code]));
+        $this->assertTrue($method->verifyProof($this->admin, $row, ['fls_enroll_code' => $code]));
         $this->assertTrue(TotpTwoFaMethod::isEnrolled($this->admin));
         $this->assertFalse(DeviceRequirement::isOwedBy($this->admin));
     }
@@ -1139,10 +1149,10 @@ class DeviceEnrollmentGateTest extends BaseTestCase
         $this->policy(['administrator'], ['administrator']);
 
         $method = new EnrollmentTwoFaMethod();
-        $method->prepareChallenge($this->admin);
+        $row = $this->startEnrollment();
 
-        $secret = TotpTwoFaMethod::getPendingSecret($this->admin->ID);
-        $method->verifyProof($this->admin, (object)[], ['fls_enroll_code' => $this->currentCode($secret)]);
+        $secret = $this->secretFor($row);
+        $method->verifyProof($this->admin, $row, ['fls_enroll_code' => $this->currentCode($secret)]);
 
         $response = $method->getSuccessResponse(['redirect' => 'https://example.org/'], $this->admin, (object)[]);
 
@@ -1161,12 +1171,12 @@ class DeviceEnrollmentGateTest extends BaseTestCase
         $this->policy(['administrator'], ['administrator']);
 
         $method = new EnrollmentTwoFaMethod();
-        $method->prepareChallenge($this->admin);
-        $secret = TotpTwoFaMethod::getPendingSecret($this->admin->ID);
+        $row = $this->startEnrollment();
+        $secret = $this->secretFor($row);
 
         $this->enrolTotp($this->admin);
 
-        $result = $method->verifyProof($this->admin, (object)[], ['fls_enroll_code' => $this->currentCode($secret)]);
+        $result = $method->verifyProof($this->admin, $row, ['fls_enroll_code' => $this->currentCode($secret)]);
 
         $this->assertWpErrorWithCode($result, 'already_enrolled');
     }
@@ -1183,13 +1193,9 @@ class DeviceEnrollmentGateTest extends BaseTestCase
     {
         $this->policy(['administrator'], ['administrator']);
 
-        $method = new EnrollmentTwoFaMethod();
+        $readByTheFirstAttempt = $this->secretFor($this->startEnrollment());
 
-        $method->prepareChallenge($this->admin);
-        $readByTheFirstAttempt = TotpTwoFaMethod::getPendingSecret($this->admin->ID);
-
-        $method->prepareChallenge($this->admin);
-        $shownToTheSecond = TotpTwoFaMethod::getPendingSecret($this->admin->ID);
+        $shownToTheSecond = $this->secretFor($this->startEnrollment());
 
         $this->assertNotEmpty($readByTheFirstAttempt);
         $this->assertNotSame(
@@ -1205,15 +1211,14 @@ class DeviceEnrollmentGateTest extends BaseTestCase
 
         $method = new EnrollmentTwoFaMethod();
 
-        $method->prepareChallenge($this->admin);
-        $stale = TotpTwoFaMethod::getPendingSecret($this->admin->ID);
+        $stale = $this->secretFor($this->startEnrollment());
 
         // The real account holder starts their own attempt.
-        $method->prepareChallenge($this->admin);
+        $row = $this->startEnrollment();
 
         $result = $method->verifyProof(
             $this->admin,
-            (object)[],
+            $row,
             ['fls_enroll_code' => $this->currentCode($stale)]
         );
 
@@ -1231,9 +1236,9 @@ class DeviceEnrollmentGateTest extends BaseTestCase
         $this->policy(['administrator'], ['administrator']);
 
         $method = new EnrollmentTwoFaMethod();
-        $method->prepareChallenge($this->admin);
+        $row = $this->startEnrollment();
 
-        $result = $method->verifyProof($this->admin, (object)[], ['fls_enroll_code' => '']);
+        $result = $method->verifyProof($this->admin, $row, ['fls_enroll_code' => '']);
 
         $this->assertWpErrorWithCode($result, 'invalid_code');
     }
@@ -1249,10 +1254,10 @@ class DeviceEnrollmentGateTest extends BaseTestCase
         $this->policy(['administrator'], ['administrator']);
 
         $method = new EnrollmentTwoFaMethod();
-        $method->prepareChallenge($this->admin);
-        $secret = TotpTwoFaMethod::getPendingSecret($this->admin->ID);
+        $row = $this->startEnrollment();
+        $secret = $this->secretFor($row);
 
-        $method->verifyProof($this->admin, (object)[], ['fls_enroll_code' => $this->currentCode($secret)]);
+        $method->verifyProof($this->admin, $row, ['fls_enroll_code' => $this->currentCode($secret)]);
 
         $this->assertSame(
             0,
@@ -1263,6 +1268,142 @@ class DeviceEnrollmentGateTest extends BaseTestCase
         $method->getSuccessResponse(['redirect' => '/'], $this->admin, (object)[]);
 
         $this->assertGreaterThan(0, RecoveryCodes::countRemaining($this->admin));
+    }
+
+    /* -------------------------------------------- a secret has one audience */
+
+    private function openSetup($loginHash)
+    {
+        return (new EnrollmentTwoFaMethod())->renderForm(['login_hash' => $loginHash]);
+    }
+
+    private function signIn($token)
+    {
+        wp_set_current_user($this->admin->ID);
+        $_COOKIE[LOGGED_IN_COOKIE] = wp_generate_auth_cookie($this->admin->ID, time() + 3600, 'logged_in', $token);
+    }
+
+    private function shown($secret)
+    {
+        return trim(chunk_split($secret, 4, ' '));
+    }
+
+    public function test_the_profile_never_shows_a_secret_made_at_the_login_screen()
+    {
+        $this->policy(['administrator'], ['administrator']);
+
+        $atLogin = $this->secretFor($this->startEnrollment());
+
+        $this->signIn('owner');
+        $onProfile = TotpTwoFaMethod::getOrCreatePendingSecret($this->admin);
+
+        $this->assertNotEmpty($atLogin);
+        $this->assertNotEmpty($onProfile);
+        $this->assertNotSame($atLogin, $onProfile);
+    }
+
+    public function test_a_setup_address_only_ever_shows_its_own_secret()
+    {
+        $this->policy(['administrator'], ['administrator']);
+
+        $old = $this->startEnrollment();
+        $new = $this->startEnrollment();
+        $this->signIn('owner');
+        $onProfile = TotpTwoFaMethod::getOrCreatePendingSecret($this->admin);
+
+        $html = $this->openSetup($old->login_hash);
+
+        $this->assertStringContainsString($this->shown($this->secretFor($old)), $html);
+        $this->assertStringNotContainsString($this->shown($this->secretFor($new)), $html);
+        $this->assertStringNotContainsString($this->shown($onProfile), $html);
+        $this->assertStringContainsString($this->shown($this->secretFor($new)), $this->openSetup($new->login_hash));
+    }
+
+    public function test_a_setup_address_past_its_time_offers_nothing()
+    {
+        $this->policy(['administrator'], ['administrator']);
+        $this->enablePasskeys();
+
+        $row = $this->startEnrollment();
+        $this->assertStringContainsString('fls_enroll_passkey_start', $this->openSetup($row->login_hash));
+
+        flsDb()->table('fls_login_hashes')->where('login_hash', $row->login_hash)->update([
+            'created_at' => date('Y-m-d H:i:s', current_time('timestamp') - TwoFaHandler::PENDING_TIMEOUT - 5)
+        ]);
+
+        $this->assertOffersNothing($row->login_hash);
+    }
+
+    public function test_a_setup_address_offers_nothing_once_an_app_is_paired()
+    {
+        $this->policy(['administrator'], ['administrator']);
+        $this->enablePasskeys();
+
+        $row = $this->startEnrollment();
+        $this->enrolTotp($this->admin);
+
+        $this->assertOffersNothing($row->login_hash);
+        $this->assertSame(0, FactorStore::countForUser($this->admin, FactorStore::TYPE_TOTP, FactorStore::STATUS_PENDING));
+    }
+
+    private function assertOffersNothing($loginHash)
+    {
+        $html = $this->openSetup($loginHash);
+
+        $this->assertStringContainsString('That setup has expired.', $html);
+        $this->assertStringNotContainsString('Setup key', $html);
+        $this->assertStringNotContainsString('fls_enroll_passkey_start', $html);
+    }
+
+    /**
+     * Where a second factor is only allowed, the password alone opens the profile too.
+     */
+    public function test_one_session_is_not_shown_the_secret_of_another()
+    {
+        $this->policy(['administrator'], []);
+
+        $this->signIn('somebody-else');
+        $theirs = TotpTwoFaMethod::getOrCreatePendingSecret($this->admin);
+        $this->assertSame($theirs, TotpTwoFaMethod::getOrCreatePendingSecret($this->admin), 'A reload keeps the QR code.');
+
+        $this->signIn('owner');
+        $this->assertSame('', TotpTwoFaMethod::getPendingSecret($this->admin));
+        $this->assertNotSame($theirs, TotpTwoFaMethod::getOrCreatePendingSecret($this->admin));
+
+        $this->signIn('somebody-else');
+        $this->assertSame($theirs, TotpTwoFaMethod::getPendingSecret($this->admin), 'Opening one setup must not end another.');
+    }
+
+    public function test_a_setup_left_for_a_day_is_cleared_by_the_next_one()
+    {
+        $this->policy(['administrator'], ['administrator']);
+
+        $left = $this->startEnrollment();
+        flsDb()->table('fls_auth_factors')->where('user_id', $this->admin->ID)->update([
+            'created_at' => date('Y-m-d H:i:s', current_time('timestamp') - DAY_IN_SECONDS - 5)
+        ]);
+        $new = $this->startEnrollment();
+
+        $this->assertSame('', $this->secretFor($left));
+        $this->assertNotEmpty($this->secretFor($new));
+    }
+
+    public function test_a_pending_secret_from_an_older_version_is_not_used()
+    {
+        $this->policy(['administrator'], ['administrator']);
+
+        $planted = TotpProvider::generateSecret();
+        FactorStore::insert([
+            'user_id' => $this->admin->ID,
+            'type'    => FactorStore::TYPE_TOTP,
+            'status'  => FactorStore::STATUS_PENDING,
+            'secret'  => $planted
+        ]);
+
+        $this->signIn('owner');
+
+        $this->assertSame('', TotpTwoFaMethod::getPendingSecret($this->admin));
+        $this->assertNotSame($planted, TotpTwoFaMethod::getOrCreatePendingSecret($this->admin));
     }
 
     /* ------------------------------------------------- the reminder, not a gate */

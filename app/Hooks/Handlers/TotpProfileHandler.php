@@ -210,7 +210,8 @@ class TotpProfileHandler
     /**
      * Shared with the front-end setup screen (see TotpSetupPageHandler) rather than
      * duplicated: it is one user being told one thing about their own enrollment, so
-     * whichever screen they land on first should be the one that shows it.
+     * whichever screen they land on first should be the one that shows it. Only in the
+     * session that did it, though: another one would take the recovery codes with it.
      *
      * @param $userId int
      * @param $type string
@@ -220,11 +221,22 @@ class TotpProfileHandler
      */
     public static function setNotice($userId, $type, $message, $codes = [])
     {
-        set_transient(self::NOTICE_TRANSIENT . $userId, [
-            'type'    => $type,
-            'message' => $message,
-            'codes'   => $codes
-        ], 5 * MINUTE_IN_SECONDS);
+        $save = function ($token) use ($userId, $type, $message, $codes) {
+            set_transient(self::NOTICE_TRANSIENT . TotpTwoFaMethod::sessionKey($userId, $token), [
+                'type'    => $type,
+                'message' => $message,
+                'codes'   => $codes
+            ], 5 * MINUTE_IN_SECONDS);
+        };
+
+        $save(wp_get_session_token());
+
+        // Older WordPress starts a new session when the same save also changes the password.
+        add_action('set_logged_in_cookie', function ($cookie, $expire, $expiration, $cookieUserId, $scheme, $token) use ($save, $userId) {
+            if ((int)$cookieUserId === (int)$userId) {
+                $save($token);
+            }
+        }, 10, 6);
     }
 
     /**
@@ -233,13 +245,14 @@ class TotpProfileHandler
      */
     public static function pullNotice($userId)
     {
-        $notice = get_transient(self::NOTICE_TRANSIENT . $userId);
+        $key = self::NOTICE_TRANSIENT . TotpTwoFaMethod::sessionKey($userId);
+        $notice = get_transient($key);
 
         if (!$notice) {
             return false;
         }
 
-        delete_transient(self::NOTICE_TRANSIENT . $userId);
+        delete_transient($key);
 
         return is_array($notice) ? $notice : false;
     }

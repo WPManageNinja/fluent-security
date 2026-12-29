@@ -455,76 +455,23 @@ class TotpTwoFaMethod extends BaseTwoFaMethod
     }
 
     /**
-     * The secret currently being set up, generating one if setup has just started.
+     * The secret this signed-in session is setting up, generating one if it has just
+     * started.
+     *
+     * A secret belongs to whoever was shown it - one session here, one login attempt in
+     * createLoginSecret() - and never to the account. Somebody who only knows the
+     * password can open a setup screen, read the key and walk away. If the account
+     * holder were then handed the same key, both would hold the authenticator and
+     * nothing would ever look wrong.
      *
      * @param $user \WP_User|int
      * @return string
      */
     public static function getOrCreatePendingSecret($user)
     {
-        $userId = self::resolveUserId($user);
+        $pending = self::getPendingSecret($user);
 
-        if (!$userId) {
-            return '';
-        }
-
-        $pending = self::getPendingSecret($userId);
-
-        if ($pending) {
-            return $pending;
-        }
-
-        $pending = TotpProvider::generateSecret();
-
-        if (!$pending || !FactorStore::ensureTable()) {
-            return '';
-        }
-
-        /*
-         * Only the abandoned attempt goes. An account that is already enrolled may open
-         * the setup screen again - to re-pair a replacement phone - and the secret it is
-         * still signing in with has to survive that until a new one is confirmed.
-         */
-        FactorStore::deleteForUser($userId, FactorStore::TYPE_TOTP, FactorStore::STATUS_PENDING);
-
-        $stored = FactorStore::insert([
-            'user_id' => $userId,
-            'type'    => FactorStore::TYPE_TOTP,
-            'status'  => FactorStore::STATUS_PENDING,
-            'secret'  => $pending
-        ]);
-
-        return is_wp_error($stored) ? '' : $pending;
-    }
-
-    /**
-     * Throws away any half-finished setup and starts a new one.
-     *
-     * The difference from getOrCreatePendingSecret() matters wherever the setup screen
-     * can be reached by somebody who only knows the password. That screen shows the
-     * secret, and a pending secret has no expiry - so an attacker who signs in, reads
-     * it and walks away leaves it sitting there for the real account holder to be
-     * handed, scan and activate. Both then hold the same authenticator, the site
-     * reports the account as protected, and nothing on either side ever says otherwise.
-     *
-     * Reusing a pending secret is right on the profile screen, where the only person
-     * who can reach it is already signed in. It is wrong at the login gate, so that
-     * caller asks for this instead and every attempt starts its own.
-     *
-     * @param $user \WP_User|int
-     * @return string
-     */
-    public static function regeneratePendingSecret($user)
-    {
-        $userId = self::resolveUserId($user);
-
-        if (!$userId) {
-            return '';
-        }
-
-        FactorStore::deleteForUser($userId, FactorStore::TYPE_TOTP, FactorStore::STATUS_PENDING);
-
-        return self::getOrCreatePendingSecret($userId);
+        return $pending ? $pending : self::startSetup($user, self::sessionKey($user));
     }
 
     /**
@@ -533,15 +480,119 @@ class TotpTwoFaMethod extends BaseTwoFaMethod
      */
     public static function getPendingSecret($user)
     {
-        $row = FactorStore::firstForUser($user, FactorStore::TYPE_TOTP, FactorStore::STATUS_PENDING);
+        return self::findSetup($user, self::sessionKey($user));
+    }
 
-        if (!$row) {
+    /**
+     * A new secret for one login attempt.
+     *
+     * @param $user \WP_User|int
+     * @param $loginHash string
+     * @return string
+     */
+    public static function createLoginSecret($user, $loginHash)
+    {
+        return self::startSetup($user, self::loginKey($loginHash));
+    }
+
+    /**
+     * @param $user \WP_User|int
+     * @param $loginHash string
+     * @return string empty once an app has been paired
+     */
+    public static function getLoginSecret($user, $loginHash)
+    {
+        return self::findSetup($user, self::loginKey($loginHash));
+    }
+
+    /**
+     * Names one signed-in session of one user, for what only that session may see.
+     *
+     * @param $user \WP_User|int
+     * @param $token string|null the current session when null
+     * @return string
+     */
+    public static function sessionKey($user, $token = null)
+    {
+        $token = $token === null ? wp_get_session_token() : $token;
+
+        return hash('sha256', 'session|' . self::resolveUserId($user) . '|' . $token);
+    }
+
+    private static function loginKey($loginHash)
+    {
+        return $loginHash ? hash('sha256', 'login|' . $loginHash) : '';
+    }
+
+    /**
+     * Rows from 3.2.2 and earlier carry no key, so they are never found here. That is on
+     * purpose: nobody can say who was shown them.
+     *
+     * @param $user \WP_User|int
+     * @param $key string
+     * @return string
+     */
+    private static function findSetup($user, $key)
+    {
+        $userId = self::resolveUserId($user);
+        $row = $userId ? FactorStore::findByIdentifier(FactorStore::TYPE_TOTP, $key) : null;
+
+        if (!$row || (int)$row->user_id !== $userId || $row->status !== FactorStore::STATUS_PENDING) {
             return '';
         }
 
         $secret = (string)$row->secret;
 
         return TotpProvider::isValidSecret($secret) ? $secret : '';
+    }
+
+    /**
+     * @param $user \WP_User|int
+     * @param $key string
+     * @return string
+     */
+    private static function startSetup($user, $key)
+    {
+        $userId = self::resolveUserId($user);
+
+        if (!$userId || !$key) {
+            return '';
+        }
+
+        $secret = TotpProvider::generateSecret();
+
+        if (!$secret || !FactorStore::ensureTable()) {
+            return '';
+        }
+
+        /*
+         * Another session's setup is left alone, or opening the profile on a phone would
+         * end the one on the desktop. activate() clears them all. So is the active row:
+         * an enrolled account can come back here to pair a replacement phone.
+         */
+        self::pendingRows($userId)->where('identifier', $key)->delete();
+        self::pendingRows($userId)
+            ->where('created_at', '<', date('Y-m-d H:i:s', current_time('timestamp') - DAY_IN_SECONDS))
+            ->delete();
+
+        $stored = FactorStore::insert([
+            'user_id'    => $userId,
+            'type'       => FactorStore::TYPE_TOTP,
+            'status'     => FactorStore::STATUS_PENDING,
+            'identifier' => $key,
+            'secret'     => $secret
+        ]);
+
+        // Refused when the same page loaded twice at once and the other load was first.
+        return is_wp_error($stored) ? self::findSetup($userId, $key) : $secret;
+    }
+
+    private static function pendingRows($userId)
+    {
+        return flsDb()->table('fls_auth_factors')
+            ->where('user_id', $userId)
+            ->where('type', FactorStore::TYPE_TOTP)
+            ->where('status', FactorStore::STATUS_PENDING);
     }
 
     /**

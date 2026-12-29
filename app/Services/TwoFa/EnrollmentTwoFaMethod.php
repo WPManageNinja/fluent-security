@@ -3,6 +3,7 @@
 namespace FluentAuth\App\Services\TwoFa;
 
 use FluentAuth\App\Helpers\Arr;
+use FluentAuth\App\Hooks\Handlers\TwoFaHandler;
 use FluentAuth\App\Services\QrCode;
 use FluentAuth\App\Services\TwoFa\WebAuthn\Base64Url;
 use FluentAuth\App\Services\TwoFa\WebAuthn\Ceremony;
@@ -117,29 +118,11 @@ class EnrollmentTwoFaMethod extends BaseTwoFaMethod
     }
 
     /**
-     * Has a *fresh* secret ready before the form that shows it is drawn.
-     *
-     * Fresh, and not the pending one already on file, because of who can reach this
-     * screen. Everywhere else setup is offered the visitor is already signed in; here
-     * the only thing they have shown is the password. Handing back an existing pending
-     * secret would mean an attacker who knows the password can sign in, read the setup
-     * key, abandon the form, and wait: the real account holder is later shown the same
-     * key, scans it, activates it, and the two of them now share an authenticator the
-     * site reports as the account's protection. That is worse than the attacker simply
-     * enrolling their own, because nothing ever looks wrong.
-     *
-     * One secret per login attempt closes it. The cost is that two attempts racing each
-     * other invalidate one another's QR code, which is a retry - not a shared factor.
-     *
      * @param $user \WP_User
      * @return array
      */
     public function prepareChallenge($user)
     {
-        if (self::canOfferTotp($user)) {
-            TotpTwoFaMethod::regeneratePendingSecret($user);
-        }
-
         $columns = [];
 
         /*
@@ -160,6 +143,22 @@ class EnrollmentTwoFaMethod extends BaseTwoFaMethod
             'columns' => $columns,
             'secret'  => null
         ];
+    }
+
+    /**
+     * One secret per login attempt, because the only thing shown so far is the password.
+     * See TotpTwoFaMethod::getOrCreatePendingSecret().
+     *
+     * @param $user \WP_User
+     * @param $challenge array
+     * @param $context array
+     * @return void
+     */
+    public function dispatchChallenge($user, $challenge, $context)
+    {
+        if (self::canOfferTotp($user)) {
+            TotpTwoFaMethod::createLoginSecret($user, Arr::get($context, 'login_hash'));
+        }
     }
 
     /**
@@ -215,8 +214,14 @@ class EnrollmentTwoFaMethod extends BaseTwoFaMethod
         $user = $row ? get_user_by('ID', $row->user_id) : false;
         $user = $user instanceof \WP_User ? $user : false;
 
-        $secret = ($user && self::canOfferTotp($user)) ? TotpTwoFaMethod::getOrCreatePendingSecret($user) : '';
-        $passkeyOptions = $this->getPasskeyOptions($user, $row);
+        // The proof would be refused, so nothing is offered.
+        $isExpired = $user && (
+            strtotime($row->created_at) < current_time('timestamp') - TwoFaHandler::PENDING_TIMEOUT
+            || !DeviceRequirement::isOwedBy($user)
+        );
+
+        $secret = ($user && !$isExpired && self::canOfferTotp($user)) ? TotpTwoFaMethod::getLoginSecret($user, $row->login_hash) : '';
+        $passkeyOptions = $isExpired ? null : $this->getPasskeyOptions($user, $row);
 
         ob_start();
         ?>
@@ -230,7 +235,11 @@ class EnrollmentTwoFaMethod extends BaseTwoFaMethod
 
             <?php if (!$secret && !$passkeyOptions) : ?>
                 <p style="margin: 0;color:#b32d2e;">
-                    <?php esc_html_e('Two-factor authentication cannot be set up on this server. Please contact your host.', 'fluent-security'); ?>
+                    <?php if ($isExpired) : ?>
+                        <?php esc_html_e('That setup has expired. Please sign in again to start over.', 'fluent-security'); ?>
+                    <?php else : ?>
+                        <?php esc_html_e('Two-factor authentication cannot be set up on this server. Please contact your host.', 'fluent-security'); ?>
+                    <?php endif; ?>
                 </p>
             <?php else : ?>
                 <p style="margin: 0 0 16px;">
@@ -474,7 +483,7 @@ class EnrollmentTwoFaMethod extends BaseTwoFaMethod
             );
         }
 
-        $secret = TotpTwoFaMethod::getPendingSecret($user->ID);
+        $secret = TotpTwoFaMethod::getLoginSecret($user, isset($logHash->login_hash) ? $logHash->login_hash : '');
 
         if (!$secret) {
             return new \WP_Error(

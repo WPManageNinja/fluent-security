@@ -1771,7 +1771,7 @@ class TwoFaHandlerTest extends BaseTestCase
         $issued = $this->handler->sendAndGet2FaConfirmFormUrl($this->user, 'both', '', $method);
         $method->renderForm(['login_hash' => $issued['login_hash']]);
 
-        $secret = TotpTwoFaMethod::getPendingSecret($this->user->ID);
+        $secret = TotpTwoFaMethod::getLoginSecret($this->user, $issued['login_hash']);
         $_REQUEST['fls_enroll_code'] = TotpProvider::getCodeForCounter($secret, (int)floor(time() / TotpProvider::PERIOD));
 
         try {
