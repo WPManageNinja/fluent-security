@@ -207,6 +207,8 @@ class SecretEncryptionTest extends BaseTestCase
 
         SecretKey::adopt();
         TotpTwoFaMethod::activate($userId, 'JBSWY3DPEHPK3PXP');
+        TotpTwoFaMethod::createLoginSecret($userId, 'an-unfinished-setup');
+        TotpTwoFaMethod::createLoginSecret($userId, 'another-one');
 
         $this->assertTrue(TotpTwoFaMethod::isEnrolled($userId));
 

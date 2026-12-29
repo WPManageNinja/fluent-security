@@ -206,7 +206,8 @@ class SecretMigration
      * How many stored secrets cannot be read with the key in force.
      *
      * What the warning on the screen counts, and the number that says how many people will
-     * be asked to pair their phone again.
+     * be asked to pair their phone again. An unfinished setup is nobody's paired phone, and
+     * one person can have several.
      *
      * @return int
      */
@@ -219,7 +220,7 @@ class SecretMigration
         $key = SecretKey::current();
         $count = 0;
 
-        foreach (self::rows() as $row) {
+        foreach (self::rows(FactorStore::STATUS_ACTIVE) as $row) {
             if (!SecretCipher::isProtected($row->secret)) {
                 continue;
             }
@@ -261,14 +262,20 @@ class SecretMigration
      * way out - these passes are all about the stored form, so the one thing they must not
      * have is a helpful layer that hides it.
      *
+     * @param $status string|null every status when null
      * @return array
      */
-    protected static function rows()
+    protected static function rows($status = null)
     {
-        return flsDb()->table('fls_auth_factors')
+        $query = flsDb()->table('fls_auth_factors')
             ->select(['id', 'secret'])
-            ->where('type', FactorStore::TYPE_TOTP)
-            ->get();
+            ->where('type', FactorStore::TYPE_TOTP);
+
+        if ($status !== null) {
+            $query = $query->where('status', $status);
+        }
+
+        return $query->get();
     }
 
     /**

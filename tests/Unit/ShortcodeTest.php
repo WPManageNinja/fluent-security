@@ -953,7 +953,11 @@ class ShortcodeTest extends BaseTestCase
         }
 
         if ($methodClass === EnrollmentTwoFaMethod::class) {
-            $this->setSettings(['totp_2fa' => 'yes', 'totp_2fa_roles' => ['administrator']]);
+            $this->setSettings([
+                'totp_2fa'            => 'yes',
+                'totp_2fa_roles'      => ['administrator'],
+                'totp_required_roles' => ['administrator']
+            ]);
 
             if (!empty($options['passkeys'])) {
                 $this->setSettings(['passkey_2fa' => 'yes', 'passkey_2fa_roles' => ['administrator']]);

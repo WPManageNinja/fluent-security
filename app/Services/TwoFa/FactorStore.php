@@ -25,7 +25,8 @@ namespace FluentAuth\App\Services\TwoFa;
  *   totp      identifier = null, secret = the base32 shared secret, counter = the last
  *             time step spent. A setup that was started but never confirmed is the same
  *             row with status `pending`, which is what keeps an abandoned one from
- *             counting as an enrollment
+ *             counting as an enrollment. Its identifier says who was shown the secret:
+ *             a hash of the session or the login attempt
  *   recovery  identifier = the code's hash, one row per code, status `used` once spent
  *
  * Only the authenticator app's secret is ever encrypted, and only when the site has a key
@@ -136,8 +137,8 @@ class FactorStore
         /*
          * `identifier` is unique per type, which is what refuses a passkey credential
          * already registered to somebody else - WebAuthn section 7.1 step 20, enforced
-         * by the database rather than by a check that could race. An authenticator app
-         * has no such identifier and stores null; MySQL does not collide nulls, so any
+         * by the database rather than by a check that could race. A paired authenticator
+         * app has no such identifier and stores null; MySQL does not collide nulls, so any
          * number of them coexist.
          *
          * 180 characters of it are indexed so the key fits the length utf8mb4 allows on
