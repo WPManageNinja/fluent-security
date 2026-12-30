@@ -107,6 +107,53 @@ class ShortcodeTest extends BaseTestCase
         }
     }
 
+    // ------------------------------------------------ the visitor's URL is not code
+
+    /**
+     * Page builders run shortcodes over output that already holds our form.
+     *
+     * The second address matters: esc_url() encodes brackets, but not when the site's own
+     * origin appears in the address twice.
+     *
+     * @dataProvider formsThatPrintTheAddress
+     */
+    public function test_a_shortcode_in_the_address_does_not_run($shortcode)
+    {
+        update_option('users_can_register', 1);
+        update_option('__fls_auth_settings', array_merge(Helper::getAuthSettings(), ['magic_login' => 'yes']));
+        Helper::resetStatics();
+
+        $ran = 0;
+        add_shortcode('fls_probe', function () use (&$ran) {
+            $ran++;
+            return '';
+        });
+
+        foreach (['/login/?a=[fls_probe]', '/login/?a=https://example.org/[fls_probe]'] as $address) {
+            $_SERVER['REQUEST_URI'] = $address;
+
+            $html = do_shortcode($shortcode);
+            $this->assertStringContainsString('%5Bfls_probe%5D', $html, $shortcode . ' no longer prints the address');
+
+            do_shortcode($html);
+        }
+
+        remove_shortcode('fls_probe');
+
+        $this->assertSame(0, $ran);
+    }
+
+    public function formsThatPrintTheAddress()
+    {
+        return [
+            'login'          => ['[fluent_auth_login redirect_to="self"]'],
+            'signup'         => ['[fluent_auth_signup redirect_to="self"]'],
+            'reset password' => ['[fluent_auth_reset_password redirect_to="self"]'],
+            'magic login'    => ['[fluent_auth_magic_login redirect_to="self"]'],
+            'all in one'     => ['[fluent_auth redirect_to="self"]'],
+        ];
+    }
+
     // ------------------------------------------------------------ plain rendering
 
     public function test_the_login_shortcode_checks_remember_me_from_the_setting()

@@ -1254,6 +1254,18 @@ class Helper
         return $formattedFields;
     }
 
+    /**
+     * Square brackets in a visitor's URL would run as a shortcode if a page builder
+     * parses our form again. PHP reads the encoded form the same way.
+     *
+     * @param string $url
+     * @return string
+     */
+    public static function encodeBrackets($url)
+    {
+        return str_replace(['[', ']'], ['%5B', '%5D'], $url);
+    }
+
     public static function getValidatedRedirectUrl($location, $fallback = '')
     {
         $validated = wp_validate_redirect($location, $fallback);

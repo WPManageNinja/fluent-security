@@ -651,7 +651,7 @@ class CustomAuthHandler
         if ($redirectTo == 'self') {
             // REQUEST_URI already holds any home subdirectory, so it goes on the origin, not on
             // home_url(). A proxy that strips the subdirectory keeps the old home_url() form.
-            $requestUri = (string)Arr::get($_SERVER, 'REQUEST_URI');
+            $requestUri = Helper::encodeBrackets((string)Arr::get($_SERVER, 'REQUEST_URI'));
             $origin = self::siteOrigin();
             $homePath = rtrim((string)wp_parse_url(home_url(), PHP_URL_PATH), '/') . '/';
             $redirectTo = ($origin && strpos($requestUri, $homePath) === 0) ? $origin . $requestUri : home_url($requestUri);
