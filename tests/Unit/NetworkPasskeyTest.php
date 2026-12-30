@@ -191,7 +191,10 @@ class NetworkPasskeyTest extends BaseTestCase
         update_option('__fls_auth_settings', array_merge(Helper::getAuthSettings(), ['totp_2fa' => 'no']));
         $this->switchNetwork();
 
-        $this->assertSame('passkey', $this->on('brand.test', [$this, 'methodAsked'])->getKey());
+        $this->on('brand.test', function () {
+            $this->assertSame('passkey', $this->methodAsked()->getKey());
+            $this->assertStringNotContainsString('Use your authenticator app instead', $this->form(), 'It would lead back here.');
+        });
     }
 
     public function test_somebody_with_nothing_to_type_is_told_where_to_go()

@@ -639,7 +639,7 @@ class PasskeyTwoFaMethod extends BaseTwoFaMethod
 
         $user = get_user_by('ID', (int)$row->user_id);
 
-        return $user instanceof \WP_User && TotpTwoFaMethod::isEnrolled($user);
+        return $user instanceof \WP_User && (new TotpTwoFaMethod())->isAvailableForUser($user);
     }
 
     /**
