@@ -4,7 +4,7 @@ Tags: security, two factor authentication, limit login attempts, social login, l
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.3
-Stable tag: 3.2.2
+Stable tag: 3.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -311,6 +311,21 @@ It is not a malware scanner. It tells you which files no longer match the offici
 
 == Changelog ==
 
+= 3.3.0 - Date: Dec 30, 2026 =
+* New: On multisite, network admins can use one login security setup for the whole network. Passkeys, recovery codes and the authenticator app each person used last are kept.
+* New: With one setup, a passkey works on the main site and on every site below its domain.
+* New: With one setup, social login needs only one callback address for all sites.
+* Improvement: The 2FA enrollment list shows everybody who must use 2FA.
+* Improvement: Google One Tap only accepts logins that start on your own site.
+* Improvement: An authenticator code works for one login only, even if two arrive at the same moment.
+* Improvement: An unfinished authenticator app setup now belongs to the login that started it.
+* Fix: After a login, the page loads again when the address has a "#". Before, the login form could stay on the screen.
+* Fix: Login forms and login redirects now cover a few cases they missed.
+* Fix: The first save of the email template design keeps every field.
+* Fix: New user emails are sent when the site name or a user's name has a percent sign.
+* Change: On multisite, only network admins can use the file scan, Been Hacked? and System Emails.
+* Change: Removed the warning about the server's PHP version.
+
 = 3.2.2 - Date: Dec 26, 2026 =
 * Improvement: Tested up to WordPress 7.2.
 
@@ -510,6 +525,9 @@ It is not a malware scanner. It tells you which files no longer match the offici
 * Initial Release
 
 == Upgrade Notice ==
+
+= 3.3.0 =
+Multisite networks can now use one login security setup for all sites. This version also has login fixes. We recommend updating soon.
 
 = 3.2.2 =
 Tested up to WordPress 7.2. If you use 3.2.0 or older, we recommend updating soon.
