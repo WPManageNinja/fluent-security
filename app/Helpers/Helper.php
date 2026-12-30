@@ -2,6 +2,9 @@
 
 namespace FluentAuth\App\Helpers;
 
+use FluentAuth\App\Modules\Network\NetworkMode;
+use FluentAuth\App\Modules\Network\NetworkUsers;
+
 class Helper
 {
     const DEFAULT_FACEBOOK_API_VERSION = 'v27.0';
@@ -27,6 +30,137 @@ class Helper
         \FluentAuth\App\Hooks\Handlers\TwoFaHandler::resetRequestState();
         \FluentAuth\App\Hooks\Handlers\LoginSecurityHandler::resetRequestState();
         \FluentAuth\App\Services\LoginBridge::reset();
+    }
+
+    /**
+     * Whether this is a multisite network that shares one setup. The functions below answer
+     * for the network then, and for the site being viewed everywhere else.
+     *
+     * @return bool
+     */
+    public static function isNetworkMode()
+    {
+        return is_multisite() && NetworkMode::isOn();
+    }
+
+    /**
+     * @return string
+     */
+    public static function tablePrefix()
+    {
+        global $wpdb;
+
+        return is_multisite() ? NetworkMode::tablePrefix() : $wpdb->prefix;
+    }
+
+    /**
+     * The clock for anything stored in the plugin's tables.
+     *
+     * @param string $type 'mysql' or 'timestamp'
+     * @return int|string
+     */
+    public static function currentTime($type)
+    {
+        return is_multisite() ? NetworkMode::currentTime($type) : current_time($type);
+    }
+
+    /**
+     * What {admin_email} stands for.
+     *
+     * @return string
+     */
+    public static function adminEmail()
+    {
+        return is_multisite() ? NetworkMode::adminEmail() : (string)get_bloginfo('admin_email');
+    }
+
+    /**
+     * The roles a login rule is matched against.
+     *
+     * @param \WP_User $user
+     * @return string[]
+     */
+    public static function rolesOf($user)
+    {
+        return self::isNetworkMode() ? NetworkUsers::rolesOf($user) : array_values((array)$user->roles);
+    }
+
+    /**
+     * Which screens the admin page is for. See NetworkMode::adminScope().
+     *
+     * @return string
+     */
+    public static function adminScope()
+    {
+        return is_multisite() ? NetworkMode::adminScope() : 'all';
+    }
+
+    /**
+     * Whether the scheduled jobs belong to the site being viewed.
+     *
+     * @return bool
+     */
+    public static function ownsSharedData()
+    {
+        return !is_multisite() || NetworkMode::ownsSharedData();
+    }
+
+    /**
+     * The capability for a screen or endpoint that works on what a network can share.
+     *
+     * @param string $capability what is asked for on a site with its own data
+     * @return string
+     */
+    public static function sharedCapability($capability)
+    {
+        return is_multisite() ? NetworkMode::sharedCapability($capability) : $capability;
+    }
+
+    /**
+     * Whether what is kept about a removed user can go. A shared setup keeps it while the
+     * account still exists on the network.
+     *
+     * @param int $userId
+     * @return bool
+     */
+    public static function isAccountGone($userId)
+    {
+        return !self::isNetworkMode() || !get_userdata($userId);
+    }
+
+    /**
+     * get_users() arguments for everybody this setup covers.
+     *
+     * @param array $args
+     * @return array
+     */
+    public static function userArgs($args)
+    {
+        return self::isNetworkMode() ? NetworkUsers::args($args) : $args;
+    }
+
+    /**
+     * The users screen that lists everybody this setup covers.
+     *
+     * @param string $query
+     * @return string
+     */
+    public static function usersUrl($query = '')
+    {
+        return self::isNetworkMode() ? network_admin_url('users.php') : admin_url('users.php' . $query);
+    }
+
+    /**
+     * The address of a FluentAuth screen, for a link from outside the app.
+     *
+     * @param string $path the part after the hash
+     * @return string
+     */
+    public static function appUrl($path = '/')
+    {
+        $page = 'admin.php?page=fluent-auth#' . $path;
+
+        return self::isNetworkMode() ? network_admin_url($page) : admin_url($page);
     }
 
     /**
@@ -436,6 +570,17 @@ class Helper
 
     public static function getAppPermission()
     {
+        return self::sharedCapability(self::getSitePermission());
+    }
+
+    /**
+     * The capability for what every site keeps for itself: its login forms, their design and
+     * the redirects. The same as the one above unless a network shares the rest.
+     *
+     * @return string
+     */
+    public static function getSitePermission()
+    {
         return apply_filters('fluent_auth/app_permission', 'manage_options');
     }
 
@@ -450,13 +595,18 @@ class Helper
         return !is_multisite() || current_user_can('manage_network_options');
     }
 
-    public static function getUserRoles($keyed = false)
+    /**
+     * @param bool $keyed
+     * @param bool $thisSite only the roles of the site being viewed, for a setting it keeps
+     * @return array
+     */
+    public static function getUserRoles($keyed = false, $thisSite = false)
     {
         if (!function_exists('get_editable_roles')) {
             require_once(ABSPATH . 'wp-admin/includes/user.php');
         }
 
-        $roles = \get_editable_roles();
+        $roles = !$thisSite && self::isNetworkMode() ? NetworkUsers::editableRoles() : \get_editable_roles();
         $formattedRoles = [];
         foreach ($roles as $roleKey => $role) {
             if ($keyed) {
@@ -477,7 +627,7 @@ class Helper
             require_once(ABSPATH . 'wp-admin/includes/user.php');
         }
 
-        $roles = \get_editable_roles();
+        $roles = self::isNetworkMode() ? NetworkUsers::editableRoles() : \get_editable_roles();
 
         $formattedRoles = [];
 
@@ -552,7 +702,7 @@ class Helper
     {
         global $wpdb;
 
-        $table = $wpdb->prefix . 'fls_auth_logs';
+        $table = self::tablePrefix() . 'fls_auth_logs';
 
         foreach ($data as $column => $value) {
             $value = $wpdb->strip_invalid_text_for_column($table, $column, $value);

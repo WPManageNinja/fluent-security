@@ -1,5 +1,6 @@
 <script type="text/babel">
 import {settingsNav, chevronIcon} from './nav';
+import {inScope} from '../../Bits/scope';
 
 export default {
     name: 'SettingsLayout',
@@ -11,7 +12,7 @@ export default {
     },
     computed: {
         visibleNav() {
-            return this.nav.filter(group => !group.when || group.when(this.appVars));
+            return this.nav.filter(group => inScope(group.route, this.appVars) && (!group.when || group.when(this.appVars)));
         }
     },
     methods: {
@@ -102,6 +103,14 @@ export default {
                     </ul>
                 </li>
             </ul>
+
+            <p v-if="appVars.scope === 'network'" class="fls_settings_nav_note">
+                {{ $t('Login forms, the login page design and redirects are set on each site.') }}
+            </p>
+            <p v-else-if="appVars.scope === 'site'" class="fls_settings_nav_note">
+                {{ $t('Login security is set for the whole network.') }}
+                <a v-if="appVars.network_url" :href="appVars.network_url">{{ $t('Open network settings') }}</a>
+            </p>
         </div>
 
         <div ref="pane" class="fls_settings_body">

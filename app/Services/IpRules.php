@@ -117,7 +117,7 @@ class IpRules
 
         $roles = self::getRestrictedRoles();
 
-        if (!$roles || !array_intersect($roles, (array)$user->roles)) {
+        if (!$roles || !array_intersect($roles, Helper::rolesOf($user))) {
             return false;
         }
 

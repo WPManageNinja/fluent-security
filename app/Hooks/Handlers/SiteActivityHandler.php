@@ -282,8 +282,8 @@ class SiteActivityHandler
             'media'       => $event,
             /* TINYTEXT, and a plugin with a very long name should not cost the whole row. */
             'description' => mb_substr($description, 0, 250),
-            'created_at'  => current_time('mysql'),
-            'updated_at'  => current_time('mysql')
+            'created_at'  => Helper::currentTime('mysql'),
+            'updated_at'  => Helper::currentTime('mysql')
         ];
 
         /*

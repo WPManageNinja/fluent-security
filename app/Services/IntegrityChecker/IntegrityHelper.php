@@ -4,6 +4,7 @@ namespace FluentAuth\App\Services\IntegrityChecker;
 
 
 use FluentAuth\App\Helpers\Arr;
+use FluentAuth\App\Helpers\Helper;
 
 class IntegrityHelper
 {
@@ -717,7 +718,7 @@ class IntegrityHelper
             'api_id'           => $settings['api_id'],
             'user_email'       => Arr::get($settings, 'account_email_id'),
             'site_url'         => site_url(),
-            'admin_url'        => admin_url('admin.php?page=fluent-auth#/'),
+            'admin_url'        => Helper::appUrl(),
             'site_title'       => get_bloginfo('name'),
             'php_version'      => PHP_VERSION,
             'wp_version'       => get_bloginfo('version'),

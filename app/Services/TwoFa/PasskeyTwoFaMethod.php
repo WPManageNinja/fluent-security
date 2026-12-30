@@ -176,7 +176,7 @@ class PasskeyTwoFaMethod extends BaseTwoFaMethod
             return false;
         }
 
-        return (bool)array_intersect($roles, array_values($user->roles));
+        return (bool)array_intersect($roles, Helper::rolesOf($user));
     }
 
     /**

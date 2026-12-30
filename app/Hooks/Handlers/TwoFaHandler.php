@@ -265,8 +265,8 @@ class TwoFaHandler
          * parallel switches would each open a fresh challenge with its own guesses.
          */
         $closed = $wpdb->query($wpdb->prepare(
-            "UPDATE {$wpdb->prefix}fls_login_hashes SET status = 'failed', updated_at = %s WHERE id = %d AND status = 'issued'",
-            current_time('mysql'),
+            "UPDATE " . Helper::tablePrefix() . "fls_login_hashes SET status = 'failed', updated_at = %s WHERE id = %d AND status = 'issued'",
+            Helper::currentTime('mysql'),
             $logHash->id
         ));
 
@@ -277,7 +277,7 @@ class TwoFaHandler
 
         // Read after closing, so a guess made during the switch is counted too.
         $usedCount = (int)$wpdb->get_var($wpdb->prepare(
-            "SELECT used_count FROM {$wpdb->prefix}fls_login_hashes WHERE id = %d",
+            "SELECT used_count FROM " . Helper::tablePrefix() . "fls_login_hashes WHERE id = %d",
             $logHash->id
         ));
 
@@ -403,9 +403,9 @@ class TwoFaHandler
             'ip_address'      => Helper::getIp(),
             'redirect_intend' => $redirectIntend,
             'use_type'        => $this->resolveUseType($user, $method),
-            'valid_till'      => date('Y-m-d H:i:s', current_time('timestamp') + self::PENDING_TIMEOUT),
-            'created_at'      => current_time('mysql'),
-            'updated_at'      => current_time('mysql')
+            'valid_till'      => date('Y-m-d H:i:s', Helper::currentTime('timestamp') + self::PENDING_TIMEOUT),
+            'created_at'      => Helper::currentTime('mysql'),
+            'updated_at'      => Helper::currentTime('mysql')
         );
 
         $data = array_merge($data, (array)Arr::get($challenge, 'columns', []));
@@ -448,7 +448,7 @@ class TwoFaHandler
                 ->whereIn('use_type', [$method->getKey(), $method->getChallengeKey()])
                 ->where('status', 'issued')
                 ->where('id', $operator, $logHash->id)
-                ->where('created_at', '>=', date('Y-m-d H:i:s', current_time('timestamp') - self::PENDING_TIMEOUT))
+                ->where('created_at', '>=', date('Y-m-d H:i:s', Helper::currentTime('timestamp') - self::PENDING_TIMEOUT))
                 ->first();
         };
 
@@ -485,7 +485,7 @@ class TwoFaHandler
          * them afterwards (as this used to) means the attempt cap only ever applies to
          * a code that already matched, so a wrong code could be retried indefinitely.
          */
-        if (!$user || !$method || $logHash->status != 'issued' || strtotime($logHash->created_at) < current_time('timestamp') - self::PENDING_TIMEOUT) {
+        if (!$user || !$method || $logHash->status != 'issued' || strtotime($logHash->created_at) < Helper::currentTime('timestamp') - self::PENDING_TIMEOUT) {
             wp_send_json([
                 'message' => __('That code has expired. Please sign in again.', 'fluent-security')
             ], 422);
@@ -521,10 +521,10 @@ class TwoFaHandler
         global $wpdb;
 
         $claimed = $wpdb->query($wpdb->prepare(
-            "UPDATE {$wpdb->prefix}fls_login_hashes
+            "UPDATE " . Helper::tablePrefix() . "fls_login_hashes
              SET used_count = used_count + 1, updated_at = %s
              WHERE id = %d AND status = 'issued' AND used_count < %d",
-            current_time('mysql'),
+            Helper::currentTime('mysql'),
             $logHash->id,
             self::MAX_VERIFY_ATTEMPTS
         ));
@@ -545,7 +545,7 @@ class TwoFaHandler
             // Malformed input, not a guess - see BaseTwoFaMethod::verifyProof. This hands back
             // only the attempt this request claimed, so parallel guesses gain nothing from it.
             $wpdb->query($wpdb->prepare(
-                "UPDATE {$wpdb->prefix}fls_login_hashes SET used_count = used_count - 1 WHERE id = %d AND used_count > 0",
+                "UPDATE " . Helper::tablePrefix() . "fls_login_hashes SET used_count = used_count - 1 WHERE id = %d AND used_count > 0",
                 $logHash->id
             ));
 
@@ -568,11 +568,11 @@ class TwoFaHandler
 
         // One winner per code: two requests carrying the same right code must not both sign in.
         $won = $wpdb->query($wpdb->prepare(
-            "UPDATE {$wpdb->prefix}fls_login_hashes
+            "UPDATE " . Helper::tablePrefix() . "fls_login_hashes
              SET status = 'used', success_ip_address = %s, updated_at = %s
              WHERE id = %d AND status = 'issued'",
             Helper::getIp(),
-            current_time('mysql'),
+            Helper::currentTime('mysql'),
             $logHash->id
         ));
 
@@ -902,6 +902,15 @@ class TwoFaHandler
         $harmless = (array)self::harmlessCapabilities();
         $roles = array_values($user->roles);
 
+        // Roles held on other sites of the network, which the same cookie opens.
+        foreach (array_diff(Helper::rolesOf($user), $roles) as $name) {
+            $role = get_role($name);
+
+            if (!$role || array_diff(array_keys(array_filter($role->capabilities)), $harmless)) {
+                return true;
+            }
+        }
+
         foreach ((array)$user->allcaps as $capability => $granted) {
             if (!$granted || in_array($capability, $roles, true) || in_array($capability, $harmless, true)) {
                 continue;
@@ -1134,7 +1143,7 @@ class TwoFaHandler
 
         $row = $this->getPendingRow($hash);
 
-        if (!$row || strtotime($row->valid_till) < current_time('timestamp')) {
+        if (!$row || strtotime($row->valid_till) < Helper::currentTime('timestamp')) {
             return;
         }
 
@@ -1439,7 +1448,7 @@ class TwoFaHandler
             ->where('ip', Helper::getIp())
             ->where('username', $user->user_login)
             ->where('error_code', self::WRONG_CODE_ERROR)
-            ->where('created_at', '>', date('Y-m-d H:i:s', current_time('timestamp') - $minutes * 60))
+            ->where('created_at', '>', date('Y-m-d H:i:s', Helper::currentTime('timestamp') - $minutes * 60))
             ->count();
 
         return $wrongCodes >= $limit ? $minutes : 0;
@@ -1463,7 +1472,7 @@ class TwoFaHandler
                 ->where('id', $logHash->id)
                 ->update([
                     'status'     => 'failed',
-                    'updated_at' => current_time('mysql')
+                    'updated_at' => Helper::currentTime('mysql')
                 ]);
         }
 
@@ -1519,7 +1528,7 @@ class TwoFaHandler
             ->where('status', 'issued')
             ->update([
                 'status'     => 'failed',
-                'updated_at' => current_time('mysql')
+                'updated_at' => Helper::currentTime('mysql')
             ]);
     }
 

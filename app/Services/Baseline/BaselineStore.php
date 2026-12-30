@@ -2,6 +2,8 @@
 
 namespace FluentAuth\App\Services\Baseline;
 
+use FluentAuth\App\Helpers\Helper;
+
 /**
  * Where a site's own record of its files lives.
  *
@@ -40,7 +42,7 @@ class BaselineStore
     {
         global $wpdb;
 
-        return $wpdb->prefix . 'fls_file_baselines';
+        return Helper::tablePrefix() . 'fls_file_baselines';
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace FluentAuth\App\Services\Checks\Users;
 
+use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Services\Checks\AcceptedFiles;
 use FluentAuth\App\Services\Checks\Check;
 use FluentAuth\App\Services\Checks\Dismissals;
@@ -116,7 +117,7 @@ class HiddenUsersCheck extends Check
             'label'    => count($accounts) === 1 ? __('Open this account', 'fluent-security') : __('Open users', 'fluent-security'),
             'url'      => count($accounts) === 1
                 ? admin_url('user-edit.php?user_id=' . (int)$accounts[0]->ID)
-                : admin_url('users.php'),
+                : Helper::usersUrl(),
             'dismiss'  => 'expected',
             'scored'   => true
         ])];
@@ -203,7 +204,7 @@ class HiddenUsersCheck extends Check
     {
         global $wpdb;
 
-        if (!is_multisite()) {
+        if (!is_multisite() || Helper::isNetworkMode()) {
             return (int)$wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->users}");
         }
 
@@ -224,12 +225,12 @@ class HiddenUsersCheck extends Check
      */
     protected function countWordPressReturns()
     {
-        $query = new \WP_User_Query([
+        $query = new \WP_User_Query(Helper::userArgs([
             'fields'        => 'ID',
             'number'        => 1,
             'count_total'   => true,
             'cache_results' => false
-        ]);
+        ]));
 
         return (int)$query->get_total();
     }
@@ -245,7 +246,7 @@ class HiddenUsersCheck extends Check
 
         $limit = $this->nameLimit();
 
-        if (!is_multisite()) {
+        if (!is_multisite() || Helper::isNetworkMode()) {
             $stored = $wpdb->get_col(
                 $wpdb->prepare("SELECT ID FROM {$wpdb->users} LIMIT %d", $limit + 1)
             );
@@ -265,11 +266,11 @@ class HiddenUsersCheck extends Check
             return null;
         }
 
-        $returned = get_users([
+        $returned = get_users(Helper::userArgs([
             'fields'        => 'ID',
             'number'        => $limit + 1,
             'cache_results' => false
-        ]);
+        ]));
 
         return array_values(array_map('intval', array_diff(
             array_map('intval', $stored),
@@ -332,6 +333,10 @@ class HiddenUsersCheck extends Check
      */
     protected function grantsOf($account)
     {
+        if (Helper::isNetworkMode()) {
+            return Helper::rolesOf(new \WP_User($account->ID));
+        }
+
         $caps = maybe_unserialize($account->fls_caps);
 
         if (!is_array($caps)) {

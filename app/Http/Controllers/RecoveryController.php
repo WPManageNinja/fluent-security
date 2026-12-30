@@ -28,6 +28,7 @@ class RecoveryController
 
         return [
             'administrators' => RecoveryService::administrators(),
+            'administrator_count' => count(RecoveryService::administratorIds()),
             'progress'       => RecoveryService::progress(),
             /*
              * What the first step would actually cost, so the warning on it can name a number

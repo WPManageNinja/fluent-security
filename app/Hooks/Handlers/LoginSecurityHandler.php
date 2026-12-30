@@ -220,10 +220,10 @@ class LoginSecurityHandler
 
         global $wpdb;
 
-        $dateTime = date('Y-m-d H:i:s', current_time('timestamp') - $minutes * 60);
+        $dateTime = date('Y-m-d H:i:s', Helper::currentTime('timestamp') - $minutes * 60);
 
         $count = (int)$wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM {$wpdb->prefix}fls_auth_logs WHERE `user_id` = %d AND `created_at` > %s AND `status` IN ('failed','blocked')" . self::attemptPathSql('web'),
+            "SELECT COUNT(*) FROM " . Helper::tablePrefix() . "fls_auth_logs WHERE `user_id` = %d AND `created_at` > %s AND `status` IN ('failed','blocked')" . self::attemptPathSql('web'),
             $user->ID,
             $dateTime
         ));
@@ -249,7 +249,7 @@ class LoginSecurityHandler
         global $wpdb;
 
         $found = $wpdb->get_var($wpdb->prepare(
-            "SELECT `id` FROM {$wpdb->prefix}fls_auth_logs WHERE `user_id` = %d AND `ip` = %s AND `status` = 'success' LIMIT 1",
+            "SELECT `id` FROM " . Helper::tablePrefix() . "fls_auth_logs WHERE `user_id` = %d AND `ip` = %s AND `status` = 'success' LIMIT 1",
             $user->ID,
             Helper::getIp()
         ));
@@ -536,9 +536,9 @@ class LoginSecurityHandler
 
         global $wpdb;
         $ip = Helper::getIp();
-        $dateTime = date('Y-m-d H:i:s', current_time('timestamp') - $minutes * 60);
+        $dateTime = date('Y-m-d H:i:s', Helper::currentTime('timestamp') - $minutes * 60);
 
-        $count = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->prefix}fls_auth_logs WHERE `ip` = %s AND `created_at` > %s AND `status` IN ('failed','blocked', 'password_reset')" . self::attemptPathSql('web'), $ip, $dateTime));
+        $count = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM " . Helper::tablePrefix() . "fls_auth_logs WHERE `ip` = %s AND `created_at` > %s AND `status` IN ('failed','blocked', 'password_reset')" . self::attemptPathSql('web'), $ip, $dateTime));
 
         // An office or venue sharing one allowed address. Still bounded: every request sends an email.
         if (IpRules::isAllowed($ip)) {
@@ -566,8 +566,8 @@ class LoginSecurityHandler
                  * a reset request from a sign-in.
                  */
                 'media'      => 'password_reset_request',
-                'created_at' => current_time('mysql'),
-                'updated_at' => current_time('mysql'),
+                'created_at' => Helper::currentTime('mysql'),
+                'updated_at' => Helper::currentTime('mysql'),
             ];
 
             /*
@@ -649,8 +649,8 @@ class LoginSecurityHandler
 
         $data = [
             'username'    => $username,
-            'created_at'  => current_time('mysql'),
-            'updated_at'  => current_time('mysql'),
+            'created_at'  => Helper::currentTime('mysql'),
+            'updated_at'  => Helper::currentTime('mysql'),
             'agent'       => $userAgent,
             'ip'          => Helper::getIp(),
             'error_code'  => $error->get_error_code(),
@@ -724,8 +724,8 @@ class LoginSecurityHandler
 
         $data = [
             'username'    => $user->user_login,
-            'created_at'  => current_time('mysql'),
-            'updated_at'  => current_time('mysql'),
+            'created_at'  => Helper::currentTime('mysql'),
+            'updated_at'  => Helper::currentTime('mysql'),
             'agent'       => sanitize_text_field($agent),
             'ip'          => Helper::getIp(),
             'browser'     => $browserDetection->getBrowser($agent)['browser_name'],
@@ -890,16 +890,16 @@ class LoginSecurityHandler
                 ->where('user_id', $userId)
                 ->where('media', 'direct_login')
                 ->where('ip', $ip)
-                ->where('created_at', '>', date('Y-m-d H:i:s', current_time('timestamp') - HOUR_IN_SECONDS))
+                ->where('created_at', '>', date('Y-m-d H:i:s', Helper::currentTime('timestamp') - HOUR_IN_SECONDS))
                 ->orderBy('id', 'DESC')
                 ->first();
 
             if ($recent) {
                 $wpdb->update(
-                    "{$wpdb->prefix}fls_auth_logs",
+                    Helper::tablePrefix() . 'fls_auth_logs',
                     [
                         'count'      => (int)$recent->count + 1,
-                        'updated_at' => current_time('mysql')
+                        'updated_at' => Helper::currentTime('mysql')
                     ],
                     ['id' => $recent->id]
                 );
@@ -909,8 +909,8 @@ class LoginSecurityHandler
 
             Helper::insertLog([
                 'username'    => $user->user_login,
-                'created_at'  => current_time('mysql'),
-                'updated_at'  => current_time('mysql'),
+                'created_at'  => Helper::currentTime('mysql'),
+                'updated_at'  => Helper::currentTime('mysql'),
                 'agent'       => $agent,
                 'ip'          => $ip,
                 'browser'     => $browserDetection->getBrowser($agent)['browser_name'],
@@ -963,9 +963,9 @@ class LoginSecurityHandler
             $minutes = 60;
         }
 
-        $dateTime = date('Y-m-d H:i:s', current_time('timestamp') - $minutes * 60);
+        $dateTime = date('Y-m-d H:i:s', Helper::currentTime('timestamp') - $minutes * 60);
 
-        return $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}fls_auth_logs WHERE `ip` = %s AND `created_at` > %s AND `status` = 'blocked'" . self::attemptPathSql($media) . " LIMIT 1", Helper::getIp(), $dateTime));
+        return $wpdb->get_row($wpdb->prepare("SELECT * FROM " . Helper::tablePrefix() . "fls_auth_logs WHERE `ip` = %s AND `created_at` > %s AND `status` = 'blocked'" . self::attemptPathSql($media) . " LIMIT 1", Helper::getIp(), $dateTime));
     }
 
     /**
@@ -985,8 +985,8 @@ class LoginSecurityHandler
         $prev = $this->recentBlockedRow($media);
 
         if ($prev) {
-            $wpdb->update($wpdb->prefix . 'fls_auth_logs', [
-                'updated_at' => current_time('mysql'),
+            $wpdb->update(Helper::tablePrefix() . 'fls_auth_logs', [
+                'updated_at' => Helper::currentTime('mysql'),
                 'count'      => $prev->count + 1
             ], [
                 'id' => $prev->id
@@ -1007,8 +1007,8 @@ class LoginSecurityHandler
 
         $data = [
             'username'    => $username,
-            'created_at'  => current_time('mysql'),
-            'updated_at'  => current_time('mysql'),
+            'created_at'  => Helper::currentTime('mysql'),
+            'updated_at'  => Helper::currentTime('mysql'),
             'agent'       => $agent,
             'ip'          => $ipAddress,
             'error_code'  => 'blocked',
@@ -1138,10 +1138,10 @@ class LoginSecurityHandler
         }
 
         global $wpdb;
-        $dateTime = date('Y-m-d H:i:s', current_time('timestamp') - $minutes * 60);
+        $dateTime = date('Y-m-d H:i:s', Helper::currentTime('timestamp') - $minutes * 60);
 
         // check if already blocked then no need to create a new row
-        $blocked = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}fls_auth_logs WHERE `ip` = %s AND `created_at` > %s AND `status` = 'blocked'" . self::attemptPathSql($media) . " LIMIT 1", $ip, $dateTime));
+        $blocked = $wpdb->get_row($wpdb->prepare("SELECT * FROM " . Helper::tablePrefix() . "fls_auth_logs WHERE `ip` = %s AND `created_at` > %s AND `status` = 'blocked'" . self::attemptPathSql($media) . " LIMIT 1", $ip, $dateTime));
 
         if ($blocked) {
             /*
@@ -1150,13 +1150,13 @@ class LoginSecurityHandler
              * which every caller runs right after we return the error - counting it
              * here as well would record each blocked attempt twice.
              */
-            $wpdb->update($wpdb->prefix . 'fls_auth_logs', [
-                'created_at' => current_time('mysql')
+            $wpdb->update(Helper::tablePrefix() . 'fls_auth_logs', [
+                'created_at' => Helper::currentTime('mysql')
             ], [
                 'id' => $blocked->id
             ]);
         } else {
-            $count = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->prefix}fls_auth_logs WHERE `ip` = %s AND `created_at` > %s AND `status` IN ('failed','blocked')" . self::attemptPathSql($media), $ip, $dateTime));
+            $count = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM " . Helper::tablePrefix() . "fls_auth_logs WHERE `ip` = %s AND `created_at` > %s AND `status` IN ('failed','blocked')" . self::attemptPathSql($media), $ip, $dateTime));
 
             if (!$count || $count < $limit) {
                 return true;
@@ -1195,7 +1195,7 @@ class LoginSecurityHandler
     private function maybeSendSuccessEmail($user, $media = '')
     {
         $notificationUserRoles = Helper::getSetting('notification_user_roles');
-        if (!$notificationUserRoles || !array_intersect($notificationUserRoles, (array)$user->roles)) {
+        if (!$notificationUserRoles || !array_intersect($notificationUserRoles, Helper::rolesOf($user))) {
             return false;
         }
 
@@ -1204,7 +1204,7 @@ class LoginSecurityHandler
             return false;
         }
 
-        $adminEmail = str_replace('{admin_email}', get_bloginfo('admin_email'), $adminEmail);
+        $adminEmail = str_replace('{admin_email}', Helper::adminEmail(), $adminEmail);
         if (!$adminEmail) {
             return false;
         }
@@ -1216,7 +1216,7 @@ class LoginSecurityHandler
         $roleNames = [];
         $wpRoles = wp_roles();
 
-        foreach ((array)$user->roles as $userRole) {
+        foreach (Helper::rolesOf($user) as $userRole) {
             if (isset($wpRoles->role_names[$userRole])) {
                 $roleNames[] = translate_user_role($wpRoles->role_names[$userRole]);
             } else {
@@ -1285,7 +1285,7 @@ class LoginSecurityHandler
             return false;
         }
 
-        $adminEmail = str_replace('{admin_email}', get_bloginfo('admin_email'), $adminEmail);
+        $adminEmail = str_replace('{admin_email}', Helper::adminEmail(), $adminEmail);
         if (!$adminEmail) {
             return false;
         }
@@ -1348,7 +1348,7 @@ class LoginSecurityHandler
 
         if ($sent) {
             global $wpdb;
-            $wpdb->update($wpdb->prefix . 'fls_auth_logs', ['error_code' => self::BLOCKED_EMAILED], ['id' => $rowId]);
+            $wpdb->update(Helper::tablePrefix() . 'fls_auth_logs', ['error_code' => self::BLOCKED_EMAILED], ['id' => $rowId]);
         }
 
         return $sent;

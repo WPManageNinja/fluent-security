@@ -3,6 +3,7 @@ import ThemeSwitch from './Bits/ThemeSwitch.vue';
 import GlobalSearch from './Bits/GlobalSearch.vue';
 import SubNav from './Bits/SubNav.vue';
 import {sectionFor} from './Bits/subNav';
+import {inScope} from './Bits/scope';
 
 export default {
     name: 'FluentAuthApp',
@@ -26,7 +27,7 @@ export default {
                 {route: 'security_findings', title: this.$t('Security'), match: 'security'},
                 {route: 'settings_general', title: this.$t('Settings'), match: 'settings'},
                 {route: 'about', title: this.$t('About')}
-            ]
+            ].filter(item => inScope(item.route, this.appVars))
         }
     },
     computed: {
@@ -141,12 +142,12 @@ export default {
                 </router-link>
             </div>
 
-            <button class="fls_app_bar_toggle" type="button" @click="navOpen = !navOpen"
+            <button v-if="menuItems.length" class="fls_app_bar_toggle" type="button" @click="navOpen = !navOpen"
                     :aria-label="$t('Menu')">
                 <span class="dashicons dashicons-menu-alt3"></span>
             </button>
 
-            <ul class="fls_app_nav" :class="{'is-open': navOpen}">
+            <ul v-if="menuItems.length" class="fls_app_nav" :class="{'is-open': navOpen}">
                 <li v-for="item in menuItems" :key="item.route">
                     <router-link :to="{name: item.route}"
                                  :class="{'router-link-active': isActive(item)}">

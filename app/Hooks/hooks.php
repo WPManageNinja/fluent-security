@@ -22,6 +22,10 @@ defined('ABSPATH') || exit;
 // spelling nobody would guess is a hook nobody can remove_action() off.
 add_action('plugins_loaded', ['FluentAuth\App\Helpers\Activator', 'maybeMigrateSettings'], 1);
 
+if (is_multisite()) {
+    \FluentAuth\App\Modules\Network\NetworkMode::register();
+}
+
 (new \FluentAuth\App\Hooks\Handlers\AdminMenuHandler())->register();
 (new \FluentAuth\App\Hooks\Handlers\CustomAuthHandler())->register();
 (new \FluentAuth\App\Hooks\Handlers\LoginSecurityHandler())->register();

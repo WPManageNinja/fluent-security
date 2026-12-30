@@ -181,7 +181,7 @@ class TotpTwoFaMethod extends BaseTwoFaMethod
             return false;
         }
 
-        return (bool)array_intersect($roles, array_values($user->roles));
+        return (bool)array_intersect($roles, Helper::rolesOf($user));
     }
 
     /**
@@ -207,7 +207,7 @@ class TotpTwoFaMethod extends BaseTwoFaMethod
             return false;
         }
 
-        return (bool)array_intersect($roles, array_values($user->roles));
+        return (bool)array_intersect($roles, Helper::rolesOf($user));
     }
 
     /**
@@ -577,7 +577,7 @@ class TotpTwoFaMethod extends BaseTwoFaMethod
          */
         self::pendingRows($userId)->where('identifier', $key)->delete();
         self::pendingRows($userId)
-            ->where('created_at', '<', date('Y-m-d H:i:s', current_time('timestamp') - DAY_IN_SECONDS))
+            ->where('created_at', '<', date('Y-m-d H:i:s', Helper::currentTime('timestamp') - DAY_IN_SECONDS))
             ->delete();
 
         $stored = FactorStore::insert([

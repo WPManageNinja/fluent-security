@@ -556,7 +556,7 @@ class AuthService
             return new \WP_Error('invalid_verification_code', __('That code does not match the one we emailed you. Please check and try again.', 'fluent-security'));
         }
 
-        if (strtotime($logHash->valid_till) < current_time('timestamp')) {
+        if (strtotime($logHash->valid_till) < Helper::currentTime('timestamp')) {
             return new \WP_Error('verification_code_expired', __('That code has expired. Please ask for a new one.', 'fluent-security'));
         }
 
@@ -565,10 +565,10 @@ class AuthService
         // Claimed in one statement before the code is compared, so parallel guesses each
         // spend an attempt - see TwoFaHandler for the same claim on login codes.
         $claimed = $wpdb->query($wpdb->prepare(
-            "UPDATE {$wpdb->prefix}fls_login_hashes
+            "UPDATE " . Helper::tablePrefix() . "fls_login_hashes
              SET used_count = used_count + 1, updated_at = %s
              WHERE id = %d AND status = 'issued' AND used_count < %d",
-            current_time('mysql'),
+            Helper::currentTime('mysql'),
             $logHash->id,
             5
         ));
@@ -587,7 +587,7 @@ class AuthService
 
         // One winner per code, or two parallel signups could both pass with it.
         $won = $wpdb->query($wpdb->prepare(
-            "UPDATE {$wpdb->prefix}fls_login_hashes SET status = 'used' WHERE id = %d AND status = 'issued'",
+            "UPDATE " . Helper::tablePrefix() . "fls_login_hashes SET status = 'used' WHERE id = %d AND status = 'issued'",
             $logHash->id
         ));
 

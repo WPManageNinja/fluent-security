@@ -55,6 +55,12 @@
         margin: 0;
     }
 
+    .fls_settings_nav_note {
+        @apply flex-shrink-0 text-sm text-ink-mid px-5 py-4 border-0 border-t border-solid border-hairline;
+
+        margin: 0;
+    }
+
     > ul {
         @apply list-none m-0 p-4 flex-1;
 

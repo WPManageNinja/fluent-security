@@ -3,6 +3,7 @@
 namespace FluentAuth\App\Services\IntegrityChecker;
 
 use FluentAuth\App\Helpers\Arr;
+use FluentAuth\App\Helpers\Helper;
 
 class Api
 {
@@ -75,7 +76,7 @@ class Api
              * that resolves against the mail client.
              */
             'site_url'          => site_url(),
-            'admin_url'         => admin_url('admin.php?page=fluent-auth#/'),
+            'admin_url'         => Helper::appUrl(),
             'site_title'        => get_bloginfo('name'),
         ];
 
@@ -168,7 +169,7 @@ class Api
             'body'    => json_encode([
                 'api_key'    => $apiKey,
                 'site_url'   => site_url(),
-                'admin_url'  => admin_url('admin.php?page=fluent-auth#/'),
+                'admin_url'  => Helper::appUrl(),
                 'site_title' => get_bloginfo('name'),
             ]),
             'headers' => [

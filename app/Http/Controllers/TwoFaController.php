@@ -3,6 +3,7 @@
 namespace FluentAuth\App\Http\Controllers;
 
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Modules\Network\NetworkUsers;
 use FluentAuth\App\Services\TwoFa\EmailTwoFaMethod;
 use FluentAuth\App\Services\TwoFa\FactorMigration;
 use FluentAuth\App\Services\TwoFa\FactorStore;
@@ -139,7 +140,10 @@ class TwoFaController
         FactorMigration::ensureMigrated();
 
         $factors = FactorStore::table();
-        $capsKey = $wpdb->get_blog_prefix() . 'capabilities';
+
+        list($capsCondition, $capsValues) = Helper::isNetworkMode()
+            ? NetworkUsers::capabilitiesCondition('caps.meta_key')
+            : ['caps.meta_key = %s', [$wpdb->get_blog_prefix() . 'capabilities']];
 
         /*
          * Joined on the active rows only, so a half-finished setup does not read as an
@@ -158,9 +162,16 @@ class TwoFaController
 
         $scope = [$enrolledTest];
 
-        foreach (self::getCoveredRoles() as $role) {
+        $coveredRoles = self::getCoveredRoles();
+
+        foreach ($coveredRoles as $role) {
             $scope[] = 'caps.meta_value LIKE %s';
             $values[] = '%' . $wpdb->esc_like('"' . $role . '"') . '%';
+        }
+
+        if (Helper::isNetworkMode() && in_array('administrator', $coveredRoles, true)) {
+            list($scope[], $logins) = NetworkUsers::networkAdminCondition('u.user_login');
+            $values = array_merge($values, $logins);
         }
 
         $conditions[] = '(' . implode(' OR ', $scope) . ')';
@@ -187,11 +198,11 @@ class TwoFaController
         $where = implode(' AND ', $conditions);
 
         $from = "FROM {$wpdb->users} u
-            LEFT JOIN {$wpdb->usermeta} caps ON caps.user_id = u.ID AND caps.meta_key = %s
+            LEFT JOIN {$wpdb->usermeta} caps ON caps.user_id = u.ID AND {$capsCondition}
             {$join}
             WHERE {$where}";
 
-        $capsValues = array_merge([$capsKey], $values);
+        $capsValues = array_merge($capsValues, $values);
 
         /*
          * Counted separately rather than with SQL_CALC_FOUND_ROWS, which MySQL has
@@ -251,6 +262,10 @@ class TwoFaController
 
         if (!$roles) {
             return 0;
+        }
+
+        if (Helper::isNetworkMode()) {
+            return NetworkUsers::countWithRoles($roles);
         }
 
         $query = new \WP_User_Query([
@@ -324,14 +339,14 @@ class TwoFaController
 
         $emailApplies = Helper::getSetting('email2fa') === 'yes'
             && is_array($emailRoles)
-            && (bool)array_intersect($emailRoles, array_values($user->roles));
+            && (bool)array_intersect($emailRoles, Helper::rolesOf($user));
 
         return [
             'id'              => (int)$user->ID,
             'user_login'      => $user->user_login,
             'display_name'    => $user->display_name,
             'user_email'      => $user->user_email,
-            'roles'           => array_values($user->roles),
+            'roles'           => Helper::rolesOf($user),
             'totp_enrolled'   => $enrolled,
             'passkey_count'   => $passkeys,
             'passkey_allowed' => PasskeyTwoFaMethod::isAllowedForUser($user),

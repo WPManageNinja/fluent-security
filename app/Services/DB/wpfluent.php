@@ -7,13 +7,16 @@ if (! function_exists('flsDb')) {
      */
     function flsDb()
     {
-        static $FluentAuthDb;
+        static $FluentAuthDb, $builtFor;
 
-        if (! $FluentAuthDb) {
+        $prefix = \FluentAuth\App\Helpers\Helper::tablePrefix();
+
+        if (! $FluentAuthDb || $builtFor !== $prefix) {
             global $wpdb;
 
-            $connection = new \FluentAuth\App\Services\DB\Connection($wpdb, ['prefix' => $wpdb->prefix]);
+            $connection = new \FluentAuth\App\Services\DB\Connection($wpdb, ['prefix' => $prefix]);
 
+            $builtFor = $prefix;
             $FluentAuthDb = new \FluentAuth\App\Services\DB\QueryBuilder\QueryBuilderHandler($connection);
         }
 

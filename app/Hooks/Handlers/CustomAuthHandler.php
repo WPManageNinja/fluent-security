@@ -1557,7 +1557,7 @@ class CustomAuthHandler
         $existingCount = flsDb()->table('fls_login_hashes')
             ->where('ip_address', $ipAddress)
             ->where('use_type', 'signup_verification')
-            ->where('created_at', '>', date('Y-m-d H:i:s', current_time('timestamp') - 60 * 60))
+            ->where('created_at', '>', date('Y-m-d H:i:s', Helper::currentTime('timestamp') - 60 * 60))
             ->count();
 
         if ($existingCount >= 5) {
@@ -1571,9 +1571,9 @@ class CustomAuthHandler
             'ip_address'       => Helper::getIp(),
             'use_type'         => 'signup_verification',
             'two_fa_code_hash' => wp_hash_password($verifcationCode . '|' . strtolower(trim($formData['email']))),
-            'valid_till'       => date('Y-m-d H:i:s', current_time('timestamp') + 10 * 60),
-            'created_at'       => current_time('mysql'),
-            'updated_at'       => current_time('mysql')
+            'valid_till'       => date('Y-m-d H:i:s', Helper::currentTime('timestamp') + 10 * 60),
+            'created_at'       => Helper::currentTime('mysql'),
+            'updated_at'       => Helper::currentTime('mysql')
         );
 
         flsDb()->table('fls_login_hashes')

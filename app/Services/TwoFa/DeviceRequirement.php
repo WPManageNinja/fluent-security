@@ -115,7 +115,7 @@ class DeviceRequirement
 
         $roles = self::getRequiredRoles();
 
-        if (!$roles || !array_intersect($roles, array_values($user->roles))) {
+        if (!$roles || !array_intersect($roles, Helper::rolesOf($user))) {
             return false;
         }
 
