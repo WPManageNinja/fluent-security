@@ -312,7 +312,7 @@ It is not a malware scanner. It tells you which files no longer match the offici
 == Changelog ==
 
 = 3.3.0 - Date: Dec 30, 2026 =
-* New: On multisite, network admins can use one login security setup for the whole network. Passkeys, authenticator apps and recovery codes are kept.
+* New: On multisite, network admins can use one login security setup for the whole network. Passkeys, recovery codes and the authenticator app each person used last are kept.
 * New: With one setup, a passkey works on the main site and on every site below its domain.
 * New: With one setup, social login needs only one callback address for all sites.
 * Improvement: The 2FA enrollment list shows everybody who must use 2FA.

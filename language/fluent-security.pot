@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T09:52:01+00:00\n"
+"POT-Creation-Date: 2026-12-30T10:06:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fluent-security\n"
@@ -2315,13 +2315,17 @@ msgid_plural "%d could not be read even with that key, so their owners will be a
 msgstr[0] ""
 msgstr[1] ""
 
+#: app/Modules/Network/NetworkSwitch.php:41
+msgid "The switch is already running. Please wait a moment, then reload this page."
+msgstr ""
+
 #. translators: %s: name of the site
-#: app/Modules/Network/NetworkSwitch.php:71
+#: app/Modules/Network/NetworkSwitch.php:116
 #, php-format
 msgid "The encryption key for authenticator secrets is missing or has changed on \"%s\". Fix it in the FluentAuth settings of that site, under Two-Factor Authentication, then come back here."
 msgstr ""
 
-#: app/Modules/Network/NetworkSwitch.php:251
+#: app/Modules/Network/NetworkSwitch.php:296
 msgid "The two-factor methods could not be copied, so nothing was changed and every site still has its own setup. Please try again."
 msgstr ""
 
