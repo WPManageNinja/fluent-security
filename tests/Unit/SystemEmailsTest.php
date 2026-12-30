@@ -6,6 +6,7 @@ use FluentAuth\App\Helpers\Arr;
 use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Hooks\Handlers\MagicLoginHandler;
 use FluentAuth\App\Hooks\Handlers\WPSystemEmailHandler;
+use FluentAuth\App\Http\Controllers\SystemEmailsController;
 use FluentAuth\App\Services\AuthService;
 use FluentAuth\App\Services\SystemEmailService;
 use FluentAuth\App\Services\TwoFa\EmailTwoFaMethod;
@@ -690,6 +691,40 @@ class SystemEmailsTest extends BaseTestCase
         $headers = $this->headers($this->onlyMailTo('headed@example.test'));
         $this->assertContains('From: Acme Shop <hello@acme.test>', $headers);
         $this->assertContains('Reply-To: Acme Help <help@acme.test>', $headers);
+    }
+
+    /* ------------------------------------------------------ the shared template */
+
+    /**
+     * @dataProvider sitesThatNeverSavedTheTemplate
+     */
+    public function test_the_first_template_save_keeps_every_field($option)
+    {
+        if ($option) {
+            update_option('fa_system_email_settings', $option);
+        }
+        SystemEmailService::resetStatics();
+
+        $request = new \WP_REST_Request('POST');
+        $request->set_body_params(['settings' => [
+            'content_bg'  => '#ff0000',
+            'from_name'   => 'Acme Shop',
+            'footer_text' => 'Acme footer',
+        ]]);
+        SystemEmailsController::saveTemplateSettings($request);
+
+        $saved = get_option('fa_system_email_settings')['template_settings'];
+        $this->assertSame('#ff0000', $saved['content_bg']);
+        $this->assertSame('Acme Shop', $saved['from_name']);
+        $this->assertSame('Acme footer', $saved['footer_text']);
+    }
+
+    public function sitesThatNeverSavedTheTemplate()
+    {
+        return [
+            'nothing saved yet'   => [null],
+            'only an email saved' => [['emails' => ['magic_email_to_user' => ['status' => 'disabled']]]],
+        ];
     }
 
     /* ------------------------------------------------- who may save a template */
