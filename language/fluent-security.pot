@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T12:11:21+00:00\n"
+"POT-Creation-Date: 2026-12-30T12:17:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fluent-security\n"
@@ -2475,46 +2475,46 @@ msgstr ""
 msgid "You are not allowed to login."
 msgstr ""
 
-#: app/Services/AuthService.php:457
+#: app/Services/AuthService.php:464
 msgid "<strong>Error</strong>: We could not create your account. Please contact the site owner."
 msgstr ""
 
-#: app/Services/AuthService.php:561
+#: app/Services/AuthService.php:568
 msgid "<strong>Error</strong>: Please enter a username."
 msgstr ""
 
-#: app/Services/AuthService.php:563
+#: app/Services/AuthService.php:570
 msgid "<strong>Error</strong>: That username uses characters that are not allowed. Please try another one."
 msgstr ""
 
-#: app/Services/AuthService.php:566
+#: app/Services/AuthService.php:573
 msgid "<strong>Error</strong>: That username is already taken. Please choose another one."
 msgstr ""
 
-#: app/Services/AuthService.php:571
+#: app/Services/AuthService.php:578
 msgid "<strong>Error</strong>: That username is not available. Please choose another one."
 msgstr ""
 
-#: app/Services/AuthService.php:577
+#: app/Services/AuthService.php:584
 msgid "<strong>Error</strong>: Please enter your email address."
 msgstr ""
 
-#: app/Services/AuthService.php:579
+#: app/Services/AuthService.php:586
 msgid "<strong>Error</strong>: That email address does not look right."
 msgstr ""
 
-#: app/Services/AuthService.php:584
+#: app/Services/AuthService.php:591
 msgid "<strong>Error:</strong> That email address already has an account. Please sign in, or reset your password."
 msgstr ""
 
-#: app/Services/AuthService.php:605
-#: app/Services/AuthService.php:634
+#: app/Services/AuthService.php:612
+#: app/Services/AuthService.php:641
 msgid "That code does not match the one we emailed you. Please check and try again."
 msgstr ""
 
-#: app/Services/AuthService.php:609
-#: app/Services/AuthService.php:626
-#: app/Services/AuthService.php:644
+#: app/Services/AuthService.php:616
+#: app/Services/AuthService.php:633
+#: app/Services/AuthService.php:651
 msgid "That code has expired. Please ask for a new one."
 msgstr ""
 
