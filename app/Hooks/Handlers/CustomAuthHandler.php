@@ -1494,7 +1494,7 @@ class CustomAuthHandler
         }
 
         if (!empty($args['force_redirect_to'])) {
-            $login_form_top .= '<input type="hidden" name="force_redirect_to" value="' . esc_url($args['force_redirect_to']) . '" />';
+            $login_form_top .= '<input type="hidden" name="force_redirect_to" value="' . esc_url(Helper::encodeBrackets($args['force_redirect_to'])) . '" />';
         }
 
         $form = \sprintf(
@@ -1536,7 +1536,7 @@ class CustomAuthHandler
 			</p>',
                 esc_attr($args['id_submit']),
                 esc_attr($args['label_log_in']),
-                esc_url($args['redirect'])
+                esc_url(Helper::encodeBrackets($args['redirect']))
             ) .
             $login_form_bottom .
             '</form>';

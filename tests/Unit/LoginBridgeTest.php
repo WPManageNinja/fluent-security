@@ -89,6 +89,30 @@ class LoginBridgeTest extends BaseTestCase
     }
 
     /**
+     * Hosts pass the visitor's own address, and a page builder may run shortcodes over the form.
+     */
+    public function test_a_shortcode_in_the_hosts_redirect_does_not_run()
+    {
+        $ran = 0;
+        add_shortcode('fls_probe', function () use (&$ran) {
+            $ran++;
+            return '';
+        });
+
+        LoginBridge::adopt([
+            'host'        => 'test-host',
+            'redirect_to' => 'http://example.org/?a=http://example.org/[fls_probe]'
+        ]);
+
+        $html = do_shortcode('[fluent_auth_login]');
+        do_shortcode($html);
+        remove_shortcode('fls_probe');
+
+        $this->assertSame(2, substr_count($html, '%5Bfls_probe%5D'));
+        $this->assertSame(0, $ran);
+    }
+
+    /**
      * The marker is what carries the adoption into the post the form makes. Without it
      * only a form the host put its own field on would be recognised, which is how a
      * host's password reset - a form it never touches - would be refused.
