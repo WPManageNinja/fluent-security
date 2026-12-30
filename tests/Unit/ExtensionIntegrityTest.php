@@ -514,6 +514,15 @@ class ExtensionIntegrityTest extends BaseTestCase
         IntegrityHelper::storeExtensionResult($this->result($finding));
         IntegrityHelper::storeExtensionResult($this->result([], $failed + ['version' => '9.9.9']));
         $this->assertSame([], IntegrityHelper::getActiveExtensionFindings(), 'Another version is another set of files');
+
+        $unpublished = $this->unpublished();
+        IntegrityHelper::storeExtensionResult($unpublished);
+        IntegrityHelper::storeExtensionResult(array_merge($unpublished, $failed));
+        $this->assertCount(1, IntegrityHelper::getSuspiciousExtensions(), 'A version nobody published is a finding too');
+
+        IntegrityHelper::storeExtensionResult($this->result([]));
+        $clean = IntegrityHelper::storeExtensionResult($this->result([], $failed));
+        $this->assertSame('download_failed', $clean['reason'], 'Not looking is never shown as clean');
     }
 
     public function testSummaryCountsUnpublishedVersionsApartFromMissingCoverage()

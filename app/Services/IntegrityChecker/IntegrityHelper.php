@@ -361,8 +361,10 @@ class IntegrityHelper
         $key = self::getResultKey($result);
         $previous = isset($results[$key]) ? $results[$key] : [];
 
-        if (!$isReplaced && Arr::get($result, 'reason') === 'download_failed'
-            && !empty($previous['files']) && $previous['version'] === $result['version']) {
+        $hadFinding = !empty($previous['files']) || Arr::get($previous, 'reason') === 'version_not_published';
+
+        if (!$isReplaced && $hadFinding && Arr::get($result, 'reason') === 'download_failed'
+            && $previous['version'] === $result['version']) {
             $result = array_merge($previous, ['checked_at' => $result['checked_at']]);
         }
 
