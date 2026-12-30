@@ -47,7 +47,8 @@ class Assertion
 
         return apply_filters('fluent_auth/webauthn_request_options', [
             'challenge'        => Base64Url::encode($challenge),
-            'rpId'             => RelyingParty::getId(),
+            // They all share one - see PasskeyStore::getUsable().
+            'rpId'             => $credentials ? $credentials[0]->rp_id : RelyingParty::getId(),
             'allowCredentials' => $allow,
             'timeout'          => 120000,
             'userVerification' => Ceremony::getUserVerificationRequirement()
@@ -115,7 +116,7 @@ class Assertion
         $authData = new AuthenticatorData($authenticatorData);
 
         // Steps 15-18: relying party, presence, verification, backup flags.
-        Ceremony::verifyAuthenticatorData($authData);
+        Ceremony::verifyAuthenticatorData($authData, $credential->rp_id);
 
         /*
          * Steps 20-21: the authenticator signed its own data followed by the hash of

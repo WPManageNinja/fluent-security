@@ -4,6 +4,7 @@ namespace FluentAuth\App\Services\TwoFa;
 
 use FluentAuth\App\Helpers\Arr;
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Modules\Network\NetworkMode;
 use FluentAuth\App\Services\TwoFa\WebAuthn\Assertion;
 use FluentAuth\App\Services\TwoFa\WebAuthn\Base64Url;
 use FluentAuth\App\Services\TwoFa\WebAuthn\Ceremony;
@@ -209,11 +210,36 @@ class PasskeyTwoFaMethod extends BaseTwoFaMethod
 
     public function isAvailableForUser($user)
     {
-        if (!self::isAllowedForUser($user) || !self::isEnrolled($user)) {
+        if (!self::isEnrolled($user) || !self::isAskedOf($user)) {
+            return false;
+        }
+
+        // An authenticator app can answer on a site where the browser cannot use the passkey.
+        if (!PasskeyStore::getUsable($user) && (new TotpTwoFaMethod())->isAvailableForUser($user)) {
             return false;
         }
 
         return self::hasFallback($user);
+    }
+
+    /**
+     * Whether the rules put a passkey in front of this account.
+     *
+     * A network asks its main site too. Otherwise one site without https would let people
+     * in on a password alone, and they share the account with every other site.
+     *
+     * @param $user \WP_User|int
+     * @return bool
+     */
+    private static function isAskedOf($user)
+    {
+        if (self::isAllowedForUser($user)) {
+            return true;
+        }
+
+        return Helper::isNetworkMode() && NetworkMode::onSite(get_main_site_id(), function () use ($user) {
+            return self::isAllowedForUser($user);
+        });
     }
 
     /**
@@ -411,10 +437,13 @@ class PasskeyTwoFaMethod extends BaseTwoFaMethod
         $redirectTo = $redirectTo ? esc_url_raw($redirectTo) : '';
 
         $options = $this->getRequestOptionsForPendingLogin($loginHash);
+        $otherDomains = $options ? '' : $this->getOtherDomains($loginHash);
 
-        if (!$options) {
+        if (!$options && !$otherDomains) {
             return $this->renderUnavailable();
         }
+
+        $hasCodes = RecoveryCodes::hasAny($this->getPendingUserId($loginHash));
 
         ob_start();
         ?>
@@ -426,16 +455,32 @@ class PasskeyTwoFaMethod extends BaseTwoFaMethod
             <input type="hidden" name="webauthn_response" id="fls_passkey_response" value=""/>
 
             <div class="user-pass-wrap">
-                <p style="margin-bottom: 20px;">
-                    <?php esc_html_e('Confirm it is you with the passkey you registered for this site.', 'fluent-security'); ?>
-                </p>
+                <?php if ($options) : ?>
+                    <p style="margin-bottom: 20px;">
+                        <?php esc_html_e('Confirm it is you with the passkey you registered for this site.', 'fluent-security'); ?>
+                    </p>
 
-                <div id="fls_passkey_status" style="margin: 0 0 16px;font-size: 13px;color: #646970;"></div>
+                    <div id="fls_passkey_status" style="margin: 0 0 16px;font-size: 13px;color: #646970;"></div>
 
-                <button type="button" id="fls_passkey_start"
-                        style="display: block; cursor: pointer; width: 100%;border: 1px solid #2271b1;background: #2271b1;color: #fff;text-decoration: none;text-shadow: none;min-height: 32px;line-height: 2.30769231;padding: 4px 12px;font-size: 13px;border-radius: 3px;">
-                    <?php esc_html_e('Use your passkey', 'fluent-security'); ?>
-                </button>
+                    <button type="button" id="fls_passkey_start"
+                            style="display: block; cursor: pointer; width: 100%;border: 1px solid #2271b1;background: #2271b1;color: #fff;text-decoration: none;text-shadow: none;min-height: 32px;line-height: 2.30769231;padding: 4px 12px;font-size: 13px;border-radius: 3px;">
+                        <?php esc_html_e('Use your passkey', 'fluent-security'); ?>
+                    </button>
+                <?php else : ?>
+                    <p style="margin: 0;">
+                        <?php
+                        /* translators: %s: one or more domain names, such as example.com */
+                        echo esc_html(sprintf(__('Your passkey only works on %s.', 'fluent-security'), $otherDomains));
+                        echo ' ';
+
+                        if ($hasCodes) {
+                            esc_html_e('To sign in here, enter one of your recovery codes. You can then add a passkey for this site in your profile.', 'fluent-security');
+                        } else {
+                            esc_html_e('Sign in there first and create recovery codes in your profile. Then use one of them to sign in here.', 'fluent-security');
+                        }
+                        ?>
+                    </p>
+                <?php endif; ?>
 
                 <?php
                 /*
@@ -447,10 +492,10 @@ class PasskeyTwoFaMethod extends BaseTwoFaMethod
                 ?>
                 <button type="submit" id="fls_2fa_confirm" style="display:none;" aria-hidden="true"></button>
 
-                <?php if (RecoveryCodes::hasAny((int)$this->getPendingUserId($loginHash))) : ?>
+                <?php if ($hasCodes) : ?>
                     <div style="margin-top: 18px;border-top: 1px solid #dcdcde;padding-top: 16px;">
                         <label for="login_passcode" style="font-size:13px;">
-                            <?php esc_html_e('Lost the device? Enter a recovery code instead.', 'fluent-security'); ?>
+                            <?php $options ? esc_html_e('Lost the device? Enter a recovery code instead.', 'fluent-security') : esc_html_e('Recovery code', 'fluent-security'); ?>
                         </label>
                         <input style="font-size: 14px;letter-spacing: 2px;margin-top:6px;"
                                type="text" name="login_passcode" id="login_passcode"
@@ -474,6 +519,10 @@ class PasskeyTwoFaMethod extends BaseTwoFaMethod
         </form>
 
         <?php
+        if (!$options) {
+            return ob_get_clean();
+        }
+
         /*
          * Data only. The ceremony itself lives in src/public/login_helper.js, because
          * this form is also delivered to the front end as a string and installed with
@@ -539,13 +588,30 @@ class PasskeyTwoFaMethod extends BaseTwoFaMethod
             return null;
         }
 
-        $credentials = PasskeyStore::getForUser((int)$row->user_id);
+        $credentials = PasskeyStore::getUsable((int)$row->user_id);
 
         if (!$credentials) {
             return null;
         }
 
         return Assertion::getRequestOptions($challenge, $credentials);
+    }
+
+    /**
+     * Where this person's passkeys work, when that is nowhere on this site.
+     *
+     * @param $loginHash string
+     * @return string
+     */
+    private function getOtherDomains($loginHash)
+    {
+        $userId = $this->getPendingUserId($loginHash);
+
+        if (!$userId || PasskeyStore::getUsable($userId)) {
+            return '';
+        }
+
+        return implode(', ', array_unique(array_column(PasskeyStore::getForUser($userId), 'rp_id')));
     }
 
     /**

@@ -51,10 +51,11 @@ class Ceremony
      * Sections 7.1 steps 11-14 and 7.2 steps 15-18.
      *
      * @param $authData AuthenticatorData
+     * @param $rpId string|null the domain it must be for, this site's when null
      * @return void
      * @throws WebAuthnException
      */
-    public static function verifyAuthenticatorData($authData)
+    public static function verifyAuthenticatorData($authData, $rpId = null)
     {
         /*
          * The authenticator hashes the relying party id it believes it is signing for.
@@ -63,7 +64,7 @@ class Ceremony
          * merely looks like this one produces a different hash here, whatever the user
          * was persuaded to click.
          */
-        if (!hash_equals(RelyingParty::getIdHash(), $authData->getRpIdHash())) {
+        if (!hash_equals(RelyingParty::getIdHash($rpId), $authData->getRpIdHash())) {
             throw new WebAuthnException('Authenticator signed for a different relying party');
         }
 
