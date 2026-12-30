@@ -360,18 +360,16 @@ class IntegrityHelper
         self::saveExtensionResults($results);
 
         /*
-         * Keep the site's stored verdict honest as the scan walks the list. A scan starts by
-         * resetting it to yes (see SecurityScanController::scanSite), so this only ever has to
-         * turn it off - and the dashboard widget, which reads the option directly, is then right
-         * without waiting for the browser to finish the walk.
+         * Keep the site's stored verdict honest as the scan walks the list. Set both ways: the
+         * old findings of a plugin further down the list turn it off, and checking that plugin
+         * again has to turn it back on.
          */
-        if (self::hasExtensionIssues()) {
-            $settings = self::getSettings();
+        $isOk = self::hasExtensionIssues() || self::getActiveCoreFindings() || self::getActiveCoreFolders() ? 'no' : 'yes';
+        $settings = self::getSettings();
 
-            if ($settings['is_ok'] !== 'no') {
-                $settings['is_ok'] = 'no';
-                self::saveSettings($settings);
-            }
+        if ($settings['is_ok'] !== $isOk) {
+            $settings['is_ok'] = $isOk;
+            self::saveSettings($settings);
         }
 
         return $result;

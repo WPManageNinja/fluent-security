@@ -56,8 +56,11 @@ class ExtensionChecker
      * render an extension's findings with the component that already renders core's. An
      * extension that could not be checked says so with a reason rather than reporting clean,
      * because "we did not look" and "we looked and it was fine" are different answers.
+     *
+     * A reinstall asks for the harmless differences too: it replaces the whole folder, so
+     * every extra file has to be known before it is moved to safety.
      */
-    public function scan(array $target)
+    public function scan(array $target, $withHarmless = false)
     {
         $result = [
             'type'       => $target['type'],
@@ -93,6 +96,11 @@ class ExtensionChecker
 
         $result['verifiable'] = true;
         $result['files'] = $this->compare($target, $manifest);
+
+        if (!$withHarmless) {
+            $result['files'] = $this->dropHarmless($target, $manifest, $result['files']);
+            $result['files'] = $this->dropBundledCopies($target, $result['files']);
+        }
 
         return $result;
     }
@@ -275,7 +283,8 @@ class ExtensionChecker
         }
 
         foreach (array_keys($remote) as $file) {
-            if (!isset($local[$file])) {
+            /* `trunk/` is a packaging slip: listed in the checksums, never in the download. */
+            if (!isset($local[$file]) && !$this->matchesIgnorePattern($file) && strpos($file, 'trunk/') !== 0) {
                 $findings[$file] = [
                     'status'      => 'deleted',
                     'modified_at' => ''
@@ -286,6 +295,74 @@ class ExtensionChecker
         ksort($findings);
 
         return $findings;
+    }
+
+    protected function dropHarmless(array $target, array $manifest, array $findings)
+    {
+        foreach ($findings as $file => $finding) {
+            $path = $this->localPath($target, $file);
+            $relative = trim($target['rel_path'], '/') . '/' . $file;
+
+            if (HarmlessFiles::isHarmless($finding['status'], $path)
+                || ($finding['status'] === 'new' && strlen($relative) === HarmlessFiles::CUT_OFF_LENGTH
+                    && HarmlessFiles::isCutOffCopy($relative, $file, @hash_file($manifest['algo'], $path), $manifest['files']))) {
+                unset($findings[$file]);
+            }
+        }
+
+        return $findings;
+    }
+
+    /*
+     * Findings that are the copy WordPress itself ships.
+     *
+     * Three older releases are asked as well, because a WordPress update leaves the bundled
+     * themes as they were. Nothing is requested when there is nothing left to explain.
+     */
+    protected function dropBundledCopies(array $target, array $findings)
+    {
+        $isSingleFile = !empty($target['single_file']);
+        $folder = $target['type'] === 'theme' ? 'themes/' : 'plugins/';
+        $own = $folder . basename($target['path']) . ($isSingleFile ? '' : '/');
+
+        $open = array_filter($findings, function ($finding) {
+            return $finding['status'] !== 'deleted';
+        });
+
+        foreach ($this->recentCoreVersions() as $version) {
+            if (!$open) {
+                break;
+            }
+
+            $official = CheckerService::getBundledHashes($version);
+
+            if (!preg_grep('/^' . preg_quote($own, '/') . '/', array_keys($official))) {
+                break;
+            }
+
+            foreach (array_keys($open) as $file) {
+                $name = ($isSingleFile ? $folder : $own) . $file;
+
+                if (isset($official[$name]) && @md5_file($this->localPath($target, $file)) === $official[$name]) {
+                    unset($open[$file], $findings[$file]);
+                }
+            }
+        }
+
+        return $findings;
+    }
+
+    protected function recentCoreVersions()
+    {
+        global $wp_version;
+
+        $versions = [$wp_version];
+
+        for ($i = 1; $i <= 3; $i++) {
+            $versions[] = number_format((float)$wp_version - $i / 10, 1, '.', '');
+        }
+
+        return $versions;
     }
 
     protected function getLocalHashes(array $target, $algo)
@@ -338,10 +415,15 @@ class ExtensionChecker
          * node_modules is build noise, but PHP dropped inside it runs like any other PHP.
          * PHP only: node-gyp alone ships hundreds of .py files, which would flood the scan.
          */
-        if (preg_match('#(^|/)node_modules/#i', $relativePath) && preg_match('#\.(php\d?|phtml|pht)$#i', $relativePath)) {
+        if (preg_match('#(^|/)node_modules/#i', $relativePath) && preg_match('#\.(php\d?|phtml|pht|phar)$#i', $relativePath)) {
             return false;
         }
 
+        return $this->matchesIgnorePattern($relativePath);
+    }
+
+    protected function matchesIgnorePattern($relativePath)
+    {
         foreach (self::getIgnorePatterns() as $pattern) {
             if (preg_match('#' . $pattern . '#i', $relativePath)) {
                 return true;
@@ -351,13 +433,16 @@ class ExtensionChecker
         return false;
     }
 
+    protected function localPath(array $target, $relativeFile)
+    {
+        return !empty($target['single_file'])
+            ? dirname($target['path']) . '/' . $relativeFile
+            : rtrim($target['path'], '/') . '/' . $relativeFile;
+    }
+
     protected function modifiedAt(array $target, $relativeFile)
     {
-        $path = !empty($target['single_file'])
-            ? $target['path']
-            : rtrim($target['path'], '/') . '/' . $relativeFile;
-
-        $time = @filemtime($path);
+        $time = @filemtime($this->localPath($target, $relativeFile));
 
         return $time ? gmdate('Y-m-d H:i:s', $time) : '';
     }

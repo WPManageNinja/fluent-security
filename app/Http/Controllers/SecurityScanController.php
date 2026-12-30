@@ -11,6 +11,7 @@ use FluentAuth\App\Services\IntegrityChecker\ChecksumException;
 use FluentAuth\App\Services\IntegrityChecker\ExtensionChecker;
 use FluentAuth\App\Services\IntegrityChecker\ExtensionInventory;
 use FluentAuth\App\Services\IntegrityChecker\IntegrityHelper;
+use FluentAuth\App\Services\IntegrityChecker\RootExpectations;
 use FluentAuth\App\Services\Recovery\FileRecovery;
 use FluentAuth\App\Services\Recovery\RecoveryService;
 
@@ -787,6 +788,10 @@ class SecurityScanController
             // Allow nested paths for wp-admin/wp-includes, realpath() ensures containment
             $filePath = ABSPATH . $folder . '/' . $file;
             $expectedDir = realpath(ABSPATH . $folder);
+        } elseif (strpos($file, '/') && RootExpectations::isExpectedDir(strtok($file, '/'))) {
+            // The folders beside WordPress that the scan looks inside keep their whole path
+            $filePath = ABSPATH . $file;
+            $expectedDir = realpath(ABSPATH . strtok($file, '/'));
         } else {
             // Root folder: strip directory components to prevent traversal
             $file = basename($file);

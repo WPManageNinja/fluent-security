@@ -110,6 +110,38 @@ class RestoreFileTest extends BaseTestCase
         $this->assertWPError($result);
     }
 
+    /**
+     * The scan looks inside a few folders beside WordPress and lists what can run with its
+     * whole path, so the viewer has to open that path and nothing around it.
+     */
+    public function test_a_file_in_a_searched_root_folder_can_be_opened()
+    {
+        $dir = ABSPATH . '.private';
+        wp_mkdir_p($dir . '/deep');
+        file_put_contents($dir . '/deep/report.php', '<?php // report');
+
+        $view = function ($file) {
+            $request = new \WP_REST_Request();
+            $request->set_param('viewing_file', ['file' => $file, 'folder' => '', 'status' => 'new']);
+
+            return SecurityScanController::viewFileDiff($request);
+        };
+
+        try {
+            $found = $view('.private/deep/report.php');
+            $climbed = $view('.private/../index.php');
+            $elsewhere = $view('.other/deep/report.php');
+        } finally {
+            unlink($dir . '/deep/report.php');
+            rmdir($dir . '/deep');
+            rmdir($dir);
+        }
+
+        $this->assertSame('<?php // report', $found['fileContent']);
+        $this->assertWPError($climbed);
+        $this->assertWPError($elsewhere);
+    }
+
     public function test_an_unknown_folder_is_refused()
     {
         $this->assertWpErrorWithCode(

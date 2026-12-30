@@ -470,6 +470,31 @@ class ExtensionIntegrityTest extends BaseTestCase
             'Storing a finding should turn the stored verdict off');
     }
 
+    /*
+     * The screen checks one extension at a time. While it works down the list, an old finding
+     * of a later one turns the verdict off, and a clean result for that one has to undo it.
+     */
+    public function testTheStoredVerdictTurnsBackOnceTheLastFindingIsGone()
+    {
+        update_option('__fls_integrity_core_results', []);
+        $old = ['key' => 'b/b.php', 'slug' => 'b'];
+        $finding = ['old.css' => ['status' => 'new', 'modified_at' => '']];
+
+        IntegrityHelper::storeExtensionResult($this->result($finding, $old));
+        IntegrityHelper::storeExtensionResult($this->result([]));
+        $this->assertEquals('no', IntegrityHelper::getSettings()['is_ok']);
+
+        IntegrityHelper::storeExtensionResult($this->result([], $old));
+        $this->assertEquals('yes', IntegrityHelper::getSettings()['is_ok']);
+
+        update_option('__fls_integrity_core_results', [
+            'files' => ['shell.php' => ['status' => 'new']], 'folders' => [], 'checked_at' => current_time('mysql')
+        ]);
+        IntegrityHelper::storeExtensionResult($this->result([], $old));
+        $this->assertEquals('no', IntegrityHelper::getSettings()['is_ok'], 'A finding in WordPress itself still counts');
+        delete_option('__fls_integrity_core_results');
+    }
+
     public function testSummaryCountsUnpublishedVersionsApartFromMissingCoverage()
     {
         $this->fakeInventory([

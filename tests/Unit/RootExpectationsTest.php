@@ -154,6 +154,7 @@ class RootExpectationsTest extends BaseTestCase
         return [
             ['sitemap.xml'],
             ['sitemap_index.xml'],
+            ['sitemap-pages.xml'],
             ['post-sitemap.xml'],
             ['post_tag-sitemap.xml'],
             ['tribe_events_cat-sitemap.xml'],
@@ -163,6 +164,7 @@ class RootExpectationsTest extends BaseTestCase
             ['googlecaf90c04662aac26.html'],
             ['locations.kml'],
             ['favicon.ico'],
+            ['favicon.gif'],
             ['robots.txt'],
             ['ads.txt'],
             ['site.webmanifest'],
@@ -189,6 +191,7 @@ class RootExpectationsTest extends BaseTestCase
             ['wp-config.php.bkk'],
             /* An inert name with an extension that is not. */
             ['sitemap.php'],
+            ['sitemap-pages.xml.php'],
             ['favicon.php'],
             /* A page somebody wrote, as against a console's fixed shape. */
             ['login.html'],
@@ -208,7 +211,7 @@ class RootExpectationsTest extends BaseTestCase
      */
     public function test_a_log_is_noise_in_a_core_directory_too()
     {
-        foreach (['error_log', 'php_errorlog', 'debug.log', '.DS_Store'] as $name) {
+        foreach (['error_log', 'php_errorlog', 'debug.log', '.DS_Store', '.ftpquota', '.rnd'] as $name) {
             $this->assertTrue(RootExpectations::isSystemNoise($name), $name . ' should be dropped anywhere.');
         }
     }
@@ -230,8 +233,9 @@ class RootExpectationsTest extends BaseTestCase
 
     public function test_the_expected_directories_are_not_announced()
     {
-        $this->assertTrue(RootExpectations::isExpectedDir('.well-known'));
-        $this->assertTrue(RootExpectations::isExpectedDir('cgi-bin'));
+        foreach (['.well-known', 'cgi-bin', '.tmb', '.private', '.dh-diag'] as $name) {
+            $this->assertTrue(RootExpectations::isExpectedDir($name), $name);
+        }
     }
 
     /**
@@ -336,7 +340,22 @@ class RootExpectationsTest extends BaseTestCase
 
     public function runnableFiles()
     {
-        return [['a.php'], ['a.phtml'], ['a.php5'], ['a.pht'], ['a.cgi'], ['a.pl'], ['a.py'], ['a.sh']];
+        return [['a.php'], ['a.phtml'], ['a.php5'], ['a.pht'], ['a.phar'], ['a.cgi'], ['a.pl'], ['a.py'], ['a.sh']];
+    }
+
+    public function test_a_subfolder_the_site_may_not_read_does_not_stop_the_scan()
+    {
+        $this->write('.private/locked/a.php', 'x');
+        $this->write('.private/shell.php', 'x');
+        chmod($this->root . '/.private/locked', 0000);
+
+        try {
+            $found = RootExpectations::executablesIn($this->root . '/.private', '.private');
+        } finally {
+            chmod($this->root . '/.private/locked', 0755);
+        }
+
+        $this->assertArrayHasKey('.private/shell.php', $found);
     }
 
     public function test_a_missing_directory_is_not_an_error()
@@ -358,7 +377,7 @@ class RootExpectationsTest extends BaseTestCase
         $found = RootExpectations::executablesIn($this->root . '/cgi-bin', 'cgi-bin');
         remove_filter('fluent_auth/scan_expected_dir_max_files', $cap);
 
-        $this->assertLessThanOrEqual(5, count($found));
+        $this->assertCount(5, $found);
     }
 
     public function test_a_site_can_name_another_directory_as_expected()

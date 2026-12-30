@@ -61,9 +61,12 @@ class CheckerService
         return self::groupFiles($modifiedItems);
     }
 
-    public function getModifiedFiles()
+    /*
+     * A reinstall asks for the harmless differences too - see ExtensionChecker::scan().
+     */
+    public function getModifiedFiles($withHarmless = false)
     {
-        if ($this->modifiedFiles !== null) {
+        if (!$withHarmless && $this->modifiedFiles !== null) {
             return $this->modifiedFiles;
         }
 
@@ -83,11 +86,16 @@ class CheckerService
                     continue;
                 }
 
+                if (!$withHarmless && (HarmlessFiles::isHarmless('new', ABSPATH . $file)
+                    || HarmlessFiles::isCutOffCopy($file, $file, $localHash, $remoteHashes))) {
+                    continue;
+                }
+
                 $modifiedFiles[$file] = [
                     'status'      => 'new',
                     'modified_at' => gmdate('Y-m-d H:i:s', filemtime(ABSPATH . $file))
                 ];
-            } else if ($localHash !== $remoteHash) {
+            } else if ($localHash !== $remoteHash && ($withHarmless || !HarmlessFiles::isHarmless('modified', ABSPATH . $file))) {
                 // the file is modified
                 $modifiedFiles[$file] = [
                     'status'      => 'modified',
@@ -99,20 +107,26 @@ class CheckerService
         $deletedFiles = array_values(array_diff(array_keys($remoteHashes), array_keys($localHashes)));
 
         foreach ($deletedFiles as $file) {
+            if (!$withHarmless && HarmlessFiles::isHarmless('deleted', ABSPATH . $file)) {
+                continue;
+            }
+
             $modifiedFiles[$file] = [
                 'status'      => 'deleted',
                 'modified_at' => ''
             ];
         }
 
-        $this->modifiedFiles = $modifiedFiles;
+        if (!$withHarmless) {
+            $this->modifiedFiles = $modifiedFiles;
+        }
 
-        return $this->modifiedFiles;
+        return $modifiedFiles;
     }
 
-    public function getActiveModifiedFiles($grouped = false)
+    public function getActiveModifiedFiles($grouped = false, $withHarmless = false)
     {
-        $modifiedFiles = $this->getModifiedFiles();
+        $modifiedFiles = $this->getModifiedFiles($withHarmless);
 
         $ignoredFiles = Arr::get($this->ignoreLists, 'files', []);
 
@@ -270,10 +284,40 @@ class CheckerService
     }
 
     /*
+     * The plugins and themes inside a WordPress release, as path below wp-content => md5.
+     *
+     * They are not always the copies on wordpress.org: the same theme version ships with a
+     * different style.min.css there. A site can hold either one.
+     */
+    public static function getBundledHashes($version)
+    {
+        $cacheKey = 'fls_bundled_hashes_' . md5($version);
+        $cached = get_transient($cacheKey);
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $checksums = self::requestChecksums($version, 'en_US', 15);
+        $failed = is_wp_error($checksums);
+        $hashes = [];
+
+        foreach ($failed ? [] : $checksums as $file => $hash) {
+            if (strpos($file, 'wp-content/') === 0) {
+                $hashes[substr($file, strlen('wp-content/'))] = $hash;
+            }
+        }
+
+        set_transient($cacheKey, $hashes, $failed ? HOUR_IN_SECONDS : MONTH_IN_SECONDS);
+
+        return $hashes;
+    }
+
+    /*
      * One request to the checksum API. Returns the raw set, or a WP_Error whose code is one of
      * the two ChecksumException reasons.
      */
-    protected static function requestChecksums($version, $locale)
+    protected static function requestChecksums($version, $locale, $timeout = 30)
     {
         $url = 'https://api.wordpress.org/core/checksums/1.0/?' . http_build_query([
                 'version' => $version,
@@ -281,7 +325,7 @@ class CheckerService
             ], '', '&');
 
         $response = wp_remote_get($url, [
-            'timeout' => 30,
+            'timeout' => $timeout,
             'headers' => ['Accept' => 'application/json']
         ]);
 
