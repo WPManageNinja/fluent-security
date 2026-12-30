@@ -103,7 +103,7 @@ class WPSystemEmailHandler
 
         // Let's change these now
         $email = Arr::get($setting, 'email', []);
-        $defaults['subject'] = $this->parseCode(Arr::get($email, 'subject', $defaults['subject']), $user);
+        $defaults['subject'] = $this->parseSubjectForCore(Arr::get($email, 'subject', $defaults['subject']), $user);
         $defaults['message'] = $this->withHtmlTemplate($this->parseCode(Arr::get($email, 'body', $defaults['message']), $user), null, $user);
 
         $defaults['headers'] = $this->getEmailHeaders($defaults['headers']);
@@ -157,7 +157,7 @@ class WPSystemEmailHandler
         // Let's change these now
         $email = Arr::get($setting, 'email', []);
 
-        $defaults['subject'] = $this->parseCode(Arr::get($email, 'subject', $defaults['subject']), $userObj);
+        $defaults['subject'] = $this->parseSubjectForCore(Arr::get($email, 'subject', $defaults['subject']), $userObj);
 
         $defaults['message'] = $this->withHtmlTemplate($this->parseCode(Arr::get($email, 'body', $defaults['message']), $userObj), null, $userObj);
 
@@ -176,7 +176,7 @@ class WPSystemEmailHandler
 
         // Let's change these now
         $email = Arr::get($setting, 'email', []);
-        $defaults['subject'] = $this->parseCode(Arr::get($email, 'subject', $defaults['subject']), $userObj);
+        $defaults['subject'] = $this->parseSubjectForCore(Arr::get($email, 'subject', $defaults['subject']), $userObj);
         $defaults['message'] = $this->withHtmlTemplate($this->parseCode(Arr::get($email, 'body', $defaults['message']), $userObj), null, $userObj);
 
         $defaults['headers'] = $this->getEmailHeaders($defaults['headers']);
@@ -195,13 +195,7 @@ class WPSystemEmailHandler
         // Let's change these now
         $email = Arr::get($setting, 'email', []);
 
-        $subject = $this->parseCode(Arr::get($email, 'subject', $defaults['subject']), $userObj);
-
-        /*
-         * Core runs this subject through sprintf() with the site title afterwards,
-         * so any percent sign the admin typed has to survive as a literal.
-         */
-        $defaults['subject'] = str_replace('%', '%%', $subject);
+        $defaults['subject'] = $this->parseSubjectForCore(Arr::get($email, 'subject', $defaults['subject']), $userObj);
 
         $defaults['message'] = $this->withHtmlTemplate($this->parseCode(Arr::get($email, 'body', $defaults['message']), $userObj), null, $userObj);
 
@@ -299,6 +293,19 @@ class WPSystemEmailHandler
     protected function parseCode($code, $wpUser)
     {
         return (new SmartCodeParser())->parse($code, $wpUser);
+    }
+
+    /**
+     * Core runs these subjects through sprintf() with the site title afterwards, so a
+     * percent sign in a name or a site title has to survive as a literal.
+     *
+     * @param string $subject
+     * @param \WP_User $user
+     * @return string
+     */
+    private function parseSubjectForCore($subject, $user)
+    {
+        return str_replace('%', '%%', $this->parseCode($subject, $user));
     }
 
     protected function withHtmlTemplate($body, $footer = null, $wpUser = null)

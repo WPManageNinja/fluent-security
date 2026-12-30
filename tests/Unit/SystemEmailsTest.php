@@ -693,6 +693,50 @@ class SystemEmailsTest extends BaseTestCase
         $this->assertContains('Reply-To: Acme Help <help@acme.test>', $headers);
     }
 
+    /* ------------------------------------------------- percent signs in a subject */
+
+    /**
+     * Core formats these subjects with sprintf(), which throws on a percent sign it
+     * cannot read and takes the rest of the request down with it.
+     *
+     * @dataProvider subjectsCoreFormats
+     */
+    public function test_a_percent_sign_reaches_the_subject_as_typed($type, $toAdmin, $send)
+    {
+        update_option('blogname', '100% Wool');
+        $this->setEmail($type, 'active', [
+            'subject' => '[{{site.name}}] {{user.display_name}}',
+            'body'    => '<p>Hello</p>',
+        ]);
+
+        $user = $this->makeUser('percy');
+        wp_update_user(['ID' => $user->ID, 'display_name' => '%z %s']);
+        $this->sent = [];
+
+        $send($user->ID);
+
+        $mail = $this->onlyMailTo($toAdmin ? get_option('admin_email') : 'percy@example.test');
+        $this->assertSame('[100% Wool] %z %s', $mail['subject']);
+    }
+
+    public function subjectsCoreFormats()
+    {
+        return [
+            'new user'                => ['user_registration_to_user', false, function ($id) {
+                wp_new_user_notification($id, null, 'user');
+            }],
+            'new user, to the admin'  => ['user_registration_to_admin', true, function ($id) {
+                wp_new_user_notification($id, null, 'admin');
+            }],
+            'email changed'           => ['email_change_notification_after_confimation', false, function ($id) {
+                wp_update_user(['ID' => $id, 'user_email' => 'moved@example.test']);
+            }],
+            'password changed, admin' => ['password_change_to_admin', true, function ($id) {
+                wp_password_change_notification(get_user_by('ID', $id));
+            }],
+        ];
+    }
+
     /* ------------------------------------------------------ the shared template */
 
     /**
