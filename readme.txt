@@ -4,7 +4,7 @@ Tags: security, two factor authentication, limit login attempts, social login, l
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.3
-Stable tag: 3.3.1
+Stable tag: 3.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -310,6 +310,16 @@ It is not a malware scanner. It tells you which files no longer match the offici
 13. Security Checklist With One-Click Fixes
 
 == Changelog ==
+
+= 3.3.2 - Date: Dec 30, 2026 =
+* New: Choose which user roles can use application passwords.
+* Improvement: The file scan no longer reports harmless files, such as readme files, empty index.php files and host files.
+* Fix: The file scan reported bundled themes as changed when they were the copy that comes with WordPress.
+* Fix: The scan status could stay red after a scan that found nothing.
+* Fix: Refusing a sign-in with an application password could use up the server's memory.
+* Fix: On networks with one setup, a wrong application password on a subsite was counted twice.
+* Fix: The selected option was hard to read in dark mode on some settings.
+* Fix: Role names in the settings are now translated.
 
 = 3.3.1 - Date: Dec 30, 2026 =
 * Fix: On networks with one setup, social login now works only on the main site's domain and its subdomains.
