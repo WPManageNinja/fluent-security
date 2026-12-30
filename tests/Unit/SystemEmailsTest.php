@@ -691,4 +691,62 @@ class SystemEmailsTest extends BaseTestCase
         $this->assertContains('From: Acme Shop <hello@acme.test>', $headers);
         $this->assertContains('Reply-To: Acme Help <help@acme.test>', $headers);
     }
+
+    /* ------------------------------------------------- who may save a template */
+
+    public function test_an_administrator_can_save_email_templates_on_a_single_site()
+    {
+        if (is_multisite()) {
+            $this->markTestSkipped('Single site only.');
+        }
+
+        wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));
+
+        $this->assertSame([200, 200], $this->saveTemplatesOverRest());
+    }
+
+    /**
+     * A template prints reset links and login codes for whoever it is sent to, and on a
+     * network that can be somebody the subsite administrator has no say over.
+     */
+    public function test_on_multisite_only_a_network_admin_can_save_email_templates()
+    {
+        if (!is_multisite()) {
+            $this->markTestSkipped('Multisite only: run with WP_MULTISITE=1.');
+        }
+
+        $admin = self::factory()->user->create(['role' => 'administrator']);
+        wp_set_current_user($admin);
+
+        $this->assertSame([403, 403], $this->saveTemplatesOverRest());
+        $this->assertSame('Site footer', get_option('fa_system_email_settings')['template_settings']['footer_text']);
+
+        grant_super_admin($admin);
+
+        $this->assertSame([200, 200], $this->saveTemplatesOverRest());
+    }
+
+    /** @return int[] the status of saving one email, then of saving the shared template */
+    private function saveTemplatesOverRest()
+    {
+        update_option('fa_system_email_settings', ['template_settings' => ['footer_text' => 'Site footer']]);
+        SystemEmailService::resetStatics();
+
+        $email = new \WP_REST_Request('POST', '/fluent-auth/wp-default-emails/save-email-settings');
+        $email->set_body_params([
+            'email_id' => 'password_reset_to_user',
+            'settings' => [
+                'status' => 'active',
+                'email'  => ['subject' => 'Reset', 'body' => '<p>##user.password_reset_url##</p>'],
+            ],
+        ]);
+
+        $template = new \WP_REST_Request('POST', '/fluent-auth/wp-default-emails/save-template-settings');
+        $template->set_body_params(['settings' => ['footer_text' => 'New footer']]);
+
+        return [
+            rest_do_request($email)->get_status(),
+            rest_do_request($template)->get_status(),
+        ];
+    }
 }
