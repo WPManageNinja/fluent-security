@@ -15,15 +15,15 @@ const {sectionFor} = context.module.exports;
 const security = {meta: {active: 'security'}};
 
 test('the security section shows its three tabs to somebody who may manage files', () => {
-    const section = sectionFor(security, {can_manage_files: true});
+    const section = sectionFor(security, {can_manage_network: true});
 
     assert.deepEqual(Array.from(section.items, item => item.route), ['security_findings', 'security_scans', 'security_recovery']);
 });
 
 test('the bar is not drawn when Findings is the only tab left', () => {
-    assert.equal(sectionFor(security, {can_manage_files: false}), null);
+    assert.equal(sectionFor(security, {can_manage_network: false}), null);
 });
 
 test('a destination without sections has no bar', () => {
-    assert.equal(sectionFor({meta: {active: 'logs'}}, {can_manage_files: true}), null);
+    assert.equal(sectionFor({meta: {active: 'logs'}}, {can_manage_network: true}), null);
 });

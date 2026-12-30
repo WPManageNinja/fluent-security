@@ -28,13 +28,13 @@ import AboutPage from './Components/About/About.vue';
  * look for a setting. The top bar keeps only the places you go to look at something.
  */
 /*
- * On a network the files are shared, so these screens are the network admin's. The endpoints
- * behind them ask for the same; this keeps an old link from opening a page of refusals.
+ * On a network these screens are the network admin's. The endpoints behind them ask for the
+ * same; this keeps an old link from opening a page that cannot load or save.
  */
-const filesOnly = (to, from, next) => {
+const networkOnly = (fallback) => (to, from, next) => {
     const vars = window.fluentAuthAdmin || {};
 
-    next(vars.can_manage_files ? undefined : {name: 'security_findings'});
+    next(vars.can_manage_network ? undefined : {name: fallback});
 };
 
 const settingsChildren = [
@@ -112,20 +112,23 @@ const settingsChildren = [
         path: 'emails',
         name: 'settings_emails',
         component: CustomWpEmails,
-        meta: {title: 'System Emails'}
+        meta: {title: 'System Emails'},
+        beforeEnter: networkOnly('settings_general')
     },
     {
         path: 'emails/template',
         name: 'settings_email_template',
         component: TemplateSettings,
-        meta: {title: 'Email Template Design'}
+        meta: {title: 'Email Template Design'},
+        beforeEnter: networkOnly('settings_general')
     },
     {
         path: 'emails/:email_id/edit',
         name: 'settings_edit_email',
         component: EditWpEmail,
         props: true,
-        meta: {title: 'Edit Email'}
+        meta: {title: 'Edit Email'},
+        beforeEnter: networkOnly('settings_general')
     },
     {
         path: 'remote-auth',
@@ -208,7 +211,7 @@ export var routes = [
             active: 'security',
             title: 'Been Hacked?'
         },
-        beforeEnter: filesOnly
+        beforeEnter: networkOnly('security_findings')
     },
     {
         path: '/security-scans',
@@ -218,7 +221,7 @@ export var routes = [
             active: 'security',
             title: 'Monitoring'
         },
-        beforeEnter: filesOnly
+        beforeEnter: networkOnly('security_findings')
     },
     {
         path: '/security-scans/register',
@@ -228,7 +231,7 @@ export var routes = [
             active: 'security',
             title: 'Monitoring'
         },
-        beforeEnter: filesOnly
+        beforeEnter: networkOnly('security_findings')
     },
     /*
      * The login page designer covers the whole screen and draws its own header, so it

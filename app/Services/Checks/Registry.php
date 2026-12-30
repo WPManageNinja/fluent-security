@@ -59,7 +59,7 @@ class Registry
                 continue;
             }
 
-            if ($check->group() === 'files' && !Helper::canManageFiles()) {
+            if ($check->group() === 'files' && !Helper::canManageNetwork()) {
                 continue;
             }
 

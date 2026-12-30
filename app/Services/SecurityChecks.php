@@ -37,7 +37,7 @@ class SecurityChecks
         $items = [];
 
         foreach (self::definitions() as $key => $definition) {
-            if ($definition['group'] === 'files' && !Helper::canManageFiles()) {
+            if ($definition['group'] === 'files' && !Helper::canManageNetwork()) {
                 continue;
             }
 

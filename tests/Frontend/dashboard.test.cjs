@@ -136,7 +136,7 @@ test('chart segments fill their stack and preserve counts at different totals', 
 
 test('the file scan rows are only for somebody who may manage files', () => {
     const protection = {two_fa: {enrolled: 1, total: 2}, two_fa_enabled: true, scan: {registered: true, is_ok: true}, retention: 30};
-    const routes = (can) => Array.from(screen('_SecurityAside.vue', {protection, appVars: {can_manage_files: can}}).facts, fact => fact.route);
+    const routes = (can) => Array.from(screen('_SecurityAside.vue', {protection, appVars: {can_manage_network: can}}).facts, fact => fact.route);
 
     assert.equal(routes(true).filter(route => route === 'security_scans').length, 2);
     assert.equal(routes(false).includes('security_scans'), false);

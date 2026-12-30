@@ -224,7 +224,7 @@ class AdminMenuHandler
              * that question rather than riding on the app's.
              */
             'can_list_users'  => current_user_can('list_users'),
-            'can_manage_files' => Helper::canManageFiles(),
+            'can_manage_network' => Helper::canManageNetwork(),
             'me'              => [
                 'id'        => $currentUser->ID,
                 'full_name' => $fullName,

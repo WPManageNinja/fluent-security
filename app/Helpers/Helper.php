@@ -440,14 +440,12 @@ class Helper
     }
 
     /**
-     * Whether the file checks, the scan and the recovery screen are this person's.
-     *
-     * A network shares one copy of WordPress, its plugins and its web root, so there they
-     * belong to the network admin. See $networkPermissions in routes.php.
+     * Whether what a network shares is this person's to manage: its files and the system
+     * emails. Always yes on a single site. See $networkPermissions in routes.php.
      *
      * @return bool
      */
-    public static function canManageFiles()
+    public static function canManageNetwork()
     {
         return !is_multisite() || current_user_can('manage_network_options');
     }

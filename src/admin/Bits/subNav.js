@@ -26,7 +26,7 @@ export const sections = {
                 route: 'security_scans',
                 title: 'Monitoring',
                 names: ['security_scans', 'security_scan_register'],
-                when: (appVars) => !!appVars.can_manage_files
+                when: (appVars) => !!appVars.can_manage_network
             },
             /*
              * Last, and named for the situation rather than for the feature. Nobody goes
@@ -38,7 +38,7 @@ export const sections = {
                 route: 'security_recovery',
                 title: 'Been Hacked?',
                 names: ['security_recovery'],
-                when: (appVars) => !!appVars.can_manage_files
+                when: (appVars) => !!appVars.can_manage_network
             }
         ]
     }

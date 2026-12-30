@@ -110,7 +110,7 @@ export default {
             }
 
             return items.filter(item => (item.key !== 'auto_scan' || scan.registered || scan.disconnected)
-                && (item.route !== 'security_scans' || this.appVars.can_manage_files));
+                && (item.route !== 'security_scans' || this.appVars.can_manage_network));
         },
         /*
          * How often, or why never. Kept apart from the fact list so the four cases read as four

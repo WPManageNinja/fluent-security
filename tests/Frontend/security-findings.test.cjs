@@ -51,7 +51,7 @@ function screen(overrides = {}) {
         $_n: (one, many, count) => count === 1 ? one : many,
         $notify: {success() {}},
         $handleError() {},
-        appVars: {can_manage_files: true},
+        appVars: {can_manage_network: true},
         ...overrides
     };
     for (const [name, method] of Object.entries(component.methods)) instance[name] = method.bind(instance);
@@ -168,7 +168,7 @@ test('failed monitoring status is distinguished from never having run', async ()
 
 test('somebody who may not manage files never asks for the scan', async () => {
     let asked = 0;
-    const instance = screen({appVars: {can_manage_files: false}, $get: async () => { asked++; return {}; }});
+    const instance = screen({appVars: {can_manage_network: false}, $get: async () => { asked++; return {}; }});
     await instance.getScanState();
     assert.equal(asked, 0);
     assert.equal(instance.scanError, false);
