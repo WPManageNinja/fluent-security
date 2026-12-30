@@ -2,6 +2,7 @@
 
 namespace FluentAuth\App\Helpers;
 
+use FluentAuth\App\Modules\Network\NetworkMode;
 use FluentAuth\App\Services\TwoFa\WebAuthn\RelyingParty;
 
 class Activator
@@ -18,6 +19,16 @@ class Activator
             } else {
                 $site_ids = $wpdb->get_col("SELECT blog_id FROM $wpdb->blogs WHERE site_id = $wpdb->siteid;");
             }
+
+            // A network new to FluentAuth starts with one setup. One that had it keeps what it had.
+            if (!self::hasSetup()) {
+                update_site_option(NetworkMode::OPTION, 'yes');
+            }
+
+            if (get_site_option(NetworkMode::OPTION) === 'yes') {
+                $site_ids = [get_main_site_id()];
+            }
+
             // Install the plugin for all these sites.
             foreach ($site_ids as $site_id) {
                 switch_to_blog($site_id);
@@ -27,6 +38,22 @@ class Activator
         } else {
             self::migrate();
         }
+    }
+
+    /**
+     * Whether FluentAuth was ever active on any site of this network.
+     *
+     * @return bool
+     */
+    private static function hasSetup()
+    {
+        foreach (get_sites(['fields' => 'ids', 'number' => 0, 'network_id' => get_current_network_id()]) as $siteId) {
+            if (get_blog_option($siteId, '__fluent_security_db_version')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -62,6 +62,10 @@ class NetworkMode
     public static function register()
     {
         if (!self::isOn()) {
+            if (self::isNetworkActive()) {
+                (new NetworkSwitchPage())->register();
+            }
+
             return;
         }
 
@@ -77,14 +81,22 @@ class NetworkMode
     public static function isOn()
     {
         if (self::$isOn === null) {
-            $plugin = plugin_basename(FLUENT_AUTH_PLUGIN_PATH . 'fluent-security.php');
-
             self::$isOn = is_multisite()
                 && get_site_option(self::OPTION) === 'yes'
-                && array_key_exists($plugin, (array)get_site_option('active_sitewide_plugins', []));
+                && self::isNetworkActive();
         }
 
         return self::$isOn;
+    }
+
+    /**
+     * @return bool
+     */
+    private static function isNetworkActive()
+    {
+        $plugin = plugin_basename(FLUENT_AUTH_PLUGIN_PATH . 'fluent-security.php');
+
+        return array_key_exists($plugin, (array)get_site_option('active_sitewide_plugins', []));
     }
 
     /**
@@ -204,7 +216,7 @@ class NetworkMode
     }
 
     /**
-     * Test seam - the answer is worked out once per request.
+     * The answer is worked out once per request, so ask again after the switch.
      *
      * @return void
      */
@@ -243,7 +255,7 @@ class NetworkMode
      * @param callable $callback
      * @return mixed
      */
-    private static function onSite($siteId, $callback)
+    public static function onSite($siteId, $callback)
     {
         switch_to_blog($siteId);
 

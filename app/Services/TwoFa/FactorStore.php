@@ -238,6 +238,29 @@ class FactorStore
     }
 
     /**
+     * Every factor in force, whoever holds it, a page at a time.
+     *
+     * @param $afterId int
+     * @param $limit int
+     * @return array
+     */
+    public static function getActive($afterId, $limit)
+    {
+        if (!self::hasTable()) {
+            return [];
+        }
+
+        return self::hydrate(
+            flsDb()->table('fls_auth_factors')
+                ->where('status', self::STATUS_ACTIVE)
+                ->where('id', '>', (int)$afterId)
+                ->orderBy('id', 'ASC')
+                ->limit((int)$limit)
+                ->get()
+        );
+    }
+
+    /**
      * Turns stored rows into rows the rest of the plugin can use.
      *
      * One place, called by every read, so that a caller cannot get at an encrypted secret
@@ -456,10 +479,8 @@ class FactorStore
         }
 
         /*
-         * Nothing replaces a live secret today - activate() removes the row and writes a
-         * new one - so this costs a query on a path nothing currently takes. It is here so
-         * that the day something does, the secret is encrypted by the same rule as every
-         * other write rather than by whoever remembers.
+         * Only NetworkSwitch replaces a live secret - activate() removes the row and writes
+         * a new one. It is encrypted by the same rule as every other write.
          */
         if (isset($changes['secret']) && $changes['secret'] !== '') {
             $existing = flsDb()->table('fls_auth_factors')->where('id', (int)$id)->first();
