@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: FluentAuth - Auth Security Plugin 3.2.2\n"
+"Project-Id-Version: FluentAuth - Auth Security Plugin 3.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/fluent-security\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T15:32:32+00:00\n"
+"POT-Creation-Date: 2026-12-30T09:52:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fluent-security\n"
@@ -35,269 +35,287 @@ msgstr ""
 msgid "Fluent Auth Team"
 msgstr ""
 
-#: app/Helpers/Helper.php:279
-#: app/Http/Controllers/DashboardController.php:292
+#: app/Helpers/Helper.php:413
+#: app/Http/Controllers/DashboardController.php:291
 msgid "Successful"
 msgstr ""
 
-#: app/Helpers/Helper.php:284
-#: app/Http/Controllers/DashboardController.php:293
+#: app/Helpers/Helper.php:418
+#: app/Http/Controllers/DashboardController.php:292
 msgid "Failed"
 msgstr ""
 
-#: app/Helpers/Helper.php:289
-#: app/Http/Controllers/DashboardController.php:294
+#: app/Helpers/Helper.php:423
+#: app/Http/Controllers/DashboardController.php:293
 #: app/Services/TransStrings.php:260
 msgid "Blocked"
 msgstr ""
 
-#: app/Helpers/Helper.php:294
+#: app/Helpers/Helper.php:428
 msgid "Site activity"
 msgstr ""
 
-#: app/Helpers/Helper.php:349
-#: app/Services/TransStrings.php:604
+#: app/Helpers/Helper.php:483
+#: app/Services/TransStrings.php:602
 msgid "Login form"
 msgstr ""
 
-#: app/Helpers/Helper.php:350
+#: app/Helpers/Helper.php:484
 msgid "Magic link"
 msgstr ""
 
-#: app/Helpers/Helper.php:351
-#: app/Helpers/Helper.php:354
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:540
-#: app/Services/TransStrings.php:396
+#: app/Helpers/Helper.php:485
+#: app/Helpers/Helper.php:488
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:545
+#: app/Services/TransStrings.php:395
 msgid "Email code"
 msgstr ""
 
-#: app/Helpers/Helper.php:352
-#: app/Helpers/Helper.php:355
+#: app/Helpers/Helper.php:486
+#: app/Helpers/Helper.php:489
 #: app/Hooks/Handlers/TwoFaProfileHandler.php:290
 #: app/Services/TransStrings.php:232
-#: app/Services/TwoFa/FactorMigration.php:155
-#: app/Services/TwoFa/TotpTwoFaMethod.php:418
+#: app/Services/TwoFa/FactorMigration.php:156
+#: app/Services/TwoFa/TotpTwoFaMethod.php:423
 msgid "Authenticator app"
 msgstr ""
 
-#: app/Helpers/Helper.php:356
+#: app/Helpers/Helper.php:490
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:303
 #: app/Services/TransStrings.php:760
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:583
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:47
-#: app/Services/TwoFa/WebAuthn/PasskeyStore.php:256
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:593
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:48
+#: app/Services/TwoFa/WebAuthn/PasskeyStore.php:291
 msgid "Passkey"
 msgstr ""
 
-#: app/Helpers/Helper.php:358
+#: app/Helpers/Helper.php:492
 msgid "Passkey (no password)"
 msgstr ""
 
-#: app/Helpers/Helper.php:359
+#: app/Helpers/Helper.php:493
 msgid "Two-factor setup"
 msgstr ""
 
-#: app/Helpers/Helper.php:360
+#: app/Helpers/Helper.php:494
 msgid "Two-factor skipped (wp-config)"
 msgstr ""
 
-#: app/Helpers/Helper.php:361
+#: app/Helpers/Helper.php:495
 msgid "Application password"
 msgstr ""
 
-#: app/Helpers/Helper.php:364
+#: app/Helpers/Helper.php:498
 msgid "Programmatic login"
 msgstr ""
 
-#: app/Helpers/Helper.php:365
-#: app/Services/TransStrings.php:499
+#: app/Helpers/Helper.php:499
+#: app/Services/TransStrings.php:498
 msgid "Google"
 msgstr ""
 
-#: app/Helpers/Helper.php:366
-#: app/Services/TransStrings.php:486
+#: app/Helpers/Helper.php:500
+#: app/Services/TransStrings.php:485
 msgid "GitHub"
 msgstr ""
 
-#: app/Helpers/Helper.php:367
-#: app/Services/TransStrings.php:448
+#: app/Helpers/Helper.php:501
+#: app/Services/TransStrings.php:447
 msgid "Facebook"
 msgstr ""
 
-#: app/Helpers/Helper.php:368
-#: app/Services/TransStrings.php:587
+#: app/Helpers/Helper.php:502
+#: app/Services/TransStrings.php:585
 msgid "LinkedIn"
 msgstr ""
 
-#: app/Helpers/Helper.php:376
+#: app/Helpers/Helper.php:510
 msgid "Sessions cleared"
 msgstr ""
 
-#: app/Helpers/Helper.php:377
+#: app/Helpers/Helper.php:511
 msgid "Bulk password reset started"
 msgstr ""
 
-#: app/Helpers/Helper.php:378
+#: app/Helpers/Helper.php:512
 msgid "Bulk password reset finished"
 msgstr ""
 
-#: app/Helpers/Helper.php:379
+#: app/Helpers/Helper.php:513
 msgid "File deleted"
 msgstr ""
 
-#: app/Helpers/Helper.php:380
+#: app/Helpers/Helper.php:514
 msgid "File quarantined"
 msgstr ""
 
-#: app/Helpers/Helper.php:381
+#: app/Helpers/Helper.php:515
 msgid "File restored"
 msgstr ""
 
-#: app/Helpers/Helper.php:382
+#: app/Helpers/Helper.php:516
 msgid "WordPress reinstalled"
 msgstr ""
 
-#: app/Helpers/Helper.php:383
+#: app/Helpers/Helper.php:517
 msgid "Plugin reinstalled"
 msgstr ""
 
-#: app/Helpers/Helper.php:384
+#: app/Helpers/Helper.php:518
 msgid "Theme reinstalled"
 msgstr ""
 
-#: app/Helpers/Helper.php:385
+#: app/Helpers/Helper.php:519
 msgid "Plugin activated"
 msgstr ""
 
-#: app/Helpers/Helper.php:386
+#: app/Helpers/Helper.php:520
 msgid "Plugin deactivated"
 msgstr ""
 
-#: app/Helpers/Helper.php:387
+#: app/Helpers/Helper.php:521
 msgid "Plugin updated"
 msgstr ""
 
-#: app/Helpers/Helper.php:388
+#: app/Helpers/Helper.php:522
 msgid "Password reset requested"
 msgstr ""
 
-#: app/Helpers/Helper.php:389
+#: app/Helpers/Helper.php:523
 msgid "Application password revoked"
 msgstr ""
 
-#: app/Helpers/Helper.php:390
+#: app/Helpers/Helper.php:524
 msgid "Account created"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:74
+#: app/Hooks/Handlers/AdminMenuHandler.php:77
+#: app/Modules/Network/NetworkSwitchPage.php:32
 msgid "FluentAuth Settings"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:75
+#: app/Hooks/Handlers/AdminMenuHandler.php:78
+#: app/Modules/Network/NetworkSwitchPage.php:33
+#: app/Modules/Network/NetworkSwitchPage.php:73
 msgid "FluentAuth"
-msgstr ""
-
-#: app/Hooks/Handlers/AdminMenuHandler.php:98
-#: app/Hooks/Handlers/AdminMenuHandler.php:99
-#: app/Services/TransStrings.php:357
-#: fluent-security.php:99
-msgid "Dashboard"
 msgstr ""
 
 #: app/Hooks/Handlers/AdminMenuHandler.php:107
 #: app/Hooks/Handlers/AdminMenuHandler.php:108
+#: app/Services/TransStrings.php:356
+#: fluent-security.php:105
+msgid "Dashboard"
+msgstr ""
+
+#: app/Hooks/Handlers/AdminMenuHandler.php:116
+#: app/Hooks/Handlers/AdminMenuHandler.php:117
 #: app/Services/TransStrings.php:613
 msgid "Logs"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:120
-#: app/Hooks/Handlers/AdminMenuHandler.php:121
+#: app/Hooks/Handlers/AdminMenuHandler.php:129
+#: app/Hooks/Handlers/AdminMenuHandler.php:130
 #: app/Services/TransStrings.php:915
 msgid "Security"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:129
-#: app/Hooks/Handlers/AdminMenuHandler.php:130
+#: app/Hooks/Handlers/AdminMenuHandler.php:138
+#: app/Hooks/Handlers/AdminMenuHandler.php:139
 #: app/Services/TransStrings.php:946
-#: fluent-security.php:93
+#: fluent-security.php:99
 msgid "Settings"
 msgstr ""
 
-#: app/Hooks/Handlers/BasicTasksHandler.php:237
+#: app/Hooks/Handlers/AdminMenuHandler.php:155
+#: app/Services/TransStrings.php:594
+msgid "Login & Signup Forms"
+msgstr ""
+
+#: app/Hooks/Handlers/AdminMenuHandler.php:156
+#: app/Services/TransStrings.php:595
+msgid "Login Page Design"
+msgstr ""
+
+#: app/Hooks/Handlers/AdminMenuHandler.php:157
+#: app/Services/TransStrings.php:596
+msgid "Login Redirects"
+msgstr ""
+
+#: app/Hooks/Handlers/BasicTasksHandler.php:249
 msgid "You do not have access to list users. Restriction added from fluent auth plugin"
 msgstr ""
 
 #. translators: %s: Plugin Name
-#: app/Hooks/Handlers/BasicTasksHandler.php:349
+#: app/Hooks/Handlers/BasicTasksHandler.php:361
 #, php-format
 msgid "Thank you for installing %s. Open the settings to choose how your site is protected."
 msgstr ""
 
-#: app/Hooks/Handlers/BasicTasksHandler.php:350
+#: app/Hooks/Handlers/BasicTasksHandler.php:362
 msgid "Open the settings"
 msgstr ""
 
-#: app/Hooks/Handlers/BasicTasksHandler.php:439
-#: app/Http/Controllers/DashboardController.php:194
+#: app/Hooks/Handlers/BasicTasksHandler.php:451
+#: app/Http/Controllers/DashboardController.php:193
 msgid "Successful Logins"
 msgstr ""
 
-#: app/Hooks/Handlers/BasicTasksHandler.php:443
+#: app/Hooks/Handlers/BasicTasksHandler.php:455
 msgid "Failed Logins"
 msgstr ""
 
-#: app/Hooks/Handlers/BasicTasksHandler.php:447
+#: app/Hooks/Handlers/BasicTasksHandler.php:459
 msgid "Blocked Logins"
 msgstr ""
 
-#: app/Hooks/Handlers/BasicTasksHandler.php:459
+#: app/Hooks/Handlers/BasicTasksHandler.php:471
 msgid "Login via URL"
 msgstr ""
 
 #. translators: %s: site URL
-#: app/Hooks/Handlers/BasicTasksHandler.php:487
+#: app/Hooks/Handlers/BasicTasksHandler.php:499
 #, php-format
 msgid "Here is the daily report of sign-in activity on %s."
 msgstr ""
 
 #. translators: %s: site URL
-#: app/Hooks/Handlers/BasicTasksHandler.php:489
+#: app/Hooks/Handlers/BasicTasksHandler.php:501
 #, php-format
 msgid "Here is the weekly report of sign-in activity on %s."
 msgstr ""
 
 #. translators: %s: site URL
-#: app/Hooks/Handlers/BasicTasksHandler.php:491
+#: app/Hooks/Handlers/BasicTasksHandler.php:503
 #, php-format
 msgid "Here is the monthly report of sign-in activity on %s."
 msgstr ""
 
 #. translators: 1: site name, 2: date
-#: app/Hooks/Handlers/BasicTasksHandler.php:496
+#: app/Hooks/Handlers/BasicTasksHandler.php:508
 #, php-format
 msgid "Daily report for %1$s - %2$s"
 msgstr ""
 
 #. translators: 1: site name, 2: date
-#: app/Hooks/Handlers/BasicTasksHandler.php:498
+#: app/Hooks/Handlers/BasicTasksHandler.php:510
 #, php-format
 msgid "Weekly report for %1$s - %2$s"
 msgstr ""
 
 #. translators: 1: site name, 2: date
-#: app/Hooks/Handlers/BasicTasksHandler.php:500
+#: app/Hooks/Handlers/BasicTasksHandler.php:512
 #, php-format
 msgid "Monthly report for %1$s - %2$s"
 msgstr ""
 
-#: app/Hooks/Handlers/BasicTasksHandler.php:504
+#: app/Hooks/Handlers/BasicTasksHandler.php:516
 #: app/Hooks/Handlers/LoginSecurityHandler.php:1244
 #: app/Hooks/Handlers/LoginSecurityHandler.php:1328
 msgid "Hello there,"
 msgstr ""
 
 #. translators: %s: site name
-#: app/Hooks/Handlers/BasicTasksHandler.php:514
+#: app/Hooks/Handlers/BasicTasksHandler.php:526
 #, php-format
 msgid "Sign-in report for %s"
 msgstr ""
@@ -345,9 +363,9 @@ msgid "Already have an account?"
 msgstr ""
 
 #: app/Hooks/Handlers/CustomAuthHandler.php:307
-#: app/Services/TransStrings.php:595
+#: app/Services/TransStrings.php:593
 #: app/Services/TwoFa/EmailTwoFaMethod.php:205
-#: app/Services/TwoFa/TotpTwoFaMethod.php:324
+#: app/Services/TwoFa/TotpTwoFaMethod.php:329
 msgid "Login"
 msgstr ""
 
@@ -362,8 +380,8 @@ msgstr ""
 #: app/Hooks/Handlers/MagicLoginHandler.php:101
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:902
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:913
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:715
-#: app/Services/TransStrings.php:328
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:720
+#: app/Services/TransStrings.php:327
 msgid "Continue"
 msgstr ""
 
@@ -388,19 +406,19 @@ msgstr ""
 #: app/Hooks/Handlers/LoginSecurityHandler.php:1321
 #: app/Http/Controllers/SystemEmailsController.php:45
 #: app/Services/SystemEmailService.php:120
-#: app/Services/TransStrings.php:1204
+#: app/Services/TransStrings.php:1203
 msgid "Username"
 msgstr ""
 
 #: app/Hooks/Handlers/CustomAuthHandler.php:574
 #: app/Hooks/Handlers/CustomAuthHandler.php:601
-#: app/Services/TransStrings.php:392
+#: app/Services/TransStrings.php:391
 msgid "Email Address"
 msgstr ""
 
 #: app/Hooks/Handlers/CustomAuthHandler.php:576
 #: app/Hooks/Handlers/CustomAuthHandler.php:603
-#: app/Services/TransStrings.php:1293
+#: app/Services/TransStrings.php:1292
 msgid "Your Email Address"
 msgstr ""
 
@@ -463,7 +481,7 @@ msgid "Your account has been created. You can sign in now."
 msgstr ""
 
 #: app/Hooks/Handlers/CustomAuthHandler.php:1095
-#: app/Services/AuthService.php:226
+#: app/Services/AuthService.php:227
 msgid "Please complete the second step to finish signing in."
 msgstr ""
 
@@ -533,7 +551,7 @@ msgid "Password must be at least 6 characters long"
 msgstr ""
 
 #: app/Hooks/Handlers/CustomAuthHandler.php:1469
-#: app/Services/TransStrings.php:1205
+#: app/Services/TransStrings.php:1204
 msgid "Username or Email Address"
 msgstr ""
 
@@ -543,7 +561,7 @@ msgid "Remember Me"
 msgstr ""
 
 #: app/Hooks/Handlers/CustomAuthHandler.php:1472
-#: app/Services/TransStrings.php:593
+#: app/Services/TransStrings.php:591
 msgid "Log In"
 msgstr ""
 
@@ -575,20 +593,24 @@ msgid "One tap sign-in is not available on this site."
 msgstr ""
 
 #: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:86
+msgid "This sign-in did not start on this site. Please open the login page and try again."
+msgstr ""
+
+#: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:92
 msgid "You are already logged in."
 msgstr ""
 
-#: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:172
-#: app/Hooks/Handlers/SocialAuthHandler.php:312
+#: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:211
+#: app/Hooks/Handlers/SocialAuthHandler.php:320
 msgid "Your Google email address does not match with your current account email address. Please use the same email address"
 msgstr ""
 
-#: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:177
-#: app/Hooks/Handlers/SocialAuthHandler.php:317
+#: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:216
+#: app/Hooks/Handlers/SocialAuthHandler.php:325
 msgid "Sorry! we could not find your valid email from Google API"
 msgstr ""
 
-#: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:257
+#: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:296
 msgid "An error occurred during the login process. Please try again."
 msgstr ""
 
@@ -599,7 +621,7 @@ msgstr ""
 #: app/Hooks/Handlers/LoginCustomizerHandler.php:120
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:388
 #: app/Services/TransStrings.php:944
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:70
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:72
 msgid "Set up two-factor authentication"
 msgstr ""
 
@@ -609,7 +631,7 @@ msgid "Logo"
 msgstr ""
 
 #: app/Hooks/Handlers/LoginCustomizerHandler.php:224
-#: app/Services/TransStrings.php:1294
+#: app/Services/TransStrings.php:1293
 msgid "Your Full Name"
 msgstr ""
 
@@ -630,7 +652,7 @@ msgid "terms and conditions."
 msgstr ""
 
 #: app/Hooks/Handlers/LoginCustomizerHandler.php:247
-#: app/Services/TransStrings.php:521
+#: app/Services/TransStrings.php:520
 msgid "I agree to the terms and conditions"
 msgstr ""
 
@@ -746,7 +768,7 @@ msgstr ""
 #: app/Hooks/Handlers/LoginSecurityHandler.php:1322
 #: app/Http/Controllers/SystemEmailsController.php:44
 #: app/Services/SystemEmailService.php:119
-#: app/Services/TransStrings.php:391
+#: app/Services/TransStrings.php:390
 msgid "Email"
 msgstr ""
 
@@ -838,8 +860,8 @@ msgstr ""
 
 #: app/Hooks/Handlers/PasskeyLoginHandler.php:147
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:688
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:328
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:481
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:338
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:538
 msgid "Waiting for your passkey…"
 msgstr ""
 
@@ -861,113 +883,70 @@ msgid "Sign in with a passkey"
 msgstr ""
 
 #: app/Hooks/Handlers/PasskeyLoginHandler.php:274
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:352
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:386
 msgid "The passkey response could not be read. Please try again."
 msgstr ""
 
-#: app/Hooks/Handlers/PasskeyProfileHandler.php:66
+#: app/Hooks/Handlers/PasskeyProfileHandler.php:67
 msgid "This server cannot generate a secure challenge."
 msgstr ""
 
-#: app/Hooks/Handlers/PasskeyProfileHandler.php:99
+#: app/Hooks/Handlers/PasskeyProfileHandler.php:100
 msgid "That took too long. Please try again."
 msgstr ""
 
-#: app/Hooks/Handlers/PasskeyProfileHandler.php:106
+#: app/Hooks/Handlers/PasskeyProfileHandler.php:107
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:285
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:565
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:575
 msgid "The passkey response could not be read."
 msgstr ""
 
-#: app/Hooks/Handlers/PasskeyProfileHandler.php:114
+#: app/Hooks/Handlers/PasskeyProfileHandler.php:115
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:296
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:576
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:586
 msgid "That passkey could not be verified. Please try again."
 msgstr ""
 
-#: app/Hooks/Handlers/PasskeyProfileHandler.php:131
+#: app/Hooks/Handlers/PasskeyProfileHandler.php:132
 msgid "Passkey registered."
 msgstr ""
 
-#: app/Hooks/Handlers/PasskeyProfileHandler.php:178
+#: app/Hooks/Handlers/PasskeyProfileHandler.php:179
 msgid "Your passkey is registered. Save these recovery codes - without them a lost device would lock you out, so the passkey is not asked for at sign-in until you have them. They are not shown again."
 msgstr ""
 
-#: app/Hooks/Handlers/PasskeyProfileHandler.php:194
+#: app/Hooks/Handlers/PasskeyProfileHandler.php:195
 msgid "That passkey could not be removed."
 msgstr ""
 
-#: app/Hooks/Handlers/PasskeyProfileHandler.php:197
+#: app/Hooks/Handlers/PasskeyProfileHandler.php:198
 msgid "Passkey removed."
 msgstr ""
 
-#: app/Hooks/Handlers/PasskeyProfileHandler.php:210
+#: app/Hooks/Handlers/PasskeyProfileHandler.php:211
 msgid "That passkey could not be renamed."
 msgstr ""
 
-#: app/Hooks/Handlers/PasskeyProfileHandler.php:213
+#: app/Hooks/Handlers/PasskeyProfileHandler.php:214
 msgid "Passkey renamed."
 msgstr ""
 
-#: app/Hooks/Handlers/PasskeyProfileHandler.php:243
+#: app/Hooks/Handlers/PasskeyProfileHandler.php:249
 #: app/Hooks/Handlers/TotpProfileHandler.php:204
 msgid "You cannot change this account."
 msgstr ""
 
-#: app/Hooks/Handlers/PasskeyProfileHandler.php:252
+#: app/Hooks/Handlers/PasskeyProfileHandler.php:258
 msgid "A passkey can only be added to your own account."
 msgstr ""
 
-#: app/Hooks/Handlers/PasskeyProfileHandler.php:258
+#: app/Hooks/Handlers/PasskeyProfileHandler.php:264
 msgid "Unknown user."
 msgstr ""
 
-#: app/Hooks/Handlers/PasskeyProfileHandler.php:262
+#: app/Hooks/Handlers/PasskeyProfileHandler.php:268
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:263
 msgid "Passkeys are not enabled for this account."
-msgstr ""
-
-#: app/Hooks/Handlers/PhpAdvisoryHandler.php:51
-msgid "Sorry, you are not allowed to do that."
-msgstr ""
-
-#: app/Hooks/Handlers/PhpAdvisoryHandler.php:101
-#: app/Services/TransStrings.php:573
-msgid "Learn more"
-msgstr ""
-
-#: app/Hooks/Handlers/PhpAdvisoryHandler.php:105
-#: app/Services/TransStrings.php:640
-msgid "My host confirmed this is patched"
-msgstr ""
-
-#. translators: %s: PHP version, e.g. 8.3.20
-#: app/Hooks/Handlers/PhpAdvisoryHandler.php:136
-#: app/Hooks/Handlers/PhpAdvisoryHandler.php:146
-#, php-format
-msgid "This site runs PHP %s, which has a critical security hole that lets attackers take over the server."
-msgstr ""
-
-#. translators: %s: the PHP version that contains the fix, e.g. 8.3.36
-#: app/Hooks/Handlers/PhpAdvisoryHandler.php:138
-#, php-format
-msgid "Ask your hosting provider to update PHP to %s or newer. This is a server update; no plugin can fix it."
-msgstr ""
-
-#. translators: %s: PHP version, e.g. 8.3.20
-#: app/Hooks/Handlers/PhpAdvisoryHandler.php:141
-#, php-format
-msgid "This site runs PHP %s, which may have a critical security hole that lets attackers take over the server."
-msgstr ""
-
-#. translators: %s: the PHP version that contains the fix, e.g. 8.3.36
-#: app/Hooks/Handlers/PhpAdvisoryHandler.php:143
-#, php-format
-msgid "Linux distributions often patch PHP without changing the version number, so your server may already be safe. Ask your hosting provider if the security patch is applied. If not, ask them to update PHP to %s or newer."
-msgstr ""
-
-#: app/Hooks/Handlers/PhpAdvisoryHandler.php:147
-msgid "This PHP version no longer gets security fixes. Upgrade to PHP 8.2 or newer; your hosting provider can do this for you."
 msgstr ""
 
 #: app/Hooks/Handlers/SiteActivityHandler.php:72
@@ -1016,79 +995,79 @@ msgstr ""
 msgid "Updated %1$s to %2$s."
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:230
+#: app/Hooks/Handlers/SocialAuthHandler.php:238
 msgid "Sorry! we could not authenticate you via github"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:243
+#: app/Hooks/Handlers/SocialAuthHandler.php:251
 msgid "Your Github email address does not match with your current account email address. Please use the same email address"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:248
+#: app/Hooks/Handlers/SocialAuthHandler.php:256
 msgid "Sorry! we could not find your valid email via github"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:294
+#: app/Hooks/Handlers/SocialAuthHandler.php:302
 msgid "Sorry! we could not authenticate you via google"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:363
+#: app/Hooks/Handlers/SocialAuthHandler.php:371
 msgid "Sorry! we could not authenticate you via Facebook"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:381
+#: app/Hooks/Handlers/SocialAuthHandler.php:389
 msgid "Your Facebook email address does not match with your current account email address. Please use the same email address"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:386
+#: app/Hooks/Handlers/SocialAuthHandler.php:394
 msgid "Sorry! we could not find your valid email from Facebook API"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:432
+#: app/Hooks/Handlers/SocialAuthHandler.php:440
 msgid "Sorry! we could not authenticate you via LinkedIn"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:450
+#: app/Hooks/Handlers/SocialAuthHandler.php:458
 msgid "Your LinkedIn email address does not match with your current account email address. Please use the same email address"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:455
+#: app/Hooks/Handlers/SocialAuthHandler.php:463
 msgid "Sorry! we could not find your valid email from LinkedIn API"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:509
+#: app/Hooks/Handlers/SocialAuthHandler.php:517
 msgid "Login with"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:537
+#: app/Hooks/Handlers/SocialAuthHandler.php:545
 #, php-format
 msgid "%s Google"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:549
+#: app/Hooks/Handlers/SocialAuthHandler.php:557
 #, php-format
 msgid "%s Github"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:560
+#: app/Hooks/Handlers/SocialAuthHandler.php:568
 #, php-format
 msgid "%s Facebook"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:571
+#: app/Hooks/Handlers/SocialAuthHandler.php:579
 #, php-format
 msgid "%s LinkedIn"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:630
+#: app/Hooks/Handlers/SocialAuthHandler.php:638
 msgid "Signup with"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:788
+#: app/Hooks/Handlers/SocialAuthHandler.php:796
 msgid "Login or Signup"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:789
+#: app/Hooks/Handlers/SocialAuthHandler.php:797
 msgid "Connect with"
 msgstr ""
 
@@ -1182,7 +1161,7 @@ msgid "A second device - your phone as well as your laptop - means losing one do
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:644
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:249
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:259
 msgid "Use your fingerprint, face or screen lock. Nothing to install, and nothing to type."
 msgstr ""
 
@@ -1191,7 +1170,7 @@ msgid "Set up a passkey"
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:663
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:258
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:268
 msgid "Use an authenticator app instead"
 msgstr ""
 
@@ -1201,13 +1180,13 @@ msgid "Not now"
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:695
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:335
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:345
 msgid "That was cancelled. You can try again, or use an authenticator app."
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:696
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:336
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:482
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:346
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:539
 msgid "That was cancelled. You can try again."
 msgstr ""
 
@@ -1216,12 +1195,12 @@ msgid "Saving your passkey…"
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:703
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:343
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:353
 msgid "This browser cannot set up a passkey. Try another browser, or a device with Touch ID, Windows Hello or a security key."
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:737
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:620
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:625
 msgid "A secret could not be generated on this server, so an authenticator app cannot be set up. Please contact your host."
 msgstr ""
 
@@ -1238,8 +1217,8 @@ msgid "There is no second factor to set up on this account."
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:783
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:634
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:401
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:639
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:411
 msgid "QR code for setting up your authenticator app"
 msgstr ""
 
@@ -1252,24 +1231,24 @@ msgid "Scan this with an authenticator app, then enter the code it shows to conf
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:806
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:652
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:415
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:657
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:425
 msgid "Setup key"
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:814
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:423
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:433
 msgid "Cannot scan the code? Choose \"enter a setup key\" in your app and paste this in. Spaces do not matter."
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:817
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:668
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:287
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:673
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:297
 msgid "Code from your app"
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:822
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:297
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:307
 msgid "Nothing changes until you enter a code and finish."
 msgstr ""
 
@@ -1278,7 +1257,7 @@ msgid "Finish setup"
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:845
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:308
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:318
 msgid "Use a passkey instead"
 msgstr ""
 
@@ -1331,7 +1310,7 @@ msgid "That code has expired. Please sign in again."
 msgstr ""
 
 #: app/Hooks/Handlers/TwoFaHandler.php:501
-#: app/Services/TwoFa/TotpTwoFaMethod.php:261
+#: app/Services/TwoFa/TotpTwoFaMethod.php:270
 msgid "That way of signing in is not available for your account."
 msgstr ""
 
@@ -1361,17 +1340,17 @@ msgstr ""
 msgid "This account needs a second factor, which cannot be completed over the REST API. Sign in through the site's login page, or use an application password."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaHandler.php:1247
+#: app/Hooks/Handlers/TwoFaHandler.php:1256
 msgid "Finish signing in"
 msgstr ""
 
 #. translators: %s: URL of the second factor form
-#: app/Hooks/Handlers/TwoFaHandler.php:1252
+#: app/Hooks/Handlers/TwoFaHandler.php:1261
 #, php-format
 msgid "Finish signing in at %s"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaHandler.php:1480
+#: app/Hooks/Handlers/TwoFaHandler.php:1489
 msgid "That code is not correct."
 msgstr ""
 
@@ -1428,14 +1407,14 @@ msgstr ""
 
 #: app/Hooks/Handlers/TwoFaProfileHandler.php:292
 #: app/Hooks/Handlers/TwoFaProfileHandler.php:349
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:544
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:549
 #: app/Services/TransStrings.php:163
 msgid "Active"
 msgstr ""
 
 #: app/Hooks/Handlers/TwoFaProfileHandler.php:292
 #: app/Hooks/Handlers/TwoFaProfileHandler.php:352
-#: app/Services/TransStrings.php:697
+#: app/Services/TransStrings.php:696
 msgid "Not set up"
 msgstr ""
 
@@ -1478,226 +1457,232 @@ msgstr ""
 msgid "Synced across devices"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:413
+#. translators: %s: a domain name, such as example.com
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:409
+#, php-format
+msgid "Only works on %s"
+msgstr ""
+
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:418
 #: app/Services/TransStrings.php:841
 msgid "Remove"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:432
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:437
 msgid "Not in use yet. This account needs another way to sign in before the passkey is asked for."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:434
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:439
 msgid "Not in use yet. If you lost this device you would be locked out, so set up another way to sign in first."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:444
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:449
 msgid "Generate recovery codes below, set up an authenticator app, or add a second passkey."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:446
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:451
 msgid "Generate recovery codes below, or add a second passkey."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:480
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:485
 msgid "None on this account yet. Generate a set so that losing the device does not lock you out."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:482
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:487
 msgid "Running low. Generate a new set and keep it away from the device you sign in with."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:484
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:489
 msgid "Single-use codes to get back in if you lose the device."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:500
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:505
 msgid "Replace"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:500
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:505
 msgid "Generate"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:509
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:514
 #: app/Services/TransStrings.php:820
 msgid "Recovery codes"
 msgstr ""
 
 #. translators: %d: number of unused recovery codes
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:512
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:517
 #, php-format
 msgid "%d left"
 msgid_plural "%d left"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:542
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:547
 msgid "Sent only when no passkey or authenticator app can be used."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:543
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:548
 msgid "A code is sent to this account's email address at sign-in."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:544
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:549
 msgid "Standby"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:547
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:552
 msgid "Set by the site"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:637
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:642
 msgid "Set up your authenticator app"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:641
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:646
 msgid "Scan this with your authenticator app, then type the code it shows to pair the two."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:651
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:656
 msgid "Cannot scan it?"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:660
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:665
 msgid "Choose \"enter a setup key\" in your app and paste this in. Spaces do not matter."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:662
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:667
 msgid "Or a setup link"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:664
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:669
 msgid "Some password managers accept this directly."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:673
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:678
 msgid "Nothing changes until you finish - this saves your profile along with it."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:678
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:683
 msgid "Verify and turn on"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:681
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:718
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:686
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:723
 #: app/Services/TransStrings.php:276
 msgid "Cancel"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:699
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:704
 msgid "Add a passkey"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:703
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:708
 msgid "Your device will ask for your fingerprint, face or PIN. None of that ever reaches this site - only a public key it can check signatures against."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:707
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:712
 msgid "Name this device"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:710
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:715
 msgid "Work laptop"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:711
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:716
 msgid "So you can tell it apart from the others later."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:744
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:749
 msgid "Your recovery codes"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:751
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:756
 msgid "Each code works once. Store them somewhere other than the device you sign in with - they are not shown again."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:762
-#: app/Services/TransStrings.php:333
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:767
+#: app/Services/TransStrings.php:332
 msgid "Copy"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:763
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:768
 msgid "Download"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:765
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:770
 msgid "I have saved them"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:795
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:800
 msgid "JavaScript is switched off, so the buttons above cannot act. Tick what you need and save this profile instead."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:802
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:807
 msgid "Turn off the authenticator app for my account"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:804
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:809
 msgid "Turn off the authenticator app for this user"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:814
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:819
 msgid "Generate a new set of recovery codes (this invalidates the old ones)"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:863
-#: app/Services/TransStrings.php:308
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:868
+#: app/Services/TransStrings.php:307
 msgid "Close"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:1141
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:1146
 msgid "This browser cannot create passkeys."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:1142
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:1147
 msgid "Follow the prompt from your device…"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:1143
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:1148
 msgid "Saving…"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:1144
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:1149
 msgid "Cancelled."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:1145
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:1150
 msgid "Working…"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:1146
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:1151
 msgid "Copied."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:1147
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:1152
 msgid "Remove this passkey? If it is the only one on the account, make sure there is still another way to sign in."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:1149
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:1154
 msgid "Turn off the authenticator app? Your account will be protected by its password alone unless another factor is set up."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:1150
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:1155
 msgid "Turn off the authenticator app for this user? Their account will be protected by its password alone unless another factor is set up."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:1151
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:1156
 msgid "Generate a new set? The codes you have now stop working straight away."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:1152
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:1157
 msgid "Generate a set of recovery codes? They are shown once, so have somewhere to keep them."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaProfileHandler.php:1153
+#: app/Hooks/Handlers/TwoFaProfileHandler.php:1158
 msgid "Here is your new set. The previous codes no longer work."
 msgstr ""
 
 #: app/Hooks/Handlers/TwoFaReminderHandler.php:69
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:237
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:247
 msgid "Two-factor authentication is required for your account."
 msgstr ""
 
@@ -1751,45 +1736,45 @@ msgstr[1] ""
 msgid "The snapshot has been cleared."
 msgstr ""
 
-#: app/Http/Controllers/DashboardController.php:101
+#: app/Http/Controllers/DashboardController.php:100
 #: app/Services/TransStrings.php:1148
 msgid "Today"
 msgstr ""
 
-#: app/Http/Controllers/DashboardController.php:106
-#: app/Services/TransStrings.php:560
+#: app/Http/Controllers/DashboardController.php:105
+#: app/Services/TransStrings.php:559
 msgid "Last 7 days"
 msgstr ""
 
-#: app/Http/Controllers/DashboardController.php:111
-#: app/Services/TransStrings.php:559
+#: app/Http/Controllers/DashboardController.php:110
+#: app/Services/TransStrings.php:558
 msgid "Last 30 days"
 msgstr ""
 
-#: app/Http/Controllers/DashboardController.php:116
+#: app/Http/Controllers/DashboardController.php:115
 #: app/Services/TransStrings.php:1124
 msgid "This month"
 msgstr ""
 
-#: app/Http/Controllers/DashboardController.php:121
+#: app/Http/Controllers/DashboardController.php:120
 #: app/Services/TransStrings.php:199
 msgid "All time"
 msgstr ""
 
-#: app/Http/Controllers/DashboardController.php:201
+#: app/Http/Controllers/DashboardController.php:200
 msgid "Failed Attempts"
 msgstr ""
 
-#: app/Http/Controllers/DashboardController.php:208
+#: app/Http/Controllers/DashboardController.php:207
 msgid "Blocked Attempts"
 msgstr ""
 
-#: app/Http/Controllers/DashboardController.php:215
+#: app/Http/Controllers/DashboardController.php:214
 msgid "Users with 2FA"
 msgstr ""
 
 #. translators: %s: total number of users on the site
-#: app/Http/Controllers/DashboardController.php:218
+#: app/Http/Controllers/DashboardController.php:217
 #, php-format
 msgid "of %s users"
 msgstr ""
@@ -1797,9 +1782,9 @@ msgstr ""
 #. translators: %s: a length of time, e.g. "3 days"
 #. translators: %s: a length of time, for example "3 days"
 #. translators: %s is a time span, e.g. 5 mins or 2 hours
-#: app/Http/Controllers/DashboardController.php:534
+#: app/Http/Controllers/DashboardController.php:532
 #: app/Http/Controllers/LogsController.php:80
-#: app/Services/AppPasswords.php:216
+#: app/Services/AppPasswords.php:220
 #: app/Services/Recovery/FileRecovery.php:277
 #: app/Services/Recovery/FileRecovery.php:304
 #: app/Services/Recovery/FileRecovery.php:1066
@@ -2240,20 +2225,20 @@ msgstr ""
 msgid "Bot protection settings have been saved."
 msgstr ""
 
-#: app/Http/Controllers/TwoFaController.php:76
+#: app/Http/Controllers/TwoFaController.php:77
 msgid "The user could not be found"
 msgstr ""
 
-#: app/Http/Controllers/TwoFaController.php:82
+#: app/Http/Controllers/TwoFaController.php:83
 msgid "You are not allowed to change this user"
 msgstr ""
 
-#: app/Http/Controllers/TwoFaController.php:90
+#: app/Http/Controllers/TwoFaController.php:91
 msgid "This user does not have an authenticator app set up"
 msgstr ""
 
 #. translators: %s: the user's login name
-#: app/Http/Controllers/TwoFaController.php:101
+#: app/Http/Controllers/TwoFaController.php:102
 #, php-format
 msgid "The authenticator app for %s has been turned off. They can set up a new one from their profile."
 msgstr ""
@@ -2330,6 +2315,76 @@ msgid_plural "%d could not be read even with that key, so their owners will be a
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: %s: name of the site
+#: app/Modules/Network/NetworkSwitch.php:71
+#, php-format
+msgid "The encryption key for authenticator secrets is missing or has changed on \"%s\". Fix it in the FluentAuth settings of that site, under Two-Factor Authentication, then come back here."
+msgstr ""
+
+#: app/Modules/Network/NetworkSwitch.php:251
+msgid "The two-factor methods could not be copied, so nothing was changed and every site still has its own setup. Please try again."
+msgstr ""
+
+#: app/Modules/Network/NetworkSwitchPage.php:50
+msgid "Sorry, you are not allowed to access this page."
+msgstr ""
+
+#: app/Modules/Network/NetworkSwitchPage.php:75
+msgid "Use one login security setup for the whole network"
+msgstr ""
+
+#: app/Modules/Network/NetworkSwitchPage.php:76
+msgid "Your sites share their user accounts, but each site has its own FluentAuth settings. Somebody can sign in on the site with the weakest rules and then open the others."
+msgstr ""
+
+#: app/Modules/Network/NetworkSwitchPage.php:77
+msgid "With one setup, you set the rules here and they apply to every site."
+msgstr ""
+
+#: app/Modules/Network/NetworkSwitchPage.php:79
+msgid "What changes"
+msgstr ""
+
+#: app/Modules/Network/NetworkSwitchPage.php:82
+msgid "The settings of the main site apply to every site."
+msgstr ""
+
+#: app/Modules/Network/NetworkSwitchPage.php:83
+msgid "Check them first"
+msgstr ""
+
+#: app/Modules/Network/NetworkSwitchPage.php:85
+msgid "Only network admins can change login security. Site admins keep the login forms, the login page design and the login redirects of their site."
+msgstr ""
+
+#: app/Modules/Network/NetworkSwitchPage.php:86
+msgid "Passkeys, authenticator apps and recovery codes from every site are kept."
+msgstr ""
+
+#: app/Modules/Network/NetworkSwitchPage.php:88
+msgid "A passkey made on a site with its own domain or subdomain keeps working as the second step on that site only. On the other sites, its owner is asked for an authenticator app or a recovery code."
+msgstr ""
+
+#. translators: %s: number of people
+#: app/Modules/Network/NetworkSwitchPage.php:96
+#, php-format
+msgid "%s person has an authenticator app on more than one site. Only the one they used last will keep working."
+msgid_plural "%s people have an authenticator app on more than one site. Only the one they used last will keep working."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/Modules/Network/NetworkSwitchPage.php:108
+msgid "The logs of the other sites stay in the database, but you will not see them here."
+msgstr ""
+
+#: app/Modules/Network/NetworkSwitchPage.php:114
+msgid "There is no button to go back to separate setups."
+msgstr ""
+
+#: app/Modules/Network/NetworkSwitchPage.php:118
+msgid "Use one setup for all sites"
+msgstr ""
+
 #: app/Services/AboutPage.php:36
 msgid "Two-factor codes, magic links and password resets are all emails. FluentSMTP makes sure they arrive, so nobody gets locked out."
 msgstr ""
@@ -2395,63 +2450,63 @@ msgid "That application password no longer exists."
 msgstr ""
 
 #. translators: 1: the application password's name, 2: the user's login name
-#: app/Services/AppPasswords.php:231
+#: app/Services/AppPasswords.php:235
 #, php-format
 msgid "Revoked the application password \"%1$s\" of %2$s."
 msgstr ""
 
-#: app/Services/AuthService.php:45
+#: app/Services/AuthService.php:46
 msgid "User registration is disabled"
 msgstr ""
 
-#: app/Services/AuthService.php:187
+#: app/Services/AuthService.php:188
 msgid "User not found"
 msgstr ""
 
-#: app/Services/AuthService.php:197
+#: app/Services/AuthService.php:198
 msgid "You are not allowed to login."
 msgstr ""
 
-#: app/Services/AuthService.php:408
+#: app/Services/AuthService.php:456
 msgid "<strong>Error</strong>: We could not create your account. Please contact the site owner."
 msgstr ""
 
-#: app/Services/AuthService.php:512
+#: app/Services/AuthService.php:560
 msgid "<strong>Error</strong>: Please enter a username."
 msgstr ""
 
-#: app/Services/AuthService.php:514
+#: app/Services/AuthService.php:562
 msgid "<strong>Error</strong>: That username uses characters that are not allowed. Please try another one."
 msgstr ""
 
-#: app/Services/AuthService.php:517
+#: app/Services/AuthService.php:565
 msgid "<strong>Error</strong>: That username is already taken. Please choose another one."
 msgstr ""
 
-#: app/Services/AuthService.php:522
+#: app/Services/AuthService.php:570
 msgid "<strong>Error</strong>: That username is not available. Please choose another one."
 msgstr ""
 
-#: app/Services/AuthService.php:528
+#: app/Services/AuthService.php:576
 msgid "<strong>Error</strong>: Please enter your email address."
 msgstr ""
 
-#: app/Services/AuthService.php:530
+#: app/Services/AuthService.php:578
 msgid "<strong>Error</strong>: That email address does not look right."
 msgstr ""
 
-#: app/Services/AuthService.php:535
+#: app/Services/AuthService.php:583
 msgid "<strong>Error:</strong> That email address already has an account. Please sign in, or reset your password."
 msgstr ""
 
-#: app/Services/AuthService.php:556
-#: app/Services/AuthService.php:585
+#: app/Services/AuthService.php:604
+#: app/Services/AuthService.php:633
 msgid "That code does not match the one we emailed you. Please check and try again."
 msgstr ""
 
-#: app/Services/AuthService.php:560
-#: app/Services/AuthService.php:577
-#: app/Services/AuthService.php:595
+#: app/Services/AuthService.php:608
+#: app/Services/AuthService.php:625
+#: app/Services/AuthService.php:643
 msgid "That code has expired. Please ask for a new one."
 msgstr ""
 
@@ -2469,8 +2524,8 @@ msgstr ""
 #: app/Services/BuiltInEmails.php:30
 #: app/Services/BuiltInEmails.php:71
 #: app/Services/BuiltInEmails.php:111
-#: app/Services/SystemEmailService.php:305
-#: app/Services/SystemEmailService.php:478
+#: app/Services/SystemEmailService.php:306
+#: app/Services/SystemEmailService.php:479
 #, php-format
 msgid "Hello %s,"
 msgstr ""
@@ -2528,26 +2583,26 @@ msgstr ""
 #. translators: %s: Site Name
 #. translators: %s: Site Name placeholder.
 #: app/Services/BuiltInEmails.php:104
-#: app/Services/SystemEmailService.php:279
+#: app/Services/SystemEmailService.php:280
 #, php-format
 msgid "Your registration verification code for %s"
 msgstr ""
 
 #: app/Services/BuiltInEmails.php:112
-#: app/Services/SystemEmailService.php:309
+#: app/Services/SystemEmailService.php:310
 msgid "Thanks for signing up. Enter the code below on the registration page to finish setting up your account."
 msgstr ""
 
 #. translators: %s: Verification code
 #. translators: %s: Verification code placeholder.
 #: app/Services/BuiltInEmails.php:114
-#: app/Services/SystemEmailService.php:307
+#: app/Services/SystemEmailService.php:308
 #, php-format
 msgid "Verification Code: %s"
 msgstr ""
 
 #: app/Services/BuiltInEmails.php:116
-#: app/Services/SystemEmailService.php:311
+#: app/Services/SystemEmailService.php:312
 msgid "The code works for 10 minutes. If you did not ask for it, you can ignore this email."
 msgstr ""
 
@@ -2556,7 +2611,7 @@ msgid "Activate your account"
 msgstr ""
 
 #: app/Services/Checks/Check.php:74
-#: app/Services/SecurityChecks.php:117
+#: app/Services/SecurityChecks.php:121
 msgid "This one has to be set up before it can be switched on."
 msgstr ""
 
@@ -2572,10 +2627,10 @@ msgstr ""
 #: app/Services/Checks/Files/UploadsExecutionCheck.php:177
 #: app/Services/Checks/Login/SignupBotCheck.php:107
 #: app/Services/Checks/SettingsCheck.php:116
-#: app/Services/Checks/Users/AdminUsernameCheck.php:100
+#: app/Services/Checks/Users/AdminUsernameCheck.php:101
 #: app/Services/Checks/Users/AppPasswordsCheck.php:106
-#: app/Services/Checks/Users/DormantAdminCheck.php:115
-#: app/Services/Checks/Users/HiddenUsersCheck.php:153
+#: app/Services/Checks/Users/DormantAdminCheck.php:116
+#: app/Services/Checks/Users/HiddenUsersCheck.php:154
 msgid "There is nothing to undo for this one."
 msgstr ""
 
@@ -2586,9 +2641,9 @@ msgstr ""
 #: app/Services/Checks/Files/UploadsExecutionCheck.php:91
 #: app/Services/Checks/Login/SignupBotCheck.php:55
 #: app/Services/Checks/SettingsCheck.php:151
-#: app/Services/Checks/Users/AdminUsernameCheck.php:54
+#: app/Services/Checks/Users/AdminUsernameCheck.php:55
 #: app/Services/Checks/Users/AppPasswordsCheck.php:59
-#: app/Services/Checks/Users/DormantAdminCheck.php:69
+#: app/Services/Checks/Users/DormantAdminCheck.php:70
 msgid "You have said this one is not for your site."
 msgstr ""
 
@@ -2606,12 +2661,12 @@ msgstr ""
 #: app/Services/Checks/Files/WatchedFilesCheck.php:213
 #: app/Services/Checks/Files/WatchedFilesCheck.php:244
 #: app/Services/Checks/Login/SignupBotCheck.php:92
-#: app/Services/Checks/Registry.php:292
+#: app/Services/Checks/Registry.php:298
 #: app/Services/Checks/SettingsCheck.php:95
-#: app/Services/Checks/Users/AdminUsernameCheck.php:85
+#: app/Services/Checks/Users/AdminUsernameCheck.php:86
 #: app/Services/Checks/Users/AppPasswordsCheck.php:95
-#: app/Services/Checks/Users/DormantAdminCheck.php:100
-#: app/Services/Checks/Users/HiddenUsersCheck.php:132
+#: app/Services/Checks/Users/DormantAdminCheck.php:101
+#: app/Services/Checks/Users/HiddenUsersCheck.php:133
 msgid "That is not something this plugin knows how to check."
 msgstr ""
 
@@ -2621,9 +2676,9 @@ msgstr ""
 #: app/Services/Checks/Files/BackupFilesCheck.php:95
 #: app/Services/Checks/Files/UploadsExecutionCheck.php:165
 #: app/Services/Checks/Login/SignupBotCheck.php:97
-#: app/Services/Checks/Users/AdminUsernameCheck.php:90
+#: app/Services/Checks/Users/AdminUsernameCheck.php:91
 #: app/Services/Checks/Users/AppPasswordsCheck.php:100
-#: app/Services/Checks/Users/DormantAdminCheck.php:105
+#: app/Services/Checks/Users/DormantAdminCheck.php:106
 msgid "Noted. This will not be mentioned again."
 msgstr ""
 
@@ -2634,10 +2689,10 @@ msgstr ""
 #: app/Services/Checks/Files/UploadsExecutionCheck.php:184
 #: app/Services/Checks/Login/SignupBotCheck.php:112
 #: app/Services/Checks/SettingsCheck.php:123
-#: app/Services/Checks/Users/AdminUsernameCheck.php:105
+#: app/Services/Checks/Users/AdminUsernameCheck.php:106
 #: app/Services/Checks/Users/AppPasswordsCheck.php:111
-#: app/Services/Checks/Users/DormantAdminCheck.php:120
-#: app/Services/Checks/Users/HiddenUsersCheck.php:158
+#: app/Services/Checks/Users/DormantAdminCheck.php:121
+#: app/Services/Checks/Users/HiddenUsersCheck.php:159
 msgid "This is back on the list."
 msgstr ""
 
@@ -2828,18 +2883,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: app/Services/Checks/Files/BaselineCheck.php:210
-#: app/Services/TransStrings.php:1407
+#: app/Services/TransStrings.php:1406
 msgid "new file"
 msgstr ""
 
 #: app/Services/Checks/Files/BaselineCheck.php:211
 #: app/Services/Checks/Files/IntegrityCheck.php:252
-#: app/Services/TransStrings.php:1393
+#: app/Services/TransStrings.php:1392
 msgid "changed"
 msgstr ""
 
 #: app/Services/Checks/Files/BaselineCheck.php:212
-#: app/Services/TransStrings.php:1397
+#: app/Services/TransStrings.php:1396
 msgid "deleted"
 msgstr ""
 
@@ -3100,7 +3155,7 @@ msgid "Spam signups make your site send email to fake addresses. Those emails bo
 msgstr ""
 
 #: app/Services/Checks/SettingsCheck.php:59
-#: app/Services/SecurityChecks.php:98
+#: app/Services/SecurityChecks.php:102
 msgid "That is not something this plugin can turn on."
 msgstr ""
 
@@ -3113,30 +3168,30 @@ msgstr ""
 msgid "Turn on"
 msgstr ""
 
-#: app/Services/Checks/Users/AdminUsernameCheck.php:42
+#: app/Services/Checks/Users/AdminUsernameCheck.php:43
 msgid "No administrator has an easily guessed username"
 msgstr ""
 
-#: app/Services/Checks/Users/AdminUsernameCheck.php:53
+#: app/Services/Checks/Users/AdminUsernameCheck.php:54
 msgid "An administrator has an easily guessed username"
 msgstr ""
 
-#: app/Services/Checks/Users/AdminUsernameCheck.php:66
+#: app/Services/Checks/Users/AdminUsernameCheck.php:67
 msgid "The username is half of every login, and these are the ones guessed first. Whoever is trying only has the password left to find."
 msgstr ""
 
-#: app/Services/Checks/Users/AdminUsernameCheck.php:68
+#: app/Services/Checks/Users/AdminUsernameCheck.php:69
 msgid "WordPress cannot rename an account. Create a new administrator, sign in as them, then delete the old one and assign its posts to the new account."
 msgstr ""
 
-#: app/Services/Checks/Users/AdminUsernameCheck.php:71
-#: app/Services/Checks/Users/DormantAdminCheck.php:86
-#: app/Services/Checks/Users/HiddenUsersCheck.php:116
+#: app/Services/Checks/Users/AdminUsernameCheck.php:72
+#: app/Services/Checks/Users/DormantAdminCheck.php:87
+#: app/Services/Checks/Users/HiddenUsersCheck.php:117
 msgid "Open users"
 msgstr ""
 
 #. translators: %s: number of accounts
-#: app/Services/Checks/Users/AdminUsernameCheck.php:134
+#: app/Services/Checks/Users/AdminUsernameCheck.php:135
 msgid "An administrator account has a username people guess first"
 msgid_plural "%s administrator accounts have usernames people guess first"
 msgstr[0] ""
@@ -3174,95 +3229,95 @@ msgstr ""
 msgid "Review application passwords"
 msgstr ""
 
-#: app/Services/Checks/Users/DormantAdminCheck.php:57
+#: app/Services/Checks/Users/DormantAdminCheck.php:58
 msgid "Every administrator account is in use"
 msgstr ""
 
-#: app/Services/Checks/Users/DormantAdminCheck.php:68
+#: app/Services/Checks/Users/DormantAdminCheck.php:69
 msgid "Administrator accounts nobody uses"
 msgstr ""
 
-#: app/Services/Checks/Users/DormantAdminCheck.php:81
+#: app/Services/Checks/Users/DormantAdminCheck.php:82
 msgid "An account nobody uses is one nobody would notice being used. These usually belong to a developer or a colleague who has moved on."
 msgstr ""
 
-#: app/Services/Checks/Users/DormantAdminCheck.php:83
+#: app/Services/Checks/Users/DormantAdminCheck.php:84
 msgid "If somebody still needs access, leave it. If not, removing the account or dropping it to a lesser role costs nothing."
 msgstr ""
 
 #. translators: 1: a username, 2: an email address
-#: app/Services/Checks/Users/DormantAdminCheck.php:171
+#: app/Services/Checks/Users/DormantAdminCheck.php:172
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
 #. translators: 1: number of accounts, 2: number of months
-#: app/Services/Checks/Users/DormantAdminCheck.php:189
+#: app/Services/Checks/Users/DormantAdminCheck.php:190
 #, php-format
 msgid "An administrator account has not been used in %2$s months"
 msgid_plural "%1$s administrator accounts have not been used in %2$s months"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/Services/Checks/Users/HiddenUsersCheck.php:86
+#: app/Services/Checks/Users/HiddenUsersCheck.php:87
 msgid "Your users list returns every account in the database"
 msgstr ""
 
-#: app/Services/Checks/Users/HiddenUsersCheck.php:97
+#: app/Services/Checks/Users/HiddenUsersCheck.php:98
 msgid "Accounts are kept off your users list"
 msgstr ""
 
-#: app/Services/Checks/Users/HiddenUsersCheck.php:98
+#: app/Services/Checks/Users/HiddenUsersCheck.php:99
 msgid "You have said these ones are expected. If a different account is hidden later, this will speak up again."
 msgstr ""
 
-#: app/Services/Checks/Users/HiddenUsersCheck.php:113
+#: app/Services/Checks/Users/HiddenUsersCheck.php:114
 msgid "Your database holds accounts that do not appear on your users list. Hiding an account this way is how someone keeps access after a break-in."
 msgstr ""
 
-#: app/Services/Checks/Users/HiddenUsersCheck.php:116
+#: app/Services/Checks/Users/HiddenUsersCheck.php:117
 msgid "Open this account"
 msgstr ""
 
-#: app/Services/Checks/Users/HiddenUsersCheck.php:143
+#: app/Services/Checks/Users/HiddenUsersCheck.php:144
 msgid "Noted. These accounts will not be mentioned again."
 msgstr ""
 
 #. translators: %s: number of accounts
-#: app/Services/Checks/Users/HiddenUsersCheck.php:352
+#: app/Services/Checks/Users/HiddenUsersCheck.php:357
 msgid "Your database has an account that your users list does not show"
 msgid_plural "Your database has %s accounts that your users list does not show"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: username, 2: email address, 3: role and capability names, 4: user ID, 5: date the account was created
-#: app/Services/Checks/Users/HiddenUsersCheck.php:376
+#: app/Services/Checks/Users/HiddenUsersCheck.php:381
 #, php-format
 msgid "%1$s (%2$s): %3$s, user ID %4$d, created %5$s"
 msgstr ""
 
-#: app/Services/Checks/Users/HiddenUsersCheck.php:379
+#: app/Services/Checks/Users/HiddenUsersCheck.php:384
 msgid "no role on this site"
 msgstr ""
 
 #. translators: %s: number of accounts
-#: app/Services/Checks/Users/HiddenUsersCheck.php:396
+#: app/Services/Checks/Users/HiddenUsersCheck.php:401
 msgid "One more hidden account is not listed here."
 msgid_plural "%s more hidden accounts are not listed here."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a file path
-#: app/Services/Checks/Users/HiddenUsersCheck.php:409
+#: app/Services/Checks/Users/HiddenUsersCheck.php:414
 #, php-format
 msgid "Filtering the user query: %s"
 msgstr ""
 
-#: app/Services/Checks/Users/HiddenUsersCheck.php:414
+#: app/Services/Checks/Users/HiddenUsersCheck.php:419
 msgid "Managed hosts and membership plugins sometimes do this on purpose, for a support account or to keep customers off a staff list. If one of the files above explains it, dismiss this."
 msgstr ""
 
-#: app/Services/Checks/Users/HiddenUsersCheck.php:415
+#: app/Services/Checks/Users/HiddenUsersCheck.php:420
 msgid "If nothing explains it, treat the site as broken into. Remove the account, change every administrator password, and check what else was added around the date it was created."
 msgstr ""
 
@@ -3389,28 +3444,28 @@ msgstr ""
 msgid "Sorry! There has an error when fetching data for google authentication. Please try again"
 msgstr ""
 
-#: app/Services/IntegrityChecker/Api.php:96
-#: app/Services/IntegrityChecker/Api.php:141
-#: app/Services/IntegrityChecker/Api.php:187
-#: app/Services/IntegrityChecker/Api.php:229
-#: app/Services/IntegrityChecker/Api.php:235
-#: app/Services/IntegrityChecker/Api.php:301
+#: app/Services/IntegrityChecker/Api.php:97
+#: app/Services/IntegrityChecker/Api.php:142
+#: app/Services/IntegrityChecker/Api.php:188
+#: app/Services/IntegrityChecker/Api.php:230
+#: app/Services/IntegrityChecker/Api.php:236
+#: app/Services/IntegrityChecker/Api.php:302
 msgid "Invalid response from the server. Please try again"
 msgstr ""
 
-#: app/Services/IntegrityChecker/Api.php:106
+#: app/Services/IntegrityChecker/Api.php:107
 msgid "API ID could not be generated. Please try again"
 msgstr ""
 
-#: app/Services/IntegrityChecker/Api.php:151
+#: app/Services/IntegrityChecker/Api.php:152
 msgid "API Key could not be verified. Please try again"
 msgstr ""
 
-#: app/Services/IntegrityChecker/Api.php:198
+#: app/Services/IntegrityChecker/Api.php:199
 msgid "This site could not be connected. Please try again"
 msgstr ""
 
-#: app/Services/IntegrityChecker/Api.php:270
+#: app/Services/IntegrityChecker/Api.php:271
 msgid "The original file could not be fetched from WordPress.org."
 msgstr ""
 
@@ -3476,7 +3531,7 @@ msgstr ""
 msgid "Could not be verified"
 msgstr ""
 
-#: app/Services/IntegrityChecker/IntegrityHelper.php:638
+#: app/Services/IntegrityChecker/IntegrityHelper.php:639
 msgid "The last scheduled scan could not be completed."
 msgstr ""
 
@@ -3591,7 +3646,7 @@ msgid "With a second step, a stolen password on its own is not enough to get in.
 msgstr ""
 
 #: app/Services/Onboarding.php:278
-#: app/Services/TransStrings.php:452
+#: app/Services/TransStrings.php:451
 msgid "Failed attempts"
 msgstr ""
 
@@ -3936,22 +3991,22 @@ msgstr ""
 msgid "Not signed in since logging began"
 msgstr ""
 
-#: app/Services/Recovery/RecoveryService.php:306
+#: app/Services/Recovery/RecoveryService.php:320
 msgid "That is not a group this plugin can email."
 msgstr ""
 
-#: app/Services/Recovery/RecoveryService.php:322
+#: app/Services/Recovery/RecoveryService.php:332
 msgid "There is nobody in that group to email."
 msgstr ""
 
 #. translators: %s: number of people
-#: app/Services/Recovery/RecoveryService.php:340
+#: app/Services/Recovery/RecoveryService.php:350
 #, php-format
 msgid "Started sending password reset links to %s people."
 msgstr ""
 
 #. translators: %s: number of people
-#: app/Services/Recovery/RecoveryService.php:352
+#: app/Services/Recovery/RecoveryService.php:362
 #, php-format
 msgid "Sending a reset link to %s person."
 msgid_plural "Sending reset links to %s people."
@@ -3959,19 +4014,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number sent, 2: number that failed
-#: app/Services/Recovery/RecoveryService.php:395
+#: app/Services/Recovery/RecoveryService.php:405
 #, php-format
 msgid "Finished sending password reset links: %1$s sent, %2$s could not be sent."
 msgstr ""
 
 #. translators: %s: the site name
-#: app/Services/Recovery/RecoveryService.php:466
+#: app/Services/Recovery/RecoveryService.php:476
 #, php-format
 msgid "Please choose a new password for %s"
 msgstr ""
 
 #. translators: 1: the site name, 2: the reset link
-#: app/Services/Recovery/RecoveryService.php:472
+#: app/Services/Recovery/RecoveryService.php:482
 #, php-format
 msgid ""
 "An administrator of %1$s is asking everyone to choose a new password as a precaution.\n"
@@ -4007,63 +4062,63 @@ msgstr ""
 msgid "Replaced the eight security keys in wp-config.php. Every cookie on the site stopped being valid."
 msgstr ""
 
-#: app/Services/SecurityChecks.php:109
+#: app/Services/SecurityChecks.php:113
 msgid "This is already turned on."
 msgstr ""
 
 #. translators: %s: the name of the security check that was turned on
-#: app/Services/SecurityChecks.php:141
+#: app/Services/SecurityChecks.php:145
 #, php-format
 msgid "%s is now on."
 msgstr ""
 
-#: app/Services/SecurityChecks.php:190
+#: app/Services/SecurityChecks.php:194
 msgid "Two-factor authentication"
 msgstr ""
 
-#: app/Services/SecurityChecks.php:191
+#: app/Services/SecurityChecks.php:195
 msgid "Lets people add a code from an app or their email to their sign-in. A stolen password alone is then not enough to get in."
 msgstr ""
 
-#: app/Services/SecurityChecks.php:246
+#: app/Services/SecurityChecks.php:250
 msgid "Get an email when an administrator signs in"
 msgstr ""
 
-#: app/Services/SecurityChecks.php:247
+#: app/Services/SecurityChecks.php:251
 msgid "If someone else signs in to an administrator account, you find out the same day. Keep it to roles that sign in rarely, so the emails stay worth reading."
 msgstr ""
 
-#: app/Services/SecurityChecks.php:260
+#: app/Services/SecurityChecks.php:264
 msgid "Block the old remote sign-in route (XML-RPC)"
 msgstr ""
 
-#: app/Services/SecurityChecks.php:261
+#: app/Services/SecurityChecks.php:265
 msgid "Few sites still use it, and it is a favourite way to try thousands of passwords at once. Skip this if you rely on the WordPress mobile app or Jetpack."
 msgstr ""
 
-#: app/Services/SecurityChecks.php:272
-#: app/Services/TransStrings.php:512
+#: app/Services/SecurityChecks.php:276
+#: app/Services/TransStrings.php:511
 msgid "Hide usernames from the public"
 msgstr ""
 
-#: app/Services/SecurityChecks.php:273
+#: app/Services/SecurityChecks.php:277
 msgid "Right now anyone can look up the usernames on your site. A username is half of every login."
 msgstr ""
 
-#: app/Services/SecurityChecks.php:284
-#: app/Services/TransStrings.php:1213
+#: app/Services/SecurityChecks.php:288
+#: app/Services/TransStrings.php:1212
 msgid "Verify email addresses on signup"
 msgstr ""
 
-#: app/Services/SecurityChecks.php:285
+#: app/Services/SecurityChecks.php:289
 msgid "Without it, anyone can register accounts in bulk with addresses they do not own."
 msgstr ""
 
-#: app/Services/SecurityChecks.php:303
+#: app/Services/SecurityChecks.php:307
 msgid "Watch your WordPress files for changes"
 msgstr ""
 
-#: app/Services/SecurityChecks.php:304
+#: app/Services/SecurityChecks.php:308
 msgid "This is the only check that can tell you a file was edited after somebody got in."
 msgstr ""
 
@@ -4177,45 +4232,45 @@ msgid "This email will be sent to user when a user requests to login via Magic U
 msgstr ""
 
 #. translators: %s: site name placeholder
-#: app/Services/SystemEmailService.php:264
+#: app/Services/SystemEmailService.php:265
 #, php-format
 msgid "Welcome to %s - your account is ready"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:479
+#: app/Services/SystemEmailService.php:480
 msgid "Thank you for signing up. Your account is ready to use."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:480
+#: app/Services/SystemEmailService.php:481
 msgid "Your account details:"
 msgstr ""
 
 #. translators: %s: the new user's email address placeholder
-#: app/Services/SystemEmailService.php:483
+#: app/Services/SystemEmailService.php:484
 #, php-format
 msgid "Login email: %s"
 msgstr ""
 
 #. translators: %s: the login page address placeholder
-#: app/Services/SystemEmailService.php:485
+#: app/Services/SystemEmailService.php:486
 #, php-format
 msgid "Login URL: %s"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:488
+#: app/Services/SystemEmailService.php:489
 msgid "Visit the website"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:490
+#: app/Services/SystemEmailService.php:491
 msgid "If you have any questions, please contact us."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:491
+#: app/Services/SystemEmailService.php:492
 msgid "Best regards,"
 msgstr ""
 
 #. translators: %s: site name placeholder
-#: app/Services/SystemEmailService.php:493
+#: app/Services/SystemEmailService.php:494
 #, php-format
 msgid "All at %s"
 msgstr ""
@@ -5202,1190 +5257,1182 @@ msgid "Changes apply to the next sign-in. People who are signed in now keep thei
 msgstr ""
 
 #: app/Services/TransStrings.php:283
-msgid "Check PHP on your server"
-msgstr ""
-
-#: app/Services/TransStrings.php:284
 msgid "Check Remember Me by default"
 msgstr ""
 
-#: app/Services/TransStrings.php:285
+#: app/Services/TransStrings.php:284
 msgid "Check summary"
 msgstr ""
 
-#: app/Services/TransStrings.php:286
+#: app/Services/TransStrings.php:285
 msgid "Check who can change your site"
 msgstr ""
 
-#: app/Services/TransStrings.php:287
+#: app/Services/TransStrings.php:286
 msgid "Checked"
 msgstr ""
 
 #. translators: %s is a time span, e.g. 5 mins or 2 hours
-#: app/Services/TransStrings.php:289
+#: app/Services/TransStrings.php:288
 #, php-format
 msgid "Checked %s ago. Each reinstall puts back a fresh copy from WordPress.org. When they are all done, sign everyone out again."
 msgstr ""
 
 #. translators: %s is a time span, e.g. 5 mins or 2 hours
-#: app/Services/TransStrings.php:291
+#: app/Services/TransStrings.php:290
 #, php-format
 msgid "Checked %s ago. Every WordPress file, and every plugin and theme from WordPress.org, matched the official copy."
 msgstr ""
 
-#: app/Services/TransStrings.php:292
+#: app/Services/TransStrings.php:291
 msgid "Checking WordPress core…"
 msgstr ""
 
-#: app/Services/TransStrings.php:293
+#: app/Services/TransStrings.php:292
 msgid "Checking against your snapshot…"
 msgstr ""
 
-#: app/Services/TransStrings.php:294
+#: app/Services/TransStrings.php:293
 msgid "Checking plugins…"
 msgstr ""
 
-#: app/Services/TransStrings.php:295
+#: app/Services/TransStrings.php:294
 msgid "Checking themes…"
 msgstr ""
 
-#: app/Services/TransStrings.php:296
+#: app/Services/TransStrings.php:295
 msgid "Checking…"
 msgstr ""
 
-#: app/Services/TransStrings.php:297
+#: app/Services/TransStrings.php:296
 msgid "Checks your WordPress files, plugins and themes against the official copies on WordPress.org and tells you what has changed."
 msgstr ""
 
-#: app/Services/TransStrings.php:298
+#: app/Services/TransStrings.php:297
 msgid "Choose at least one role"
 msgstr ""
 
-#: app/Services/TransStrings.php:299
+#: app/Services/TransStrings.php:298
 msgid "Choose at least one role, or turn alerts off."
 msgstr ""
 
-#: app/Services/TransStrings.php:300
+#: app/Services/TransStrings.php:299
 msgid "Choose at least one role."
 msgstr ""
 
-#: app/Services/TransStrings.php:301
+#: app/Services/TransStrings.php:300
 msgid "Choose how often"
 msgstr ""
 
-#: app/Services/TransStrings.php:302
+#: app/Services/TransStrings.php:301
 msgid "Choose one to continue."
 msgstr ""
 
-#: app/Services/TransStrings.php:303
+#: app/Services/TransStrings.php:302
 msgid "Choose the layout, background and wording for the login and sign-up screens."
 msgstr ""
 
-#: app/Services/TransStrings.php:304
+#: app/Services/TransStrings.php:303
 msgid "Clear"
 msgstr ""
 
-#: app/Services/TransStrings.php:305
+#: app/Services/TransStrings.php:304
 msgid "Clear filters"
 msgstr ""
 
-#: app/Services/TransStrings.php:306
+#: app/Services/TransStrings.php:305
 msgid "Clear the ignore list? The next scan will report those files and folders again. The files themselves are not changed."
 msgstr ""
 
-#: app/Services/TransStrings.php:307
+#: app/Services/TransStrings.php:306
 msgid "Click Create. Then copy the site key and the secret key into the fields below."
 msgstr ""
 
-#: app/Services/TransStrings.php:309
+#: app/Services/TransStrings.php:308
 msgid "Closing the browser also signs people out, unless the browser reopens the last session."
 msgstr ""
 
-#: app/Services/TransStrings.php:310
+#: app/Services/TransStrings.php:309
 msgid "Cloudflare Turnstile keys"
 msgstr ""
 
-#: app/Services/TransStrings.php:311
+#: app/Services/TransStrings.php:310
 msgid "Cloudflare detected"
 msgstr ""
 
-#: app/Services/TransStrings.php:312
+#: app/Services/TransStrings.php:311
 msgid "Compare your WordPress files with the originals and flag any changes."
 msgstr ""
 
-#: app/Services/TransStrings.php:313
+#: app/Services/TransStrings.php:312
 msgid "Comparing your files with the official copies on WordPress.org."
 msgstr ""
 
-#: app/Services/TransStrings.php:314
+#: app/Services/TransStrings.php:313
 msgid "Comparing your premium and custom plugins and themes with your snapshot."
 msgstr ""
 
-#: app/Services/TransStrings.php:315
+#: app/Services/TransStrings.php:314
 msgid "Complete this check so we know the keys work on this site. Then save."
 msgstr ""
 
-#: app/Services/TransStrings.php:316
+#: app/Services/TransStrings.php:315
 msgid "Configuration"
 msgstr ""
 
-#: app/Services/TransStrings.php:317
+#: app/Services/TransStrings.php:316
 msgid "Confirm block"
 msgstr ""
 
-#: app/Services/TransStrings.php:318
+#: app/Services/TransStrings.php:317
 msgid "Confirm email address"
 msgstr ""
 
-#: app/Services/TransStrings.php:319
+#: app/Services/TransStrings.php:318
 msgid "Confirm with your passkey: a fingerprint, face or PIN."
 msgstr ""
 
-#: app/Services/TransStrings.php:320
+#: app/Services/TransStrings.php:319
 msgid "Connect a site"
 msgstr ""
 
-#: app/Services/TransStrings.php:321
+#: app/Services/TransStrings.php:320
 msgid "Connect and run the first scan"
 msgstr ""
 
-#: app/Services/TransStrings.php:322
+#: app/Services/TransStrings.php:321
 msgid "Connect this site to scan on a schedule and get an email when a file changes."
 msgstr ""
 
-#: app/Services/TransStrings.php:323
+#: app/Services/TransStrings.php:322
 msgid "Connect this site with a free key to scan on a schedule and get an email when a file changes."
 msgstr ""
 
-#: app/Services/TransStrings.php:324
+#: app/Services/TransStrings.php:323
 msgid "Connected sites"
 msgstr ""
 
-#: app/Services/TransStrings.php:325
+#: app/Services/TransStrings.php:324
 msgid "Connection details from the other site"
 msgstr ""
 
-#: app/Services/TransStrings.php:326
+#: app/Services/TransStrings.php:325
 msgid "Connection from"
 msgstr ""
 
-#: app/Services/TransStrings.php:327
+#: app/Services/TransStrings.php:326
 msgid "Content"
 msgstr ""
 
-#: app/Services/TransStrings.php:329
+#: app/Services/TransStrings.php:328
 msgid "Continue & Set API Key"
 msgstr ""
 
-#: app/Services/TransStrings.php:330
+#: app/Services/TransStrings.php:329
 msgid "Contributors"
 msgstr ""
 
-#: app/Services/TransStrings.php:331
+#: app/Services/TransStrings.php:330
 msgid "Copied"
 msgstr ""
 
-#: app/Services/TransStrings.php:332
+#: app/Services/TransStrings.php:331
 msgid "Copied to clipboard"
 msgstr ""
 
-#: app/Services/TransStrings.php:334
+#: app/Services/TransStrings.php:333
 msgid "Copy it from the Remote Auth screen on the site you are connecting."
 msgstr ""
 
-#: app/Services/TransStrings.php:335
+#: app/Services/TransStrings.php:334
 msgid "Copy this line into your wp-config.php, above the line that says \"That's all, stop editing\". Save the file, then come back here and switch this on."
 msgstr ""
 
-#: app/Services/TransStrings.php:336
+#: app/Services/TransStrings.php:335
 msgid "Core"
 msgstr ""
 
-#: app/Services/TransStrings.php:337
+#: app/Services/TransStrings.php:336
 msgid "Core Security"
 msgstr ""
 
-#: app/Services/TransStrings.php:338
+#: app/Services/TransStrings.php:337
 msgid "Corner rounding"
 msgstr ""
 
-#: app/Services/TransStrings.php:339
+#: app/Services/TransStrings.php:338
 msgid "Could not be checked"
 msgstr ""
 
-#: app/Services/TransStrings.php:340
+#: app/Services/TransStrings.php:339
 msgid "Could not copy to clipboard"
 msgstr ""
 
 #. translators: %s is the browser's error message
-#: app/Services/TransStrings.php:342
+#: app/Services/TransStrings.php:341
 #, php-format
 msgid "Could not copy to clipboard: %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:343
+#: app/Services/TransStrings.php:342
 msgid "Could not load security checks"
 msgstr ""
 
-#: app/Services/TransStrings.php:344
+#: app/Services/TransStrings.php:343
 msgid "Could not load the security checks."
 msgstr ""
 
-#: app/Services/TransStrings.php:345
+#: app/Services/TransStrings.php:344
 msgid "Could not load your dashboard. Please try again."
 msgstr ""
 
-#: app/Services/TransStrings.php:346
+#: app/Services/TransStrings.php:345
 msgid "Could not refresh activity. Your last loaded results are still shown."
 msgstr ""
 
-#: app/Services/TransStrings.php:347
+#: app/Services/TransStrings.php:346
 msgid "Could not refresh checks"
 msgstr ""
 
-#: app/Services/TransStrings.php:348
+#: app/Services/TransStrings.php:347
 msgid "Counted per IP address. Each new attempt while blocked restarts the clock."
 msgstr ""
 
-#: app/Services/TransStrings.php:349
+#: app/Services/TransStrings.php:348
 msgid "Counts the protections recommended for every site. Dismissed items and optional extras are left out."
 msgstr ""
 
-#: app/Services/TransStrings.php:350
+#: app/Services/TransStrings.php:349
 msgid "Covers"
 msgstr ""
 
-#: app/Services/TransStrings.php:351
+#: app/Services/TransStrings.php:350
 msgid "Created"
 msgstr ""
 
-#: app/Services/TransStrings.php:352
+#: app/Services/TransStrings.php:351
 msgid "Current protection"
 msgstr ""
 
-#: app/Services/TransStrings.php:353
+#: app/Services/TransStrings.php:352
 msgid "Custom redirects"
 msgstr ""
 
-#: app/Services/TransStrings.php:354
+#: app/Services/TransStrings.php:353
 msgid "Customized"
 msgstr ""
 
-#: app/Services/TransStrings.php:355
+#: app/Services/TransStrings.php:354
 msgid "Daily"
 msgstr ""
 
-#: app/Services/TransStrings.php:356
+#: app/Services/TransStrings.php:355
 msgid "Dark"
 msgstr ""
 
-#: app/Services/TransStrings.php:358
+#: app/Services/TransStrings.php:357
 msgid "Database"
 msgstr ""
 
-#: app/Services/TransStrings.php:359
+#: app/Services/TransStrings.php:358
 msgid "Date"
 msgstr ""
 
-#: app/Services/TransStrings.php:360
+#: app/Services/TransStrings.php:359
 msgid "Default text loaded. Save to keep it."
 msgstr ""
 
-#: app/Services/TransStrings.php:361
+#: app/Services/TransStrings.php:360
 msgid "Delete all logs"
 msgstr ""
 
-#: app/Services/TransStrings.php:362
+#: app/Services/TransStrings.php:361
 msgid "Delete every log entry? This cannot be undone."
 msgstr ""
 
 #. translators: %s is a number field for days
-#: app/Services/TransStrings.php:364
+#: app/Services/TransStrings.php:363
 #, php-format
 msgid "Delete logs older than %s days"
 msgstr ""
 
-#: app/Services/TransStrings.php:365
+#: app/Services/TransStrings.php:364
 msgid "Delete this entry"
 msgstr ""
 
-#: app/Services/TransStrings.php:366
+#: app/Services/TransStrings.php:365
 msgid "Delete this file"
 msgstr ""
 
-#: app/Services/TransStrings.php:367
+#: app/Services/TransStrings.php:366
 msgid "Delete this file permanently?"
 msgstr ""
 
-#: app/Services/TransStrings.php:368
+#: app/Services/TransStrings.php:367
 msgid "Delete this file…"
 msgstr ""
 
-#: app/Services/TransStrings.php:369
+#: app/Services/TransStrings.php:368
 msgid "Deleted"
 msgstr ""
 
-#: app/Services/TransStrings.php:370
+#: app/Services/TransStrings.php:369
 msgid "Description"
 msgstr ""
 
-#: app/Services/TransStrings.php:371
+#: app/Services/TransStrings.php:370
 msgid "Design"
 msgstr ""
 
-#: app/Services/TransStrings.php:372
+#: app/Services/TransStrings.php:371
 msgid "Design the page"
 msgstr ""
 
-#: app/Services/TransStrings.php:373
+#: app/Services/TransStrings.php:372
 msgid "Detail boxes"
 msgstr ""
 
-#: app/Services/TransStrings.php:374
+#: app/Services/TransStrings.php:373
 msgid "Disabled"
 msgstr ""
 
-#: app/Services/TransStrings.php:375
+#: app/Services/TransStrings.php:374
 msgid "Disconnect this site"
 msgstr ""
 
-#: app/Services/TransStrings.php:376
+#: app/Services/TransStrings.php:375
 msgid "Disconnected"
 msgstr ""
 
-#: app/Services/TransStrings.php:377
+#: app/Services/TransStrings.php:376
 msgid "Dismiss"
 msgstr ""
 
-#: app/Services/TransStrings.php:378
+#: app/Services/TransStrings.php:377
 msgid "Dismiss finding"
 msgstr ""
 
-#: app/Services/TransStrings.php:379
+#: app/Services/TransStrings.php:378
 msgid "Dismissed"
 msgstr ""
 
-#: app/Services/TransStrings.php:380
+#: app/Services/TransStrings.php:379
 msgid "Dismissed recommendations and file scan results are not counted."
 msgstr ""
 
-#: app/Services/TransStrings.php:381
+#: app/Services/TransStrings.php:380
 msgid "Do not send a summary"
 msgstr ""
 
 #. translators: %s is the user's login name
-#: app/Services/TransStrings.php:383
+#: app/Services/TransStrings.php:382
 #, php-format
 msgid "Do this if %s has lost the device the app was on. They can set up a new one from their profile."
 msgstr ""
 
-#: app/Services/TransStrings.php:384
+#: app/Services/TransStrings.php:383
 msgid "Does this look right?"
 msgstr ""
 
-#: app/Services/TransStrings.php:385
+#: app/Services/TransStrings.php:384
 msgid "Done"
 msgstr ""
 
-#: app/Services/TransStrings.php:386
+#: app/Services/TransStrings.php:385
 msgid "Each visitor is seen at their own address."
 msgstr ""
 
-#: app/Services/TransStrings.php:387
+#: app/Services/TransStrings.php:386
 msgid "Edit"
 msgstr ""
 
 #. translators: %s is the name of a login screen field, such as Logo
-#: app/Services/TransStrings.php:389
+#: app/Services/TransStrings.php:388
 #, php-format
 msgid "Edit %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:390
+#: app/Services/TransStrings.php:389
 msgid "Edit Email"
 msgstr ""
 
-#: app/Services/TransStrings.php:393
+#: app/Services/TransStrings.php:392
 #: app/Services/TwoFa/EmailTwoFaMethod.php:40
 msgid "Email Code"
 msgstr ""
 
-#: app/Services/TransStrings.php:394
+#: app/Services/TransStrings.php:393
 msgid "Email Design"
 msgstr ""
 
-#: app/Services/TransStrings.php:395
+#: app/Services/TransStrings.php:394
 msgid "Email Template Design"
 msgstr ""
 
-#: app/Services/TransStrings.php:397
+#: app/Services/TransStrings.php:396
 msgid "Email design"
 msgstr ""
 
-#: app/Services/TransStrings.php:398
+#: app/Services/TransStrings.php:397
 msgid "Email me about sign-ins"
 msgstr ""
 
-#: app/Services/TransStrings.php:399
+#: app/Services/TransStrings.php:398
 msgid "Emailed code"
 msgstr ""
 
-#: app/Services/TransStrings.php:400
+#: app/Services/TransStrings.php:399
 msgid "Emailed codes are on by default. People need nothing set up to use them. Add the authenticator app if it suits your users, then choose who gets the second step."
 msgstr ""
 
-#: app/Services/TransStrings.php:401
+#: app/Services/TransStrings.php:400
 msgid "Emailed codes are on by default. People need nothing set up to use them. Add the authenticator app or passkeys if they suit your users, then choose who gets the second step."
 msgstr ""
 
-#: app/Services/TransStrings.php:402
+#: app/Services/TransStrings.php:401
 msgid "Emailed codes are the weakest option"
 msgstr ""
 
-#: app/Services/TransStrings.php:403
+#: app/Services/TransStrings.php:402
 msgid "Emailed codes do not count here"
 msgstr ""
 
-#: app/Services/TransStrings.php:404
+#: app/Services/TransStrings.php:403
 msgid "Emailed codes only. Nobody can set up an authenticator app or a passkey until one of those is switched on."
 msgstr ""
 
-#: app/Services/TransStrings.php:405
+#: app/Services/TransStrings.php:404
 msgid "Emails a sign-in link. The heading between the tags is yours to change or remove."
 msgstr ""
 
-#: app/Services/TransStrings.php:406
+#: app/Services/TransStrings.php:405
 msgid "Emails left on Built-in keep sending exactly as they do today."
 msgstr ""
 
-#: app/Services/TransStrings.php:407
+#: app/Services/TransStrings.php:406
 msgid "Emails you when the plugin blocks a login to an account that exists on your site. You get one email a minute at most."
 msgstr ""
 
-#: app/Services/TransStrings.php:408
+#: app/Services/TransStrings.php:407
 msgid "Enable magic login"
 msgstr ""
 
-#: app/Services/TransStrings.php:409
+#: app/Services/TransStrings.php:408
 msgid "Encrypt authenticator app data"
 msgstr ""
 
-#: app/Services/TransStrings.php:410
+#: app/Services/TransStrings.php:409
 msgid "Encrypted"
 msgstr ""
 
-#: app/Services/TransStrings.php:411
+#: app/Services/TransStrings.php:410
 msgid "Enter email address"
 msgstr ""
 
-#: app/Services/TransStrings.php:412
+#: app/Services/TransStrings.php:411
 msgid "Enter reply-to address"
 msgstr ""
 
-#: app/Services/TransStrings.php:413
+#: app/Services/TransStrings.php:412
 msgid "Enter reply-to name"
 msgstr ""
 
-#: app/Services/TransStrings.php:414
+#: app/Services/TransStrings.php:413
 msgid "Enter the code from your authenticator app, or the one we emailed you."
 msgstr ""
 
-#: app/Services/TransStrings.php:415
+#: app/Services/TransStrings.php:414
 msgid "Entries are kept until you delete them."
 msgstr ""
 
 #. translators: %s is the number of days activity logs are kept
-#: app/Services/TransStrings.php:417
+#: app/Services/TransStrings.php:416
 #, php-format
 msgid "Entries older than %s day are deleted automatically."
 msgid_plural "Entries older than %s days are deleted automatically."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/Services/TransStrings.php:418
+#: app/Services/TransStrings.php:417
 msgid "Event"
 msgstr ""
 
-#: app/Services/TransStrings.php:419
+#: app/Services/TransStrings.php:418
 msgid "Every 12 hours"
 msgstr ""
 
-#: app/Services/TransStrings.php:420
+#: app/Services/TransStrings.php:419
 msgid "Every 6 hours"
 msgstr ""
 
-#: app/Services/TransStrings.php:421
+#: app/Services/TransStrings.php:420
 msgid "Every Friday"
 msgstr ""
 
-#: app/Services/TransStrings.php:422
+#: app/Services/TransStrings.php:421
 msgid "Every Monday"
 msgstr ""
 
-#: app/Services/TransStrings.php:423
+#: app/Services/TransStrings.php:422
 msgid "Every Saturday"
 msgstr ""
 
-#: app/Services/TransStrings.php:424
+#: app/Services/TransStrings.php:423
 msgid "Every Sunday"
 msgstr ""
 
-#: app/Services/TransStrings.php:425
+#: app/Services/TransStrings.php:424
 msgid "Every Thursday"
 msgstr ""
 
-#: app/Services/TransStrings.php:426
+#: app/Services/TransStrings.php:425
 msgid "Every Tuesday"
 msgstr ""
 
-#: app/Services/TransStrings.php:427
+#: app/Services/TransStrings.php:426
 msgid "Every Wednesday"
 msgstr ""
 
-#: app/Services/TransStrings.php:428
+#: app/Services/TransStrings.php:427
 msgid "Every day"
 msgstr ""
 
-#: app/Services/TransStrings.php:429
+#: app/Services/TransStrings.php:428
 msgid "Every hour"
 msgstr ""
 
-#: app/Services/TransStrings.php:430
+#: app/Services/TransStrings.php:429
 msgid "Every line has to be true for the rule to apply."
 msgstr ""
 
-#: app/Services/TransStrings.php:431
+#: app/Services/TransStrings.php:430
 msgid "Every method is switched off. Turn one on above first."
 msgstr ""
 
-#: app/Services/TransStrings.php:432
+#: app/Services/TransStrings.php:431
 msgid "Every role can set one up while \"Also let people skip the password\" is ticked. Untick it to choose the roles."
 msgstr ""
 
-#: app/Services/TransStrings.php:433
+#: app/Services/TransStrings.php:432
 msgid "Every sign-in, failure and block"
 msgstr ""
 
-#: app/Services/TransStrings.php:434
+#: app/Services/TransStrings.php:433
 msgid "Every visitor currently reaches this site from the same address, because a proxy in front of it has not been set up here. Until it is, this list is ignored, since allowing that one address would allow everyone."
 msgstr ""
 
-#: app/Services/TransStrings.php:435
+#: app/Services/TransStrings.php:434
 msgid "Every visitor currently reaches this site under the same address, so the login limit cannot tell one from another."
 msgstr ""
 
-#: app/Services/TransStrings.php:436
+#: app/Services/TransStrings.php:435
 msgid "Every visitor currently shows up as this one address."
 msgstr ""
 
-#: app/Services/TransStrings.php:437
+#: app/Services/TransStrings.php:436
 msgid "Everyone"
 msgstr ""
 
-#: app/Services/TransStrings.php:438
+#: app/Services/TransStrings.php:437
 msgid "Everyone can reach wp-admin"
 msgstr ""
 
-#: app/Services/TransStrings.php:439
+#: app/Services/TransStrings.php:438
 msgid "Everyone can use it"
 msgstr ""
 
-#: app/Services/TransStrings.php:440
+#: app/Services/TransStrings.php:439
 msgid "Everyone signs in with a password alone. Turn on an authenticator app, passkeys or emailed codes and this page will show who has set one up."
 msgstr ""
 
-#: app/Services/TransStrings.php:441
+#: app/Services/TransStrings.php:440
 msgid "Everyone who can use two-factor has set it up"
 msgstr ""
 
-#: app/Services/TransStrings.php:442
+#: app/Services/TransStrings.php:441
 msgid "Everyone who has improved FluentAuth on GitHub. Thank you."
 msgstr ""
 
-#: app/Services/TransStrings.php:443
+#: app/Services/TransStrings.php:442
 msgid "Everything"
 msgstr ""
 
-#: app/Services/TransStrings.php:444
+#: app/Services/TransStrings.php:443
 msgid "Everything here is off, so a password alone signs anyone in."
 msgstr ""
 
-#: app/Services/TransStrings.php:445
+#: app/Services/TransStrings.php:444
 msgid "Everything looks good"
 msgstr ""
 
-#: app/Services/TransStrings.php:446
+#: app/Services/TransStrings.php:445
 msgid "Exceptions"
 msgstr ""
 
-#: app/Services/TransStrings.php:447
+#: app/Services/TransStrings.php:446
 msgid "Expected"
 msgstr ""
 
-#: app/Services/TransStrings.php:449
+#: app/Services/TransStrings.php:448
 msgid "Facebook App ID"
 msgstr ""
 
-#: app/Services/TransStrings.php:450
+#: app/Services/TransStrings.php:449
 msgid "Facebook App Secret"
 msgstr ""
 
-#: app/Services/TransStrings.php:451
+#: app/Services/TransStrings.php:450
 msgid "Failed & blocked"
 msgstr ""
 
 #. translators: %s is the single IP address every visitor currently appears to come from
-#: app/Services/TransStrings.php:454
+#: app/Services/TransStrings.php:453
 #, php-format
 msgid "Failed logins are counted per address. While every visitor looks like %s, one person's failed attempts can lock everyone out."
 msgstr ""
 
-#: app/Services/TransStrings.php:455
+#: app/Services/TransStrings.php:454
 msgid "File integrity scans and alerts"
 msgstr ""
 
-#: app/Services/TransStrings.php:456
+#: app/Services/TransStrings.php:455
 msgid "File monitoring"
 msgstr ""
 
-#: app/Services/TransStrings.php:457
+#: app/Services/TransStrings.php:456
 msgid "Files"
 msgstr ""
 
-#: app/Services/TransStrings.php:458
+#: app/Services/TransStrings.php:457
 msgid "Filled in from your own visit. Check it, then save."
 msgstr ""
 
-#: app/Services/TransStrings.php:459
+#: app/Services/TransStrings.php:458
 msgid "Filled in with your account details. Links and codes are examples."
 msgstr ""
 
-#: app/Services/TransStrings.php:460
+#: app/Services/TransStrings.php:459
 msgid "Fills in the fields below from your own visit. Nothing changes until you save."
 msgstr ""
 
-#: app/Services/TransStrings.php:461
+#: app/Services/TransStrings.php:460
 msgid "Filter by category"
 msgstr ""
 
-#: app/Services/TransStrings.php:462
+#: app/Services/TransStrings.php:461
 msgid "Finding status"
 msgstr ""
 
-#: app/Services/TransStrings.php:463
+#: app/Services/TransStrings.php:462
 msgid "Findings"
 msgstr ""
 
-#: app/Services/TransStrings.php:464
+#: app/Services/TransStrings.php:463
 msgid "Findings you have set aside. Restore one to see it in the list again."
 msgstr ""
 
 #. translators: %s is the plugin's version number
-#: app/Services/TransStrings.php:466
+#: app/Services/TransStrings.php:465
 #, php-format
 msgid "FluentAuth version %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:467
+#: app/Services/TransStrings.php:466
 msgid "Folder"
 msgstr ""
 
-#: app/Services/TransStrings.php:468
+#: app/Services/TransStrings.php:467
 msgid "Folders WordPress did not put here"
 msgstr ""
 
-#: app/Services/TransStrings.php:469
+#: app/Services/TransStrings.php:468
 msgid "Font Style"
 msgstr ""
 
-#: app/Services/TransStrings.php:470
+#: app/Services/TransStrings.php:469
 msgid "Footer"
 msgstr ""
 
-#: app/Services/TransStrings.php:471
+#: app/Services/TransStrings.php:470
 msgid "Footer text"
 msgstr ""
 
-#: app/Services/TransStrings.php:472
+#: app/Services/TransStrings.php:471
 msgid "For sites where only a few people ever sign in."
 msgstr ""
 
-#: app/Services/TransStrings.php:473
+#: app/Services/TransStrings.php:472
 msgid "For sites where people forget their passwords often."
 msgstr ""
 
-#: app/Services/TransStrings.php:474
+#: app/Services/TransStrings.php:473
 msgid "Forever"
 msgstr ""
 
-#: app/Services/TransStrings.php:475
+#: app/Services/TransStrings.php:474
 msgid "Form"
 msgstr ""
 
-#: app/Services/TransStrings.php:476
+#: app/Services/TransStrings.php:475
 msgid "Forms"
 msgstr ""
 
-#: app/Services/TransStrings.php:477
+#: app/Services/TransStrings.php:476
 msgid "Forwarding headers"
 msgstr ""
 
-#: app/Services/TransStrings.php:478
+#: app/Services/TransStrings.php:477
 msgid "Found changes"
 msgstr ""
 
-#: app/Services/TransStrings.php:479
+#: app/Services/TransStrings.php:478
 msgid "Free on WordPress.org. Each one installs in a click."
 msgstr ""
 
-#: app/Services/TransStrings.php:480
+#: app/Services/TransStrings.php:479
 msgid "Friday"
 msgstr ""
 
-#: app/Services/TransStrings.php:481
+#: app/Services/TransStrings.php:480
 msgid "From address"
 msgstr ""
 
-#: app/Services/TransStrings.php:482
+#: app/Services/TransStrings.php:481
 msgid "From name"
 msgstr ""
 
-#: app/Services/TransStrings.php:483
+#: app/Services/TransStrings.php:482
 msgid "General Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:484
+#: app/Services/TransStrings.php:483
 msgid "Get an email when a file on this site changes"
 msgstr ""
 
-#: app/Services/TransStrings.php:485
+#: app/Services/TransStrings.php:484
 msgid "Get the token"
 msgstr ""
 
-#: app/Services/TransStrings.php:487
+#: app/Services/TransStrings.php:486
 msgid "GitHub Client ID"
 msgstr ""
 
-#: app/Services/TransStrings.php:488
+#: app/Services/TransStrings.php:487
 msgid "GitHub Client Secret"
 msgstr ""
 
-#: app/Services/TransStrings.php:489
+#: app/Services/TransStrings.php:488
 msgid "Give the button a label and a link address."
 msgstr ""
 
-#: app/Services/TransStrings.php:490
+#: app/Services/TransStrings.php:489
 msgid "Give the widget any name, such as the name of your site."
 msgstr ""
 
-#: app/Services/TransStrings.php:491
+#: app/Services/TransStrings.php:490
 msgid "Go back"
 msgstr ""
 
-#: app/Services/TransStrings.php:492
+#: app/Services/TransStrings.php:491
 msgid "Go to the dashboard"
 msgstr ""
 
 #. translators: %s is the signed-in user's full name
-#: app/Services/TransStrings.php:494
+#: app/Services/TransStrings.php:493
 #, php-format
 msgid "Good afternoon %s"
 msgstr ""
 
 #. translators: %s is the signed-in user's full name
-#: app/Services/TransStrings.php:496
+#: app/Services/TransStrings.php:495
 #, php-format
 msgid "Good evening %s"
 msgstr ""
 
 #. translators: %s is the signed-in user's full name
-#: app/Services/TransStrings.php:498
+#: app/Services/TransStrings.php:497
 #, php-format
 msgid "Good morning %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:500
+#: app/Services/TransStrings.php:499
 msgid "Google Client ID"
 msgstr ""
 
-#: app/Services/TransStrings.php:501
+#: app/Services/TransStrings.php:500
 msgid "Google Client Secret"
 msgstr ""
 
-#: app/Services/TransStrings.php:502
+#: app/Services/TransStrings.php:501
 msgid "Google pops up its own sign-in prompt, so there is no button to press. Your site's address has to be listed under Authorized JavaScript origins in your Google app."
 msgstr ""
 
-#: app/Services/TransStrings.php:503
+#: app/Services/TransStrings.php:502
 msgid "Google sign-in is not available on this server."
 msgstr ""
 
-#: app/Services/TransStrings.php:504
+#: app/Services/TransStrings.php:503
 msgid "Google, GitHub and Facebook sign-in"
 msgstr ""
 
-#: app/Services/TransStrings.php:505
+#: app/Services/TransStrings.php:504
 msgid "Header that carries the visitor's address"
 msgstr ""
 
-#: app/Services/TransStrings.php:506
+#: app/Services/TransStrings.php:505
 msgid "Header your proxy puts the visitor's address in"
 msgstr ""
 
-#: app/Services/TransStrings.php:507
+#: app/Services/TransStrings.php:506
 msgid "Help and feedback"
 msgstr ""
 
-#: app/Services/TransStrings.php:508
+#: app/Services/TransStrings.php:507
 msgid "Hide"
 msgstr ""
 
-#: app/Services/TransStrings.php:509
+#: app/Services/TransStrings.php:508
 msgid "Hide details"
 msgstr ""
 
-#: app/Services/TransStrings.php:510
+#: app/Services/TransStrings.php:509
 msgid "Hide the setup steps"
 msgstr ""
 
-#: app/Services/TransStrings.php:511
+#: app/Services/TransStrings.php:510
 msgid "Hide the side panel"
 msgstr ""
 
-#: app/Services/TransStrings.php:513
+#: app/Services/TransStrings.php:512
 msgid "How long logs are kept, and which roles can open wp-admin."
 msgstr ""
 
-#: app/Services/TransStrings.php:514
+#: app/Services/TransStrings.php:513
 msgid "How long people stay signed in before they must sign in again."
 msgstr ""
 
-#: app/Services/TransStrings.php:515
+#: app/Services/TransStrings.php:514
 msgid "How many wrong passwords one IP address gets before it is blocked."
 msgstr ""
 
-#: app/Services/TransStrings.php:516
+#: app/Services/TransStrings.php:515
 msgid "How often"
 msgstr ""
 
-#: app/Services/TransStrings.php:517
+#: app/Services/TransStrings.php:516
 msgid "How the plugin tells one visitor from another. Most sites can leave this alone; it matters when traffic reaches your site through a proxy."
 msgstr ""
 
-#: app/Services/TransStrings.php:518
+#: app/Services/TransStrings.php:517
 msgid "How to set up the widget in Cloudflare"
 msgstr ""
 
-#: app/Services/TransStrings.php:519
+#: app/Services/TransStrings.php:518
 msgid "How to set up this app"
 msgstr ""
 
-#: app/Services/TransStrings.php:520
+#: app/Services/TransStrings.php:519
 msgid "How wp-login.php looks"
 msgstr ""
 
-#: app/Services/TransStrings.php:522
+#: app/Services/TransStrings.php:521
 msgid "I have added it, check again"
 msgstr ""
 
-#: app/Services/TransStrings.php:523
+#: app/Services/TransStrings.php:522
 msgid "ID"
 msgstr ""
 
-#: app/Services/TransStrings.php:524
+#: app/Services/TransStrings.php:523
 msgid "IP Access Rules"
 msgstr ""
 
-#: app/Services/TransStrings.php:525
+#: app/Services/TransStrings.php:524
 msgid "IP Address"
 msgstr ""
 
 #. translators: %s is the HTTP header name the visitor IP is read from, or Automatic
-#: app/Services/TransStrings.php:527
+#: app/Services/TransStrings.php:526
 #, php-format
 msgid "IP header: %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:528
+#: app/Services/TransStrings.php:527
 msgid "IP rules are switched off in wp-config.php"
 msgstr ""
 
 #. translators: %s is a number field for days
-#: app/Services/TransStrings.php:530
+#: app/Services/TransStrings.php:529
 #, php-format
 msgid "If Remember Me is off, sign people out after %s days"
 msgstr ""
 
 #. translators: %s is a number field for days
-#: app/Services/TransStrings.php:532
+#: app/Services/TransStrings.php:531
 #, php-format
 msgid "If Remember Me is on, keep people signed in for %s days"
 msgstr ""
 
 #. translators: %s is a line of PHP code to paste into wp-config.php
-#: app/Services/TransStrings.php:534
+#: app/Services/TransStrings.php:533
 #, php-format
 msgid "If the allowed list is ever emptied, this restriction stops applying instead of locking everyone out. Adding %s to wp-config.php switches it off, along with the block list."
 msgstr ""
 
 #. translators: %s is a line of PHP code to paste into wp-config.php
-#: app/Services/TransStrings.php:536
+#: app/Services/TransStrings.php:535
 #, php-format
 msgid "If you are ever locked out, add %s to wp-config.php to switch bot protection off and get back in."
 msgstr ""
 
-#: app/Services/TransStrings.php:537
+#: app/Services/TransStrings.php:536
 msgid "If you contact support, quote this connection ID:"
 msgstr ""
 
-#: app/Services/TransStrings.php:538
+#: app/Services/TransStrings.php:537
 msgid "If you do not recognise this sign-in, change the password on that account now."
 msgstr ""
 
-#: app/Services/TransStrings.php:539
+#: app/Services/TransStrings.php:538
 msgid "If you move this site to a new domain, update Turnstile first"
 msgstr ""
 
-#: app/Services/TransStrings.php:540
+#: app/Services/TransStrings.php:539
 msgid "If you skip this, the app data stays unencrypted, as it is now. Everything keeps working."
 msgstr ""
 
-#: app/Services/TransStrings.php:541
+#: app/Services/TransStrings.php:540
 msgid "If you use Jetpack, a mobile app, or a tool that posts to this site for you, leave XML-RPC unblocked."
 msgstr ""
 
-#: app/Services/TransStrings.php:542
+#: app/Services/TransStrings.php:541
 msgid "Ignored"
 msgstr ""
 
-#: app/Services/TransStrings.php:543
+#: app/Services/TransStrings.php:542
 msgid "Ignored Files & Folders"
 msgstr ""
 
-#: app/Services/TransStrings.php:544
+#: app/Services/TransStrings.php:543
 msgid "Image Preview"
 msgstr ""
 
-#: app/Services/TransStrings.php:545
+#: app/Services/TransStrings.php:544
 msgid "In General Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:546
+#: app/Services/TransStrings.php:545
 msgid "In front of this site"
 msgstr ""
 
-#: app/Services/TransStrings.php:547
+#: app/Services/TransStrings.php:546
 msgid "In wp-config.php the secret stays out of the database and out of any database backup."
 msgstr ""
 
-#: app/Services/TransStrings.php:548
+#: app/Services/TransStrings.php:547
 msgid "Install FluentSMTP"
 msgstr ""
 
-#: app/Services/TransStrings.php:549
+#: app/Services/TransStrings.php:548
 msgid "Install and activate"
 msgstr ""
 
-#: app/Services/TransStrings.php:550
+#: app/Services/TransStrings.php:549
 msgid "Installed plugins and themes, with their version numbers"
 msgstr ""
 
-#: app/Services/TransStrings.php:551
+#: app/Services/TransStrings.php:550
 msgid "It is on, but no role has been picked."
 msgstr ""
 
-#: app/Services/TransStrings.php:552
+#: app/Services/TransStrings.php:551
 msgid "Italic"
 msgstr ""
 
-#: app/Services/TransStrings.php:553
+#: app/Services/TransStrings.php:552
 msgid "Its settings are kept."
 msgstr ""
 
-#: app/Services/TransStrings.php:554
+#: app/Services/TransStrings.php:553
 msgid "Just the login form."
 msgstr ""
 
-#: app/Services/TransStrings.php:555
+#: app/Services/TransStrings.php:554
 msgid "Just the registration form."
 msgstr ""
 
-#: app/Services/TransStrings.php:556
+#: app/Services/TransStrings.php:555
 msgid "Keep a copy of this value"
 msgstr ""
 
-#: app/Services/TransStrings.php:557
+#: app/Services/TransStrings.php:556
 msgid "Keep it to administrators and other powerful accounts. Alerts for roles that sign in all day stop getting read."
 msgstr ""
 
-#: app/Services/TransStrings.php:558
+#: app/Services/TransStrings.php:557
 msgid "Keep these roles out of wp-admin"
 msgstr ""
 
-#: app/Services/TransStrings.php:561
+#: app/Services/TransStrings.php:560
 msgid "Last Scan"
 msgstr ""
 
-#: app/Services/TransStrings.php:562
+#: app/Services/TransStrings.php:561
 msgid "Last changed (UTC)"
 msgstr ""
 
-#: app/Services/TransStrings.php:563
+#: app/Services/TransStrings.php:562
 msgid "Last file check"
 msgstr ""
 
-#: app/Services/TransStrings.php:564
+#: app/Services/TransStrings.php:563
 msgid "Last file scan"
 msgstr ""
 
-#: app/Services/TransStrings.php:565
+#: app/Services/TransStrings.php:564
 msgid "Last used"
 msgstr ""
 
 #. translators: %1$s is the date and time, %2$s the user's name
-#: app/Services/TransStrings.php:567
+#: app/Services/TransStrings.php:566
 #, php-format
 msgid "Last used %1$s by %2$s"
 msgstr ""
 
 #. translators: %s is the date and time the action was last run, by a scheduled task or WP-CLI
-#: app/Services/TransStrings.php:569
+#: app/Services/TransStrings.php:568
 #, php-format
 msgid "Last used %s by a scheduled task or the command line"
 msgstr ""
 
 #. translators: %s is the selected date range, such as Last 7 days
-#: app/Services/TransStrings.php:571
+#: app/Services/TransStrings.php:570
 #, php-format
 msgid "Latest entries · %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:572
+#: app/Services/TransStrings.php:571
 msgid "Learn More"
 msgstr ""
 
-#: app/Services/TransStrings.php:574
+#: app/Services/TransStrings.php:572
 msgid "Leave \"Skip future security rule challenges\" off. You do not need it."
 msgstr ""
 
-#: app/Services/TransStrings.php:575
+#: app/Services/TransStrings.php:573
 msgid "Leave a review on WordPress.org"
 msgstr ""
 
-#: app/Services/TransStrings.php:576
+#: app/Services/TransStrings.php:574
 msgid "Leave empty to offer it to everyone."
 msgstr ""
 
-#: app/Services/TransStrings.php:577
+#: app/Services/TransStrings.php:575
 msgid "Leave empty to use the site's admin email address."
 msgstr ""
 
-#: app/Services/TransStrings.php:578
+#: app/Services/TransStrings.php:576
 msgid "Leave this as the default and they go where everyone else does."
 msgstr ""
 
-#: app/Services/TransStrings.php:579
+#: app/Services/TransStrings.php:577
 msgid "Leave this empty unless your host has told you otherwise."
 msgstr ""
 
-#: app/Services/TransStrings.php:580
+#: app/Services/TransStrings.php:578
 msgid "Let WordPress decide"
 msgstr ""
 
-#: app/Services/TransStrings.php:581
+#: app/Services/TransStrings.php:579
 msgid "Let people sign in to your other sites"
 msgstr ""
 
-#: app/Services/TransStrings.php:582
+#: app/Services/TransStrings.php:580
 msgid "Let people sign in to your other sites with the accounts on this one."
 msgstr ""
 
-#: app/Services/TransStrings.php:583
+#: app/Services/TransStrings.php:581
 msgid "Let people sign in with an account they already have."
 msgstr ""
 
-#: app/Services/TransStrings.php:584
+#: app/Services/TransStrings.php:582
 msgid "Lets people request a reset link and choose a new password."
 msgstr ""
 
-#: app/Services/TransStrings.php:585
+#: app/Services/TransStrings.php:583
 msgid "Light"
 msgstr ""
 
-#: app/Services/TransStrings.php:586
+#: app/Services/TransStrings.php:584
 msgid "Link address"
 msgstr ""
 
-#: app/Services/TransStrings.php:588
+#: app/Services/TransStrings.php:586
 msgid "LinkedIn Client ID"
 msgstr ""
 
-#: app/Services/TransStrings.php:589
+#: app/Services/TransStrings.php:587
 msgid "LinkedIn Client Secret"
 msgstr ""
 
-#: app/Services/TransStrings.php:590
+#: app/Services/TransStrings.php:588
 msgid "Loading file…"
 msgstr ""
 
-#: app/Services/TransStrings.php:591
+#: app/Services/TransStrings.php:589
 msgid "Loading setup"
 msgstr ""
 
-#: app/Services/TransStrings.php:592
+#: app/Services/TransStrings.php:590
 msgid "Loading…"
 msgstr ""
 
-#: app/Services/TransStrings.php:594
+#: app/Services/TransStrings.php:592
 msgid "Log in | Lost your password?"
 msgstr ""
 
-#: app/Services/TransStrings.php:596
-msgid "Login & Signup Forms"
-msgstr ""
-
 #: app/Services/TransStrings.php:597
-msgid "Login Page Design"
-msgstr ""
-
-#: app/Services/TransStrings.php:598
-msgid "Login Redirects"
-msgstr ""
-
-#: app/Services/TransStrings.php:599
 msgid "Login Security"
 msgstr ""
 
-#: app/Services/TransStrings.php:600
+#: app/Services/TransStrings.php:598
 msgid "Login activity"
 msgstr ""
 
-#: app/Services/TransStrings.php:601
+#: app/Services/TransStrings.php:599
 msgid "Login activity and security status"
 msgstr ""
 
-#: app/Services/TransStrings.php:602
+#: app/Services/TransStrings.php:600
 msgid "Login alerts, magic links and two-factor codes all go out by email. FluentSMTP sends your site's email through a mail service you choose, which is far more reliable than the web server."
 msgstr ""
 
-#: app/Services/TransStrings.php:603
+#: app/Services/TransStrings.php:601
 msgid "Login and password reset forms"
 msgstr ""
 
-#: app/Services/TransStrings.php:605
+#: app/Services/TransStrings.php:603
+msgid "Login forms, the login page design and redirects are set on each site."
+msgstr ""
+
+#: app/Services/TransStrings.php:604
 msgid "Login only"
 msgstr ""
 
-#: app/Services/TransStrings.php:606
+#: app/Services/TransStrings.php:605
 msgid "Login page"
 msgstr ""
 
-#: app/Services/TransStrings.php:607
+#: app/Services/TransStrings.php:606
 msgid "Login page design"
 msgstr ""
 
-#: app/Services/TransStrings.php:608
+#: app/Services/TransStrings.php:607
 msgid "Login security for WordPress, from the people who make it."
+msgstr ""
+
+#: app/Services/TransStrings.php:608
+msgid "Login security is set for the whole network."
 msgstr ""
 
 #: app/Services/TransStrings.php:609
@@ -6504,416 +6551,420 @@ msgstr ""
 msgid "Must-Use Plugins"
 msgstr ""
 
-#: app/Services/TransStrings.php:641
+#: app/Services/TransStrings.php:640
 msgid "Needs an app from the LinkedIn Developer Portal."
 msgstr ""
 
-#: app/Services/TransStrings.php:642
+#: app/Services/TransStrings.php:641
 msgid "Needs an app from the Meta developer dashboard."
 msgstr ""
 
-#: app/Services/TransStrings.php:643
+#: app/Services/TransStrings.php:642
 msgid "Needs an app from your GitHub developer settings."
 msgstr ""
 
-#: app/Services/TransStrings.php:644
+#: app/Services/TransStrings.php:643
 msgid "Needs an app you create in Google Cloud Console."
 msgstr ""
 
-#: app/Services/TransStrings.php:645
+#: app/Services/TransStrings.php:644
 msgid "Needs attention"
 msgstr ""
 
-#: app/Services/TransStrings.php:646
+#: app/Services/TransStrings.php:645
 msgid "Never"
 msgstr ""
 
 #. translators: %s is an IP address
-#: app/Services/TransStrings.php:648
+#: app/Services/TransStrings.php:647
 #, php-format
 msgid "Never lock out %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:649
+#: app/Services/TransStrings.php:648
 msgid "New"
 msgstr ""
 
 #. translators: %s is the site name
-#: app/Services/TransStrings.php:651
+#: app/Services/TransStrings.php:650
 #, php-format
 msgid "New sign-in to %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:652
+#: app/Services/TransStrings.php:651
 msgid "New since recorded"
 msgstr ""
 
-#: app/Services/TransStrings.php:653
+#: app/Services/TransStrings.php:652
 msgid "New users get a code by email and must enter it before the account is created."
 msgstr ""
 
-#: app/Services/TransStrings.php:654
+#: app/Services/TransStrings.php:653
 msgid "No account"
 msgstr ""
 
-#: app/Services/TransStrings.php:655
+#: app/Services/TransStrings.php:654
 msgid "No alerts will be sent."
 msgstr ""
 
-#: app/Services/TransStrings.php:656
+#: app/Services/TransStrings.php:655
 msgid "No changes"
 msgstr ""
 
-#: app/Services/TransStrings.php:657
+#: app/Services/TransStrings.php:656
 msgid "No destination set"
 msgstr ""
 
-#: app/Services/TransStrings.php:658
+#: app/Services/TransStrings.php:657
 msgid "No dismissed findings"
 msgstr ""
 
-#: app/Services/TransStrings.php:659
+#: app/Services/TransStrings.php:658
 msgid "No failed or blocked attempts in this period"
 msgstr ""
 
-#: app/Services/TransStrings.php:660
+#: app/Services/TransStrings.php:659
 msgid "No findings need attention"
 msgstr ""
 
-#: app/Services/TransStrings.php:661
+#: app/Services/TransStrings.php:660
 msgid "No login activity in this period yet"
 msgstr ""
 
-#: app/Services/TransStrings.php:662
+#: app/Services/TransStrings.php:661
 msgid "No matching checks"
 msgstr ""
 
-#: app/Services/TransStrings.php:663
+#: app/Services/TransStrings.php:662
 msgid "No method is switched on"
 msgstr ""
 
-#: app/Services/TransStrings.php:664
+#: app/Services/TransStrings.php:663
 msgid "No open issues found"
 msgstr ""
 
-#: app/Services/TransStrings.php:665
+#: app/Services/TransStrings.php:664
 msgid "No passed checks to show"
 msgstr ""
 
-#: app/Services/TransStrings.php:666
+#: app/Services/TransStrings.php:665
 msgid "No proxy detected"
 msgstr ""
 
-#: app/Services/TransStrings.php:667
+#: app/Services/TransStrings.php:666
 msgid "No recommendations right now"
 msgstr ""
 
-#: app/Services/TransStrings.php:668
+#: app/Services/TransStrings.php:667
 msgid "No role is restricted"
 msgstr ""
 
-#: app/Services/TransStrings.php:669
+#: app/Services/TransStrings.php:668
 msgid "No rules yet. Everyone follows the defaults above."
 msgstr ""
 
-#: app/Services/TransStrings.php:670
+#: app/Services/TransStrings.php:669
 msgid "No scan has run yet. Run one first, so this step knows what to put back."
 msgstr ""
 
-#: app/Services/TransStrings.php:671
+#: app/Services/TransStrings.php:670
 msgid "No second step"
 msgstr ""
 
-#: app/Services/TransStrings.php:672
+#: app/Services/TransStrings.php:671
 msgid "No setup steps are available. Please try again."
 msgstr ""
 
-#: app/Services/TransStrings.php:673
+#: app/Services/TransStrings.php:672
 msgid "No sign-in notifications"
 msgstr ""
 
-#: app/Services/TransStrings.php:674
+#: app/Services/TransStrings.php:673
 msgid "No sites have been connected yet"
 msgstr ""
 
-#: app/Services/TransStrings.php:675
+#: app/Services/TransStrings.php:674
 msgid "No successful sign-ins in this period"
 msgstr ""
 
-#: app/Services/TransStrings.php:676
+#: app/Services/TransStrings.php:675
 msgid "No summary report"
 msgstr ""
 
-#: app/Services/TransStrings.php:677
+#: app/Services/TransStrings.php:676
 msgid "No thanks"
 msgstr ""
 
-#: app/Services/TransStrings.php:678
+#: app/Services/TransStrings.php:677
 msgid "No username"
 msgstr ""
 
-#: app/Services/TransStrings.php:679
+#: app/Services/TransStrings.php:678
 msgid "No users match this filter"
 msgstr ""
 
-#: app/Services/TransStrings.php:680
+#: app/Services/TransStrings.php:679
 msgid "No, that is not my address"
 msgstr ""
 
-#: app/Services/TransStrings.php:681
+#: app/Services/TransStrings.php:680
 msgid "Nobody has set up two-factor sign-in yet"
 msgstr ""
 
-#: app/Services/TransStrings.php:682
+#: app/Services/TransStrings.php:681
 msgid "Nobody is locked out by this. Setting up an app or a passkey stays optional until you make it required in Settings."
 msgstr ""
 
-#: app/Services/TransStrings.php:683
+#: app/Services/TransStrings.php:682
 msgid "Nobody is required"
 msgstr ""
 
-#: app/Services/TransStrings.php:684
+#: app/Services/TransStrings.php:683
 msgid "Nobody on this site has an application password."
 msgstr ""
 
-#: app/Services/TransStrings.php:685
+#: app/Services/TransStrings.php:684
 msgid "Nobody yet"
 msgstr ""
 
-#: app/Services/TransStrings.php:686
+#: app/Services/TransStrings.php:685
 msgid "None"
 msgstr ""
 
-#: app/Services/TransStrings.php:687
+#: app/Services/TransStrings.php:686
 msgid "None of these can sign in right now. They will work again if application passwords are turned back on."
 msgstr ""
 
-#: app/Services/TransStrings.php:688
+#: app/Services/TransStrings.php:687
 msgid "None of your plugins come from WordPress.org, so there is nothing to compare them with."
 msgstr ""
 
-#: app/Services/TransStrings.php:689
+#: app/Services/TransStrings.php:688
 msgid "None of your themes come from WordPress.org, so there is nothing to compare them with."
 msgstr ""
 
-#: app/Services/TransStrings.php:690
+#: app/Services/TransStrings.php:689
 msgid "Not a sign-in"
 msgstr ""
 
-#: app/Services/TransStrings.php:691
+#: app/Services/TransStrings.php:690
 msgid "Not checked yet"
 msgstr ""
 
-#: app/Services/TransStrings.php:692
+#: app/Services/TransStrings.php:691
 msgid "Not offered"
 msgstr ""
 
-#: app/Services/TransStrings.php:693
+#: app/Services/TransStrings.php:692
 msgid "Not offered to anyone yet"
 msgstr ""
 
-#: app/Services/TransStrings.php:694
+#: app/Services/TransStrings.php:693
 msgid "Not recorded"
 msgstr ""
 
-#: app/Services/TransStrings.php:695
+#: app/Services/TransStrings.php:694
 msgid "Not run yet"
 msgstr ""
 
-#: app/Services/TransStrings.php:696
+#: app/Services/TransStrings.php:695
 msgid "Not sent"
 msgstr ""
 
-#: app/Services/TransStrings.php:698
+#: app/Services/TransStrings.php:697
 msgid "Not set up yet"
 msgstr ""
 
-#: app/Services/TransStrings.php:699
+#: app/Services/TransStrings.php:698
 msgid "Not sure?"
 msgstr ""
 
 #. translators: %d is a number of days
-#: app/Services/TransStrings.php:701
+#: app/Services/TransStrings.php:700
 #, php-format
 msgid "Not used in %d days"
 msgstr ""
 
-#: app/Services/TransStrings.php:702
+#: app/Services/TransStrings.php:701
 msgid "Not watched"
 msgstr ""
 
-#: app/Services/TransStrings.php:703
+#: app/Services/TransStrings.php:702
 msgid "Nothing"
 msgstr ""
 
-#: app/Services/TransStrings.php:704
+#: app/Services/TransStrings.php:703
 msgid "Nothing changes for users who already get an emailed code. Choose the first option to make everyone in these roles set up a passkey or the app."
 msgstr ""
 
-#: app/Services/TransStrings.php:705
+#: app/Services/TransStrings.php:704
 msgid "Nothing detected"
 msgstr ""
 
-#: app/Services/TransStrings.php:706
+#: app/Services/TransStrings.php:705
 msgid "Nothing has changed in the files we checked."
 msgstr ""
 
 #. translators: %s is the search text the user typed
-#: app/Services/TransStrings.php:708
+#: app/Services/TransStrings.php:707
 #, php-format
 msgid "Nothing here matches “%s”."
 msgstr ""
 
-#: app/Services/TransStrings.php:709
+#: app/Services/TransStrings.php:708
 msgid "Nothing is saved until you apply these."
 msgstr ""
 
-#: app/Services/TransStrings.php:710
+#: app/Services/TransStrings.php:709
 msgid "Nothing is saved until you review and apply it at the end."
 msgstr ""
 
-#: app/Services/TransStrings.php:711
+#: app/Services/TransStrings.php:710
 msgid "Nothing is watching these files yet"
 msgstr ""
 
-#: app/Services/TransStrings.php:712
+#: app/Services/TransStrings.php:711
 msgid "Nothing matches that search"
 msgstr ""
 
-#: app/Services/TransStrings.php:713
+#: app/Services/TransStrings.php:712
 msgid "Nothing matches."
 msgstr ""
 
-#: app/Services/TransStrings.php:714
+#: app/Services/TransStrings.php:713
 msgid "Nothing needs attention"
 msgstr ""
 
-#: app/Services/TransStrings.php:715
+#: app/Services/TransStrings.php:714
 msgid "Nothing picked here, so this line is ignored."
 msgstr ""
 
-#: app/Services/TransStrings.php:716
+#: app/Services/TransStrings.php:715
 msgid "Nothing to require yet"
 msgstr ""
 
-#: app/Services/TransStrings.php:717
+#: app/Services/TransStrings.php:716
 msgid "Nothing to set up here unless another proxy sits between Cloudflare and your server."
 msgstr ""
 
 #. translators: %s is the IP address your own visit came from
-#: app/Services/TransStrings.php:719
+#: app/Services/TransStrings.php:718
 #, php-format
 msgid "Nothing to set up here. Your own visit arrived from %s."
 msgstr ""
 
-#: app/Services/TransStrings.php:720
+#: app/Services/TransStrings.php:719
 msgid "Nothing to show yet. Sign-ins, failed attempts and site changes will appear here as they happen."
 msgstr ""
 
-#: app/Services/TransStrings.php:721
+#: app/Services/TransStrings.php:720
 msgid "Notifications"
 msgstr ""
 
-#: app/Services/TransStrings.php:722
+#: app/Services/TransStrings.php:721
 msgid "Off"
 msgstr ""
 
 #. translators: %s is a comma-separated list of user roles
-#: app/Services/TransStrings.php:724
+#: app/Services/TransStrings.php:723
 #, php-format
 msgid "Offered to: %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:725
+#: app/Services/TransStrings.php:724
 msgid "On"
 msgstr ""
 
-#: app/Services/TransStrings.php:726
+#: app/Services/TransStrings.php:725
 msgid "Once people sign in, this shows which methods they used."
 msgstr ""
 
-#: app/Services/TransStrings.php:727
+#: app/Services/TransStrings.php:726
 msgid "Once you add the proxy address, visitors will be told apart again."
 msgstr ""
 
-#: app/Services/TransStrings.php:728
+#: app/Services/TransStrings.php:727
 msgid "One Save button saves everything on this page."
 msgstr ""
 
 #. translators: %s is the maximum number of entries allowed in the list
-#: app/Services/TransStrings.php:730
+#: app/Services/TransStrings.php:729
 #, php-format
 msgid "One address or range per line, at most %s."
 msgstr ""
 
 #. translators: %s is the maximum number of entries allowed in the list
-#: app/Services/TransStrings.php:732
+#: app/Services/TransStrings.php:731
 #, php-format
 msgid "One address or range per line, up to %s. The dashboard shows the addresses with the most failed logins and a Block button next to each."
 msgstr ""
 
-#: app/Services/TransStrings.php:733
+#: app/Services/TransStrings.php:732
 msgid "One last step"
 msgstr ""
 
-#: app/Services/TransStrings.php:734
+#: app/Services/TransStrings.php:733
 msgid "One message per sign-in, for the roles you pick below."
 msgstr ""
 
-#: app/Services/TransStrings.php:735
+#: app/Services/TransStrings.php:734
 msgid "One set of colours for every email you have set to Your own. The preview updates as you pick."
 msgstr ""
 
-#: app/Services/TransStrings.php:736
+#: app/Services/TransStrings.php:735
 msgid "One-tap sign-in"
 msgstr ""
 
-#: app/Services/TransStrings.php:737
+#: app/Services/TransStrings.php:736
 msgid "Only changes you have already accepted"
 msgstr ""
 
-#: app/Services/TransStrings.php:738
+#: app/Services/TransStrings.php:737
 msgid "Only emailed codes are switched on. Choose the second option, or turn on passkeys or the authenticator app above."
 msgstr ""
 
-#: app/Services/TransStrings.php:739
+#: app/Services/TransStrings.php:738
 msgid "Only let some roles sign in from allowed addresses"
 msgstr ""
 
-#: app/Services/TransStrings.php:740
+#: app/Services/TransStrings.php:739
 msgid "Only the roles named above are held to this. It does not change what anybody else is offered."
 msgstr ""
 
-#: app/Services/TransStrings.php:741
+#: app/Services/TransStrings.php:740
 msgid "Only these roles can set one up. Pick none and nobody can."
 msgstr ""
 
-#: app/Services/TransStrings.php:742
+#: app/Services/TransStrings.php:741
 msgid "Open"
 msgstr ""
 
-#: app/Services/TransStrings.php:743
+#: app/Services/TransStrings.php:742
 msgid "Open Cloudflare Turnstile"
 msgstr ""
 
-#: app/Services/TransStrings.php:744
+#: app/Services/TransStrings.php:743
 msgid "Open Monitoring"
 msgstr ""
 
-#: app/Services/TransStrings.php:745
+#: app/Services/TransStrings.php:744
 msgid "Open Turnstile in your Cloudflare account and click Add widget."
 msgstr ""
 
-#: app/Services/TransStrings.php:746
+#: app/Services/TransStrings.php:745
 msgid "Open Updates"
 msgstr ""
 
-#: app/Services/TransStrings.php:747
+#: app/Services/TransStrings.php:746
 msgid "Open alerts dashboard"
 msgstr ""
 
-#: app/Services/TransStrings.php:748
+#: app/Services/TransStrings.php:747
 msgid "Open its settings"
+msgstr ""
+
+#: app/Services/TransStrings.php:748
+msgid "Open network settings"
 msgstr ""
 
 #: app/Services/TransStrings.php:749
@@ -8539,160 +8590,156 @@ msgid "Unused"
 msgstr ""
 
 #: app/Services/TransStrings.php:1185
-msgid "Update PHP on your server"
-msgstr ""
-
-#: app/Services/TransStrings.php:1186
 msgid "Update record"
 msgstr ""
 
-#: app/Services/TransStrings.php:1187
+#: app/Services/TransStrings.php:1186
 msgid "Update snapshot"
 msgstr ""
 
 #. translators: %s is a clock time, e.g. 10:42 AM
-#: app/Services/TransStrings.php:1189
+#: app/Services/TransStrings.php:1188
 #, php-format
 msgid "Updated at %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:1190
+#: app/Services/TransStrings.php:1189
 msgid "Updates as you make your choices."
 msgstr ""
 
-#: app/Services/TransStrings.php:1191
+#: app/Services/TransStrings.php:1190
 msgid "Upload Image"
 msgstr ""
 
 #. translators: %s is the suggested proxy IP address
-#: app/Services/TransStrings.php:1193
+#: app/Services/TransStrings.php:1192
 #, php-format
 msgid "Use %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:1194
+#: app/Services/TransStrings.php:1193
 msgid "Use 0 to keep them forever."
 msgstr ""
 
-#: app/Services/TransStrings.php:1195
+#: app/Services/TransStrings.php:1194
 msgid "Use a different method"
 msgstr ""
 
-#: app/Services/TransStrings.php:1196
+#: app/Services/TransStrings.php:1195
 msgid "Use the default"
 msgstr ""
 
-#: app/Services/TransStrings.php:1197
+#: app/Services/TransStrings.php:1196
 msgid "Use the default text"
 msgstr ""
 
 #. translators: %s is a plugin name, like Fluent Forms
-#: app/Services/TransStrings.php:1199
+#: app/Services/TransStrings.php:1198
 #, php-format
 msgid "Use the keys from %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:1200
+#: app/Services/TransStrings.php:1199
 msgid "Used on the WordPress emails you have set to Your own. Leave these empty to keep whatever WordPress or your mail plugin already sends from."
 msgstr ""
 
-#: app/Services/TransStrings.php:1201
+#: app/Services/TransStrings.php:1200
 msgid "User"
 msgstr ""
 
 #. translators: %s is a numeric user ID
-#: app/Services/TransStrings.php:1203
+#: app/Services/TransStrings.php:1202
 #, php-format
 msgid "User #%s"
 msgstr ""
 
-#: app/Services/TransStrings.php:1206
+#: app/Services/TransStrings.php:1205
 msgid "Users"
 msgstr ""
 
-#: app/Services/TransStrings.php:1207
+#: app/Services/TransStrings.php:1206
 msgid "Users in these roles must pass a second step to sign in. Leave it empty and it stays optional for everyone."
 msgstr ""
 
 #. translators: %s is the name of the PHP constant in wp-config.php that holds the encryption key
-#: app/Services/TransStrings.php:1209
+#: app/Services/TransStrings.php:1208
 #, php-format
 msgid "Uses the %s value in your wp-config.php. Keep a copy of that value somewhere safe."
 msgstr ""
 
-#: app/Services/TransStrings.php:1210
+#: app/Services/TransStrings.php:1209
 msgctxt "Verb: go to the plugin"
 msgid "Open"
 msgstr ""
 
-#: app/Services/TransStrings.php:1211
+#: app/Services/TransStrings.php:1210
 msgid "Verification code"
 msgstr ""
 
-#: app/Services/TransStrings.php:1212
+#: app/Services/TransStrings.php:1211
 msgid "Verify"
 msgstr ""
 
-#: app/Services/TransStrings.php:1214
+#: app/Services/TransStrings.php:1213
 msgid "Versions not on WordPress.org"
 msgstr ""
 
-#: app/Services/TransStrings.php:1215
+#: app/Services/TransStrings.php:1214
 msgid "View"
 msgstr ""
 
-#: app/Services/TransStrings.php:1216
+#: app/Services/TransStrings.php:1215
 msgid "View File"
 msgstr ""
 
-#: app/Services/TransStrings.php:1217
+#: app/Services/TransStrings.php:1216
 msgid "View instructions"
 msgstr ""
 
-#: app/Services/TransStrings.php:1218
+#: app/Services/TransStrings.php:1217
 msgid "View on WordPress.org"
 msgstr ""
 
-#: app/Services/TransStrings.php:1219
+#: app/Services/TransStrings.php:1218
 msgid "View recommendations"
 msgstr ""
 
-#: app/Services/TransStrings.php:1220
+#: app/Services/TransStrings.php:1219
 msgid "View security checks"
 msgstr ""
 
-#: app/Services/TransStrings.php:1221
+#: app/Services/TransStrings.php:1220
 msgid "Visitor IP"
 msgstr ""
 
-#: app/Services/TransStrings.php:1222
+#: app/Services/TransStrings.php:1221
 msgid "Visitor addresses come from Cloudflare"
 msgstr ""
 
-#: app/Services/TransStrings.php:1223
+#: app/Services/TransStrings.php:1222
 msgid "Visitor addresses come from Cloudflare automatically. Only fill in the fields below if another proxy sits between Cloudflare and your server."
 msgstr ""
 
-#: app/Services/TransStrings.php:1224
+#: app/Services/TransStrings.php:1223
 msgid "Visitors connect directly, so their addresses are already correct and there is nothing to set up."
 msgstr ""
 
-#: app/Services/TransStrings.php:1225
+#: app/Services/TransStrings.php:1224
 msgid "Visitors connect to this site directly"
 msgstr ""
 
-#: app/Services/TransStrings.php:1226
+#: app/Services/TransStrings.php:1225
 msgid "Watching"
 msgstr ""
 
 #. translators: %1$s is the number of files watched, %2$s the total files in this plugin or theme
-#: app/Services/TransStrings.php:1228
+#: app/Services/TransStrings.php:1227
 #, php-format
 msgid "Watching %1$s of %2$s"
 msgstr ""
 
 #. translators: %s is the number of must-use plugin files being watched
-#: app/Services/TransStrings.php:1230
+#: app/Services/TransStrings.php:1229
 #, php-format
 msgid "Watching %s file"
 msgid_plural "Watching %s files"
@@ -8700,734 +8747,734 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is the number of files, already formatted with thousands separators
-#: app/Services/TransStrings.php:1232
+#: app/Services/TransStrings.php:1231
 #, php-format
 msgid "Watching %s file against your snapshot"
 msgid_plural "Watching %s files against your snapshot"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/Services/TransStrings.php:1233
+#: app/Services/TransStrings.php:1232
 msgid "We have emailed you a code. It expires in a few minutes."
 msgstr ""
 
-#: app/Services/TransStrings.php:1234
+#: app/Services/TransStrings.php:1233
 msgid "We sent a code to that address. Enter it to confirm the address is yours."
 msgstr ""
 
-#: app/Services/TransStrings.php:1235
+#: app/Services/TransStrings.php:1234
 msgid "Websites"
 msgstr ""
 
-#: app/Services/TransStrings.php:1236
+#: app/Services/TransStrings.php:1235
 msgid "Wednesday"
 msgstr ""
 
-#: app/Services/TransStrings.php:1237
+#: app/Services/TransStrings.php:1236
 msgid "What it never sends"
 msgstr ""
 
-#: app/Services/TransStrings.php:1238
+#: app/Services/TransStrings.php:1237
 msgid "What needs doing on this site"
 msgstr ""
 
-#: app/Services/TransStrings.php:1239
+#: app/Services/TransStrings.php:1238
 msgid "What the checks found on your site, and what to do about it."
 msgstr ""
 
-#: app/Services/TransStrings.php:1240
+#: app/Services/TransStrings.php:1239
 msgid "What the plugin emails you about, and where it sends it."
 msgstr ""
 
-#: app/Services/TransStrings.php:1241
+#: app/Services/TransStrings.php:1240
 msgid "What they can use"
 msgstr ""
 
-#: app/Services/TransStrings.php:1242
+#: app/Services/TransStrings.php:1241
 msgid "What this setup did not cover, and why each item matters."
 msgstr ""
 
-#: app/Services/TransStrings.php:1243
+#: app/Services/TransStrings.php:1242
 msgid "What this site sees now"
 msgstr ""
 
-#: app/Services/TransStrings.php:1244
+#: app/Services/TransStrings.php:1243
 msgid "What this site would send"
 msgstr ""
 
-#: app/Services/TransStrings.php:1245
+#: app/Services/TransStrings.php:1244
 msgid "What to do after a break-in"
 msgstr ""
 
-#: app/Services/TransStrings.php:1246
+#: app/Services/TransStrings.php:1245
 msgid "What to do if you think somebody has been into your site."
 msgstr ""
 
-#: app/Services/TransStrings.php:1247
+#: app/Services/TransStrings.php:1246
 msgid "What to send"
 msgstr ""
 
-#: app/Services/TransStrings.php:1248
+#: app/Services/TransStrings.php:1247
 msgid "What your users see after the password"
 msgstr ""
 
-#: app/Services/TransStrings.php:1249
+#: app/Services/TransStrings.php:1248
 msgid "When"
 msgstr ""
 
-#: app/Services/TransStrings.php:1250
+#: app/Services/TransStrings.php:1249
 msgid "Where people go unless a rule below says otherwise."
 msgstr ""
 
-#: app/Services/TransStrings.php:1251
+#: app/Services/TransStrings.php:1250
 msgid "Where people land after signing in and after signing out."
 msgstr ""
 
-#: app/Services/TransStrings.php:1252
+#: app/Services/TransStrings.php:1251
 msgid "Where people land after signing in or out"
 msgstr ""
 
-#: app/Services/TransStrings.php:1253
+#: app/Services/TransStrings.php:1252
 msgid "Where replies land when someone answers the email."
 msgstr ""
 
-#: app/Services/TransStrings.php:1254
+#: app/Services/TransStrings.php:1253
 msgid "Where they go"
 msgstr ""
 
-#: app/Services/TransStrings.php:1255
+#: app/Services/TransStrings.php:1254
 msgid "Where to keep the ID and secret"
 msgstr ""
 
-#: app/Services/TransStrings.php:1256
+#: app/Services/TransStrings.php:1255
 msgid "Where to use it"
 msgstr ""
 
-#: app/Services/TransStrings.php:1257
+#: app/Services/TransStrings.php:1256
 msgid "Who gets the second step"
 msgstr ""
 
-#: app/Services/TransStrings.php:1258
+#: app/Services/TransStrings.php:1257
 msgid "Who has set up an authenticator app"
 msgstr ""
 
-#: app/Services/TransStrings.php:1259
+#: app/Services/TransStrings.php:1258
 msgid "Who it applies to"
 msgstr ""
 
-#: app/Services/TransStrings.php:1260
+#: app/Services/TransStrings.php:1259
 msgid "Who uses them, and which nobody uses any more"
 msgstr ""
 
-#: app/Services/TransStrings.php:1261
+#: app/Services/TransStrings.php:1260
 msgid "With changes"
 msgstr ""
 
-#: app/Services/TransStrings.php:1262
+#: app/Services/TransStrings.php:1261
 msgid "With emailed codes on, these roles get a code at every sign-in. With an app on, they are invited to set one up after signing in."
 msgstr ""
 
-#: app/Services/TransStrings.php:1263
+#: app/Services/TransStrings.php:1262
 msgid "With this off, WordPress decides where people go, which is usually the dashboard."
 msgstr ""
 
-#: app/Services/TransStrings.php:1264
+#: app/Services/TransStrings.php:1263
 msgid "With this off, none of the sign-in buttons below appear on the login page, whatever their own switches say."
 msgstr ""
 
-#: app/Services/TransStrings.php:1265
+#: app/Services/TransStrings.php:1264
 msgid "Within (minutes)"
 msgstr ""
 
-#: app/Services/TransStrings.php:1266
+#: app/Services/TransStrings.php:1265
 msgid "WooCommerce account forms"
 msgstr ""
 
 #. translators: %s is a WordPress version number, e.g. 6.6.2
-#: app/Services/TransStrings.php:1268
+#: app/Services/TransStrings.php:1267
 #, php-format
 msgid "WordPress %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:1269
+#: app/Services/TransStrings.php:1268
 msgid "WordPress Core"
 msgstr ""
 
-#: app/Services/TransStrings.php:1270
+#: app/Services/TransStrings.php:1269
 msgid "WordPress cannot write to your wp-config.php, which is normal on managed hosting. The line has to be added by hand."
 msgstr ""
 
-#: app/Services/TransStrings.php:1271
+#: app/Services/TransStrings.php:1270
 msgid "WordPress sends this as plain text. It is filled in with your account details, and the links are examples."
 msgstr ""
 
-#: app/Services/TransStrings.php:1272
+#: app/Services/TransStrings.php:1271
 msgid "Worth doing next"
 msgstr ""
 
-#: app/Services/TransStrings.php:1273
+#: app/Services/TransStrings.php:1272
 msgid "Yes, Remove"
 msgstr ""
 
-#: app/Services/TransStrings.php:1274
+#: app/Services/TransStrings.php:1273
 msgid "Yes, Reset"
 msgstr ""
 
-#: app/Services/TransStrings.php:1275
+#: app/Services/TransStrings.php:1274
 msgid "Yes, clear it"
 msgstr ""
 
-#: app/Services/TransStrings.php:1276
+#: app/Services/TransStrings.php:1275
 msgid "Yes, delete it"
 msgstr ""
 
-#: app/Services/TransStrings.php:1277
+#: app/Services/TransStrings.php:1276
 msgid "Yes, disconnect"
 msgstr ""
 
-#: app/Services/TransStrings.php:1278
+#: app/Services/TransStrings.php:1277
 msgid "Yes, reinstall it"
 msgstr ""
 
-#: app/Services/TransStrings.php:1279
+#: app/Services/TransStrings.php:1278
 msgid "Yes, reinstall them"
 msgstr ""
 
-#: app/Services/TransStrings.php:1280
+#: app/Services/TransStrings.php:1279
 msgid "Yes, restore it"
 msgstr ""
 
-#: app/Services/TransStrings.php:1281
+#: app/Services/TransStrings.php:1280
 msgid "Yes, send them"
 msgstr ""
 
-#: app/Services/TransStrings.php:1282
+#: app/Services/TransStrings.php:1281
 msgid "Yes, sign everyone out"
 msgstr ""
 
-#: app/Services/TransStrings.php:1283
+#: app/Services/TransStrings.php:1282
 msgid "Yes, that is my address"
 msgstr ""
 
-#: app/Services/TransStrings.php:1284
+#: app/Services/TransStrings.php:1283
 msgid "You"
 msgstr ""
 
-#: app/Services/TransStrings.php:1285
+#: app/Services/TransStrings.php:1284
 msgid "You can add your own address to the allow list later. Then this limit will never lock you out."
 msgstr ""
 
-#: app/Services/TransStrings.php:1286
+#: app/Services/TransStrings.php:1285
 msgid "You can change any of this later in Settings."
 msgstr ""
 
-#: app/Services/TransStrings.php:1287
+#: app/Services/TransStrings.php:1286
 msgid "You can use the same keys here. You do not need new ones from Cloudflare."
 msgstr ""
 
 #. translators: %s is a line of PHP code to paste into wp-config.php
-#: app/Services/TransStrings.php:1289
+#: app/Services/TransStrings.php:1288
 #, php-format
 msgid "You cannot block your own address. If you are ever locked out anyway, add %s to wp-config.php. That switches off the block list and the role restriction, so you can get back in."
 msgstr ""
 
-#: app/Services/TransStrings.php:1290
+#: app/Services/TransStrings.php:1289
 msgid "You get an email each time someone with one of these roles signs in."
 msgstr ""
 
-#: app/Services/TransStrings.php:1291
+#: app/Services/TransStrings.php:1290
 msgid "You will need one yourself"
 msgstr ""
 
-#: app/Services/TransStrings.php:1292
+#: app/Services/TransStrings.php:1291
 msgid "Your Email"
 msgstr ""
 
-#: app/Services/TransStrings.php:1295
+#: app/Services/TransStrings.php:1294
 msgid "Your Name"
 msgstr ""
 
-#: app/Services/TransStrings.php:1296
+#: app/Services/TransStrings.php:1295
 msgid "Your PHP and WordPress versions"
 msgstr ""
 
-#: app/Services/TransStrings.php:1297
+#: app/Services/TransStrings.php:1296
 msgid "Your Snapshot"
 msgstr ""
 
-#: app/Services/TransStrings.php:1298
+#: app/Services/TransStrings.php:1297
 msgid "Your address is correct. Nothing to change."
 msgstr ""
 
-#: app/Services/TransStrings.php:1299
+#: app/Services/TransStrings.php:1298
 msgid "Your address, as this site sees it"
 msgstr ""
 
-#: app/Services/TransStrings.php:1300
+#: app/Services/TransStrings.php:1299
 msgid "Your choices are saved. The security checklist shows what is still worth doing."
 msgstr ""
 
 #. translators: %s is your current IP address
-#: app/Services/TransStrings.php:1302
+#: app/Services/TransStrings.php:1301
 #, php-format
 msgid "Your current address is %s, and it is on this list."
 msgstr ""
 
 #. translators: %s is your current IP address
-#: app/Services/TransStrings.php:1304
+#: app/Services/TransStrings.php:1303
 #, php-format
 msgid "Your current address is %s."
 msgstr ""
 
 #. translators: %s is an email address
-#: app/Services/TransStrings.php:1306
+#: app/Services/TransStrings.php:1305
 #, php-format
 msgid "Your dashboard shows all your connected sites and can also send alerts to Telegram. Sign in with %s. You do not need a password."
 msgstr ""
 
-#: app/Services/TransStrings.php:1307
+#: app/Services/TransStrings.php:1306
 msgid "Your forms will stop checking for bots. You can add keys again at any time."
 msgstr ""
 
-#: app/Services/TransStrings.php:1308
+#: app/Services/TransStrings.php:1307
 msgid "Your name and email address"
 msgstr ""
 
-#: app/Services/TransStrings.php:1309
+#: app/Services/TransStrings.php:1308
 msgid "Your own"
 msgstr ""
 
-#: app/Services/TransStrings.php:1310
+#: app/Services/TransStrings.php:1309
 msgid "Your own address is not on the allowed list"
 msgstr ""
 
-#: app/Services/TransStrings.php:1311
+#: app/Services/TransStrings.php:1310
 msgid "Your own role is on the required list, and this account does not have a passkey or an authenticator app yet. You can carry on using the site, but you will be asked to set one up the next time you sign in."
 msgstr ""
 
-#: app/Services/TransStrings.php:1312
+#: app/Services/TransStrings.php:1311
 msgid "Your proxy is set in wp-config.php, so there is nothing to choose here."
 msgstr ""
 
-#: app/Services/TransStrings.php:1313
+#: app/Services/TransStrings.php:1312
 msgid "Your proxy's documentation names it. Leave empty for X-Forwarded-For, which most proxies use."
 msgstr ""
 
-#: app/Services/TransStrings.php:1314
+#: app/Services/TransStrings.php:1313
 msgid "Your server is missing OpenSSL, which this needs. Ask your host whether it can be added."
 msgstr ""
 
-#: app/Services/TransStrings.php:1315
+#: app/Services/TransStrings.php:1314
 msgid "Your settings could not be saved. Please try again."
 msgstr ""
 
-#: app/Services/TransStrings.php:1316
+#: app/Services/TransStrings.php:1315
 msgid "Your settings have been saved"
 msgstr ""
 
-#: app/Services/TransStrings.php:1317
+#: app/Services/TransStrings.php:1316
 msgid "Your site or company name"
 msgstr ""
 
-#: app/Services/TransStrings.php:1318
+#: app/Services/TransStrings.php:1317
 msgid "Your site will show a maintenance notice for a few seconds."
 msgstr ""
 
-#: app/Services/TransStrings.php:1319
+#: app/Services/TransStrings.php:1318
 msgid "Your site’s login activity and security status, in one place."
 msgstr ""
 
-#: app/Services/TransStrings.php:1320
+#: app/Services/TransStrings.php:1319
 msgid "Your subject and body below are sent instead of the built-in email."
 msgstr ""
 
-#: app/Services/TransStrings.php:1321
+#: app/Services/TransStrings.php:1320
 msgid "Two plugins cannot both finish a login, so sign-ins get stuck. Please use just one."
 msgstr ""
 
-#: app/Services/TransStrings.php:1322
+#: app/Services/TransStrings.php:1321
 msgid "Most hacked WordPress sites are broken into through the login page. Someone guesses a weak password, or uses one that leaked from another website. FluentAuth protects that page. It limits login attempts, adds two-factor sign-in, magic links and social login, and keeps a log of who signed in. It also checks your files for changes."
 msgstr ""
 
 #. translators: %1$s is the company name, %2$s to %5$s are product names; each becomes a link
-#: app/Services/TransStrings.php:1324
+#: app/Services/TransStrings.php:1323
 #, php-format
 msgid "FluentAuth is made by %1$s. We also make %2$s, %3$s, %4$s and %5$s."
 msgstr ""
 
-#: app/Services/TransStrings.php:1325
+#: app/Services/TransStrings.php:1324
 msgid "FluentAuth is free and open source. If something is broken or confusing, tell us on GitHub or in our community."
 msgstr ""
 
 #. translators: %s is the email address the key was sent to
-#: app/Services/TransStrings.php:1327
+#: app/Services/TransStrings.php:1326
 #, php-format
 msgid "We just sent you an email with the API key. Please check your <b>email (%s) inbox</b> and provide the API key."
 msgstr ""
 
 #. translators: %s is a link to the privacy policy and terms and conditions
-#: app/Services/TransStrings.php:1329
+#: app/Services/TransStrings.php:1328
 #, php-format
 msgid "Provide a valid email to receive your free API key and security notifications. By submitting, you agree to our %s. Your email will only be used for API key generation and security updates."
 msgstr ""
 
-#: app/Services/TransStrings.php:1330
+#: app/Services/TransStrings.php:1329
 msgid "You should receive the API key in your email. If you don't see it, please check your spam folder. If you still don't see it, please"
 msgstr ""
 
-#: app/Services/TransStrings.php:1331
+#: app/Services/TransStrings.php:1330
 msgid "You will get an email when a scan finds a change you have not accepted."
 msgstr ""
 
-#: app/Services/TransStrings.php:1332
+#: app/Services/TransStrings.php:1331
 msgid "Scan this site on a schedule and get an email when a file changes."
 msgstr ""
 
-#: app/Services/TransStrings.php:1333
+#: app/Services/TransStrings.php:1332
 msgid "Each scan compares these files with your snapshot and reports any change that was not part of an update."
 msgstr ""
 
-#: app/Services/TransStrings.php:1334
+#: app/Services/TransStrings.php:1333
 msgid "Nothing is recorded yet. The premium and custom plugins and themes list below offers a snapshot. It is the only way to check files that WordPress.org has no copy of."
 msgstr ""
 
-#: app/Services/TransStrings.php:1335
+#: app/Services/TransStrings.php:1334
 msgid "These files can run code, and nothing about the plugin or theme they belong to says it was updated. If you did not edit them yourself, treat this as somebody else having done so."
 msgstr ""
 
-#: app/Services/TransStrings.php:1336
+#: app/Services/TransStrings.php:1335
 msgid "This deletes your snapshot, so nothing will be watching these plugins and themes until you take another one. Are you sure?"
 msgstr ""
 
-#: app/Services/TransStrings.php:1337
+#: app/Services/TransStrings.php:1336
 msgid "Some plugins or themes have more files than a snapshot can hold, so part of them is not watched. A clean result only covers the files that were checked."
 msgstr ""
 
-#: app/Services/TransStrings.php:1338
+#: app/Services/TransStrings.php:1337
 msgid "A snapshot records these files as they are now, so later scans can tell you if any of them change. Updating a plugin or theme is never reported as a change."
 msgstr ""
 
-#: app/Services/TransStrings.php:1339
+#: app/Services/TransStrings.php:1338
 msgid "This is not in your snapshot, so nothing is watching its files. It was probably installed after the snapshot was taken."
 msgstr ""
 
 #. translators: %1$s is the number of files in this plugin or theme that can run code, %2$s how many of them are watched
-#: app/Services/TransStrings.php:1341
+#: app/Services/TransStrings.php:1340
 #, php-format
 msgid "This has %1$s files that can run code. That is more than one snapshot can hold, so only %2$s of them are watched. Nothing checks the rest. To cover all of them, a developer can raise the limit with the fluent_auth/baseline_max_files filter."
 msgstr ""
 
-#: app/Services/TransStrings.php:1342
+#: app/Services/TransStrings.php:1341
 msgid "Your last scan was clean, so now is a good time to take one."
 msgstr ""
 
-#: app/Services/TransStrings.php:1343
+#: app/Services/TransStrings.php:1342
 msgid "Take one after a scan you are happy with. A snapshot taken on a site that has already been broken into would treat the break-in as normal."
 msgstr ""
 
 #. translators: %s is the path of the file to delete
-#: app/Services/TransStrings.php:1345
+#: app/Services/TransStrings.php:1344
 #, php-format
 msgid "%s will be deleted from the server. This cannot be undone - restore it from a backup if you need it again."
 msgstr ""
 
-#: app/Services/TransStrings.php:1346
+#: app/Services/TransStrings.php:1345
 msgid "Scheduled scans and alert emails stop. Your key is deleted here and at the service, and it cannot be recovered. To reconnect, you must register again and confirm a new key by email. You can still scan this site by hand. Disconnect anyway?"
 msgstr ""
 
-#: app/Services/TransStrings.php:1347
+#: app/Services/TransStrings.php:1346
 msgid "This site sends its scan results to your alerts dashboard, which emails you when a file changes."
 msgstr ""
 
-#: app/Services/TransStrings.php:1348
+#: app/Services/TransStrings.php:1347
 msgid "Open each item below to see which files changed. Most changes are innocent, so look before you act."
 msgstr ""
 
-#: app/Services/TransStrings.php:1349
+#: app/Services/TransStrings.php:1348
 msgid "If you did not make these changes yourself, treat this as a break-in. Putting the files back does not lock that person out. The next screen helps you sign everyone out, check the accounts on your site and send password reset links."
 msgstr ""
 
-#: app/Services/TransStrings.php:1350
+#: app/Services/TransStrings.php:1349
 msgid "This file has been deleted from the server. Run the scan again to confirm it has gone."
 msgstr ""
 
-#: app/Services/TransStrings.php:1351
+#: app/Services/TransStrings.php:1350
 msgid "Enter your name and email and we will send you a free key. Once it is in, this site scans on a schedule and emails you when a file changes."
 msgstr ""
 
 #. translators: %s is how long ago the last scan ran, e.g. 3 days
-#: app/Services/TransStrings.php:1353
+#: app/Services/TransStrings.php:1352
 #, php-format
 msgid "Your last scan found some file changes <b>%s ago</b>. What it found is listed below. Run a check now to see whether it is still the case."
 msgstr ""
 
-#: app/Services/TransStrings.php:1354
+#: app/Services/TransStrings.php:1353
 msgid "These files run on every request to your site, and you cannot switch them off from the Plugins screen. Many hosts and plugins put their own files here, so this list is not a warning. But only reading a file tells you if it is legitimate or planted. That is why they are listed here."
 msgstr ""
 
-#: app/Services/TransStrings.php:1355
+#: app/Services/TransStrings.php:1354
 msgid "Recorded automatically the first time this site was checked. If you have since read these files yourself and are happy with them, record them again so the watching starts from a state you have actually seen."
 msgstr ""
 
-#: app/Services/TransStrings.php:1356
+#: app/Services/TransStrings.php:1355
 msgid "Open each one and read it before you record it. Attackers often leave a file here so they can get back in."
 msgstr ""
 
 #. translators: %s is how long ago the files were recorded, e.g. 3 days
-#: app/Services/TransStrings.php:1358
+#: app/Services/TransStrings.php:1357
 #, php-format
 msgid "These files run on every request and cannot be switched off from the plugins screen. They were recorded <b>%s ago</b> and are checked on every scan, so anything new or changed since then is listed below."
 msgstr ""
 
-#: app/Services/TransStrings.php:1359
+#: app/Services/TransStrings.php:1358
 msgid "Get an email when there is a new FluentAuth release, plus the occasional WordPress security tip. No more than a few a month, and you can unsubscribe from any of them. We store your name, your email address and this site's address."
 msgstr ""
 
-#: app/Services/TransStrings.php:1360
+#: app/Services/TransStrings.php:1359
 msgid "Optional: also send the PHP, MySQL and WordPress versions this site runs, so we know which versions to keep supporting."
 msgstr ""
 
-#: app/Services/TransStrings.php:1361
+#: app/Services/TransStrings.php:1360
 msgid "What is sent: your PHP version, your MySQL version and your WordPress version. Nothing else - not your plugins, nothing from your database, and nothing about your visitors."
 msgstr ""
 
-#: app/Services/TransStrings.php:1362
+#: app/Services/TransStrings.php:1361
 msgid "Every action on this page is written to the activity log with your name, so a colleague can see what was done and when."
 msgstr ""
 
-#: app/Services/TransStrings.php:1363
+#: app/Services/TransStrings.php:1362
 msgid "FluentAuth is not affected either way: the security scanner stays connected to the alerts service, and everyone's authenticator apps and recovery codes keep working. Neither is encrypted against these keys, deliberately."
 msgstr ""
 
-#: app/Services/TransStrings.php:1364
+#: app/Services/TransStrings.php:1363
 msgid "You will be signed out too, along with everyone else. You cannot stay signed in through this step. Have your password ready and sign back in straight away."
 msgstr ""
 
-#: app/Services/TransStrings.php:1365
+#: app/Services/TransStrings.php:1364
 msgid "This cannot be undone. Other plugins may have used these security keys to encrypt data, such as an SMTP password, a payment gateway secret or a stored API token. That data cannot be read again. No list shows which plugins did this. You find out the next time one of them tries to use what it stored."
 msgstr ""
 
-#: app/Services/TransStrings.php:1366
+#: app/Services/TransStrings.php:1365
 msgid "Signs everyone out on every device and deletes every application password. Nobody is emailed about it. You stay signed in here, unless you also replace the security keys."
 msgstr ""
 
-#: app/Services/TransStrings.php:1367
+#: app/Services/TransStrings.php:1366
 msgid "Nothing else changes. Your content, accounts and passwords stay as they are. The keys and salts in wp-config.php also stay, unless you choose to replace them when you confirm. So anything another plugin encrypted with them, such as SMTP or payment credentials, keeps working."
 msgstr ""
 
-#: app/Services/TransStrings.php:1368
+#: app/Services/TransStrings.php:1367
 msgid "SIGN OUT"
 msgstr ""
 
-#: app/Services/TransStrings.php:1369
+#: app/Services/TransStrings.php:1368
 msgid "Downloads this version from WordPress.org and replaces the whole folder. This also restores changed files that you cannot see. Your settings are kept. Before the folder is replaced, anything that is not in the official copy is moved to quarantine."
 msgstr ""
 
-#: app/Services/TransStrings.php:1370
+#: app/Services/TransStrings.php:1369
 msgid "This site is switched off on your alerts dashboard, so no emails are going out. Switch it back on there, then press the button below."
 msgstr ""
 
-#: app/Services/TransStrings.php:1371
+#: app/Services/TransStrings.php:1370
 msgid "The alerts service moved to a new home, and connections made before the move could not be carried over. Nothing is wrong with this site. Scanning here has worked all along and still works. Connect again to get scheduled scans and alert emails."
 msgstr ""
 
-#: app/Services/TransStrings.php:1372
+#: app/Services/TransStrings.php:1371
 msgid "The alerts service has moved"
 msgstr ""
 
-#: app/Services/TransStrings.php:1373
+#: app/Services/TransStrings.php:1372
 msgid "This site was removed from your alerts dashboard, so it has been disconnected here."
 msgstr ""
 
-#: app/Services/TransStrings.php:1374
+#: app/Services/TransStrings.php:1373
 msgid "The alerts service has this site connected from another place. This is usually a copy of the site, such as a staging or backup clone made from the database. The copy keeps the original site address, so it looks like the same site connecting again. Give the copy its own address before you reconnect it. If you do not, the two sites will keep taking the connection from each other."
 msgstr ""
 
-#: app/Services/TransStrings.php:1375
+#: app/Services/TransStrings.php:1374
 msgid "Your alerts dashboard no longer recognises this site, usually because it was deleted there. Scanning still works here, and you can connect again to get scheduled scans and emails back."
 msgstr ""
 
-#: app/Services/TransStrings.php:1376
+#: app/Services/TransStrings.php:1375
 msgid "This replaces the file on your server with the copy WordPress.org published for this version. Any change made to it here is lost. Put it back?"
 msgstr ""
 
-#: app/Services/TransStrings.php:1377
+#: app/Services/TransStrings.php:1376
 msgid "You can still run a scan here whenever you like. You just will not get scheduled scans or an email when something changes."
 msgstr ""
 
-#: app/Services/TransStrings.php:1378
+#: app/Services/TransStrings.php:1377
 msgid "Everything found is on your ignore list. Open the items below if you want to review them again."
 msgstr ""
 
 #. translators: %s is the version number of the plugin or theme
-#: app/Services/TransStrings.php:1380
+#: app/Services/TransStrings.php:1379
 #, php-format
 msgid "WordPress.org lists this in its directory, but it has never published version %s. So there is no official copy of its files to compare with. Did you install a beta or a patched build on purpose? If not, treat this as a sign that the files were replaced. Check the version with the vendor, then reinstall it from WordPress.org."
 msgstr ""
 
-#: app/Services/TransStrings.php:1381
+#: app/Services/TransStrings.php:1380
 msgid "These did not come from WordPress.org, so there is no official copy to compare them with. That is normal for paid and custom plugins and themes, but it means a scan cannot check their files on its own."
 msgstr ""
 
-#: app/Services/TransStrings.php:1382
+#: app/Services/TransStrings.php:1381
 msgid "a moment"
 msgstr ""
 
-#: app/Services/TransStrings.php:1383
+#: app/Services/TransStrings.php:1382
 msgid "a passkey"
 msgstr ""
 
-#: app/Services/TransStrings.php:1384
+#: app/Services/TransStrings.php:1383
 msgid "an authenticator app"
 msgstr ""
 
-#: app/Services/TransStrings.php:1385
+#: app/Services/TransStrings.php:1384
 msgid "and"
 msgstr ""
 
 #. translators: %s is the number of further changed files not counted in this list
-#: app/Services/TransStrings.php:1387
+#: app/Services/TransStrings.php:1386
 #, php-format
 msgid "and %s more"
 msgstr ""
 
 #. translators: %s is the number of further changed files not listed
-#: app/Services/TransStrings.php:1389
+#: app/Services/TransStrings.php:1388
 #, php-format
 msgid "and %s more file"
 msgid_plural "and %s more files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/Services/TransStrings.php:1390
+#: app/Services/TransStrings.php:1389
 msgid "and compare it with the one above."
 msgstr ""
 
-#: app/Services/TransStrings.php:1391
+#: app/Services/TransStrings.php:1390
 msgid "attempts"
 msgstr ""
 
-#: app/Services/TransStrings.php:1392
+#: app/Services/TransStrings.php:1391
 msgid "capability"
 msgstr ""
 
 #. translators: %s is how long ago, e.g. 3 days ago
-#: app/Services/TransStrings.php:1395
+#: app/Services/TransStrings.php:1394
 #, php-format
 msgid "changed %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:1396
+#: app/Services/TransStrings.php:1395
 msgid "click here"
 msgstr ""
 
-#: app/Services/TransStrings.php:1398
+#: app/Services/TransStrings.php:1397
 msgid "e.g. 10.0.0.1, 192.168.1.0/24"
 msgstr ""
 
-#: app/Services/TransStrings.php:1399
+#: app/Services/TransStrings.php:1398
 msgid "emailed codes"
 msgstr ""
 
 #. translators: %s is the number of plugins and themes with changed files
-#: app/Services/TransStrings.php:1401
+#: app/Services/TransStrings.php:1400
 #, php-format
 msgid "in %s plugin or theme"
 msgid_plural "in %s plugins and themes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/Services/TransStrings.php:1402
+#: app/Services/TransStrings.php:1401
 msgid "inside your network"
 msgstr ""
 
-#: app/Services/TransStrings.php:1403
+#: app/Services/TransStrings.php:1402
 msgid "is one of"
 msgstr ""
 
-#: app/Services/TransStrings.php:1404
+#: app/Services/TransStrings.php:1403
 msgid "last checked"
 msgstr ""
 
-#: app/Services/TransStrings.php:1405
+#: app/Services/TransStrings.php:1404
 msgid "modified"
 msgstr ""
 
-#: app/Services/TransStrings.php:1406
+#: app/Services/TransStrings.php:1405
 msgid "new"
 msgstr ""
 
 #. translators: %s is the total number of recommended checks; the number addressed is shown just before this text
-#: app/Services/TransStrings.php:1409
+#: app/Services/TransStrings.php:1408
 #, php-format
 msgid "of %s addressed"
 msgstr ""
 
-#: app/Services/TransStrings.php:1410
+#: app/Services/TransStrings.php:1409
 msgid "or"
 msgstr ""
 
-#: app/Services/TransStrings.php:1411
+#: app/Services/TransStrings.php:1410
 msgid "passkeys"
 msgstr ""
 
-#: app/Services/TransStrings.php:1412
+#: app/Services/TransStrings.php:1411
 msgid "privacy policy and terms and conditions"
 msgstr ""
 
-#: app/Services/TransStrings.php:1413
+#: app/Services/TransStrings.php:1412
 msgid "role"
 msgstr ""
 
-#: app/Services/TransStrings.php:1414
+#: app/Services/TransStrings.php:1413
 msgid "signs in to"
 msgstr ""
 
-#: app/Services/TransStrings.php:1415
+#: app/Services/TransStrings.php:1414
 msgid "signs out to"
 msgstr ""
 
-#: app/Services/TransStrings.php:1416
+#: app/Services/TransStrings.php:1415
 msgid "start over with a different email address"
 msgstr ""
 
-#: app/Services/TransStrings.php:1417
+#: app/Services/TransStrings.php:1416
 msgid "still sending"
 msgstr ""
 
-#: app/Services/TransStrings.php:1418
+#: app/Services/TransStrings.php:1417
 msgid "their"
 msgstr ""
 
-#: app/Services/TransStrings.php:1419
+#: app/Services/TransStrings.php:1418
 msgid "to close"
 msgstr ""
 
-#: app/Services/TransStrings.php:1420
+#: app/Services/TransStrings.php:1419
 msgid "to move"
 msgstr ""
 
-#: app/Services/TransStrings.php:1421
+#: app/Services/TransStrings.php:1420
 msgid "to open"
 msgstr ""
 
-#: app/Services/TransStrings.php:1422
+#: app/Services/TransStrings.php:1421
 msgid "unknown"
 msgstr ""
 
-#: app/Services/TransStrings.php:1423
+#: app/Services/TransStrings.php:1422
 msgid "your administrator address"
 msgstr ""
 
-#: app/Services/TransStrings.php:1424
+#: app/Services/TransStrings.php:1423
 msgid "your site"
 msgstr ""
 
-#: app/Services/TransStrings.php:1425
+#: app/Services/TransStrings.php:1424
 msgid "{admin_email} is the admin email from your site's General Settings. Separate several addresses with commas."
 msgstr ""
 
-#: app/Services/TransStrings.php:1426
+#: app/Services/TransStrings.php:1425
 msgid "← Go to Website"
 msgstr ""
 
@@ -9460,76 +9507,77 @@ msgid "Check your email for your login code, then type it in below."
 msgstr ""
 
 #: app/Services/TwoFa/EmailTwoFaMethod.php:196
-#: app/Services/TwoFa/TotpTwoFaMethod.php:310
+#: app/Services/TwoFa/TotpTwoFaMethod.php:315
 msgid "Login Code"
 msgstr ""
 
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:89
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:91
 msgid "Your account needs two-factor authentication before you can sign in."
 msgstr ""
 
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:233
-msgid "Two-factor authentication cannot be set up on this server. Please contact your host."
-msgstr ""
-
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:253
-msgid "Set up and sign in"
-msgstr ""
-
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:283
-msgid "Scan this with an authenticator app, then enter the code it shows to finish signing in."
-msgstr ""
-
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:303
-msgid "Finish setup and sign in"
-msgstr ""
-
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:337
-msgid "Finishing sign in…"
-msgstr ""
-
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:455
-msgid "Two-factor authentication is already set up on this account. Please sign in again."
-msgstr ""
-
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:473
-msgid "Authenticator apps are switched off on this site. Please use a passkey."
-msgstr ""
-
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:482
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:556
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:240
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:492
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:566
 msgid "That setup has expired. Please sign in again to start over."
 msgstr ""
 
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:498
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:242
+msgid "Two-factor authentication cannot be set up on this server. Please contact your host."
+msgstr ""
+
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:263
+msgid "Set up and sign in"
+msgstr ""
+
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:293
+msgid "Scan this with an authenticator app, then enter the code it shows to finish signing in."
+msgstr ""
+
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:313
+msgid "Finish setup and sign in"
+msgstr ""
+
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:347
+msgid "Finishing sign in…"
+msgstr ""
+
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:465
+msgid "Two-factor authentication is already set up on this account. Please sign in again."
+msgstr ""
+
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:483
+msgid "Authenticator apps are switched off on this site. Please use a passkey."
+msgstr ""
+
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:508
 msgid "Please enter the code from your authenticator app"
 msgstr ""
 
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:516
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:526
 msgid "Two-factor authentication could not be saved. Please try again."
 msgstr ""
 
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:546
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:556
 msgid "Passkeys cannot be set up on this site."
 msgstr ""
 
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:639
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:649
 msgid "Save these recovery codes. They are the only way back in if you lose your device, and they are not shown again."
 msgstr ""
 
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:640
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:650
 msgid "I have saved them - continue"
 msgstr ""
 
-#: app/Services/TwoFa/FactorStore.php:365
+#: app/Services/TwoFa/FactorStore.php:410
 msgid "The second factor store could not be created"
 msgstr ""
 
-#: app/Services/TwoFa/FactorStore.php:404
+#: app/Services/TwoFa/FactorStore.php:449
 msgid "The authenticator secret could not be encrypted, so it has not been saved. Check the encryption key in your wp-config.php."
 msgstr ""
 
-#: app/Services/TwoFa/FactorStore.php:433
+#: app/Services/TwoFa/FactorStore.php:478
 msgid "That second factor is already registered"
 msgstr ""
 
@@ -9546,59 +9594,74 @@ msgstr ""
 msgid "This sign in attempt has expired. Please try again."
 msgstr ""
 
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:57
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:58
 msgid "Use your passkey to finish signing in."
 msgstr ""
 
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:330
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:364
 msgid "That does not look like a recovery code. Please check and try again."
 msgstr ""
 
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:343
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:377
 msgid "No passkey response was provided. Please try again."
 msgstr ""
 
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:361
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:395
 msgid "This login has expired. Please start again."
 msgstr ""
 
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:371
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:405
 msgid "That passkey is not registered for this site."
 msgstr ""
 
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:422
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:460
 msgid "Confirm it is you with the passkey you registered for this site."
 msgstr ""
 
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:429
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:467
 msgid "Use your passkey"
 msgstr ""
 
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:445
+#. translators: %s: one or more domain names, such as example.com
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:473
+#, php-format
+msgid "Your passkey only works on %s."
+msgstr ""
+
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:477
+msgid "To sign in here, enter one of your recovery codes. You can then add a passkey for this site in your profile."
+msgstr ""
+
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:479
+msgid "Sign in there first and create recovery codes in your profile. Then use one of them to sign in here."
+msgstr ""
+
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:498
 msgid "Lost the device? Enter a recovery code instead."
 msgstr ""
 
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:450
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:498
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:503
 msgid "Recovery code"
 msgstr ""
 
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:453
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:506
 msgid "Use recovery code"
 msgstr ""
 
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:461
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:514
 msgid "Use your authenticator app instead"
 msgstr ""
 
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:480
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:537
 msgid "This browser cannot use passkeys. Try another browser, or use your authenticator app."
 msgstr ""
 
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:483
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:540
 msgid "Checking your passkey…"
 msgstr ""
 
-#: app/Services/TwoFa/PasskeyTwoFaMethod.php:501
+#: app/Services/TwoFa/PasskeyTwoFaMethod.php:558
 msgid "This login can no longer be completed with a passkey. Please start again."
 msgstr ""
 
@@ -9723,19 +9786,19 @@ msgstr ""
 msgid "Enter the code from your authenticator app to finish signing in."
 msgstr ""
 
-#: app/Services/TwoFa/TotpTwoFaMethod.php:252
+#: app/Services/TwoFa/TotpTwoFaMethod.php:261
 msgid "Please enter the code from your authenticator app."
 msgstr ""
 
-#: app/Services/TwoFa/TotpTwoFaMethod.php:306
+#: app/Services/TwoFa/TotpTwoFaMethod.php:311
 msgid "Open your authenticator app and enter the current code for this site."
 msgstr ""
 
-#: app/Services/TwoFa/TotpTwoFaMethod.php:307
+#: app/Services/TwoFa/TotpTwoFaMethod.php:312
 msgid "Authentication Code"
 msgstr ""
 
-#: app/Services/TwoFa/TotpTwoFaMethod.php:318
+#: app/Services/TwoFa/TotpTwoFaMethod.php:323
 msgid "Lost your device? Enter one of your recovery codes instead."
 msgstr ""
 
@@ -9763,15 +9826,15 @@ msgstr ""
 msgid "This changes your account only - everyone else signs in as usual. While the line is there, your password is the only thing keeping your account safe, so take it out once your code is working again."
 msgstr ""
 
-#: app/Services/TwoFa/WebAuthn/PasskeyStore.php:92
+#: app/Services/TwoFa/WebAuthn/PasskeyStore.php:122
 msgid "Unknown user"
 msgstr ""
 
-#: app/Services/TwoFa/WebAuthn/PasskeyStore.php:100
+#: app/Services/TwoFa/WebAuthn/PasskeyStore.php:130
 msgid "This authenticator returned an unusable credential"
 msgstr ""
 
-#: app/Services/TwoFa/WebAuthn/PasskeyStore.php:110
+#: app/Services/TwoFa/WebAuthn/PasskeyStore.php:140
 msgid "That passkey is already registered"
 msgstr ""
 
