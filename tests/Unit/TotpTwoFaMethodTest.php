@@ -157,6 +157,37 @@ class TotpTwoFaMethodTest extends BaseTestCase
         );
     }
 
+    /**
+     * The other sign-in lands between this one's check and its write, which is the only
+     * moment the check alone cannot see it.
+     */
+    public function testTwoSignInsAtTheSameMomentCannotShareACode()
+    {
+        global $wpdb;
+        $this->enroll();
+
+        $table = $wpdb->prefix . 'fls_auth_factors';
+        $step = (int)floor(time() / TotpProvider::PERIOD);
+        $code = TotpProvider::getCodeForCounter($this->secret, $step);
+        $spent = false;
+
+        $otherSignIn = function ($query) use ($wpdb, $table, $step, &$spent) {
+            if (!$spent && stripos($query, 'update') === 0 && strpos($query, $table) !== false) {
+                $spent = true;
+                $wpdb->query($wpdb->prepare("UPDATE $table SET `counter` = %d WHERE `user_id` = %d", $step, $this->user->ID));
+            }
+
+            return $query;
+        };
+
+        add_filter('query', $otherSignIn);
+        $accepted = $this->method->verifyProof($this->user, null, ['login_passcode' => $code]);
+        remove_filter('query', $otherSignIn);
+
+        $this->assertTrue($spent);
+        $this->assertFalse($accepted);
+    }
+
     public function testAUserWhoIsNotEnrolledCannotVerify()
     {
         $this->assertWPError($this->method->verifyProof($this->user, null, [
