@@ -284,7 +284,7 @@ class ExtensionChecker
 
         foreach (array_keys($remote) as $file) {
             /* `trunk/` is a packaging slip: listed in the checksums, never in the download. */
-            if (!isset($local[$file]) && !$this->matchesIgnorePattern($file) && strpos($file, 'trunk/') !== 0) {
+            if (!isset($local[$file]) && !$this->isIgnoredPath($file) && strpos($file, 'trunk/') !== 0) {
                 $findings[$file] = [
                     'status'      => 'deleted',
                     'modified_at' => ''
@@ -419,11 +419,6 @@ class ExtensionChecker
             return false;
         }
 
-        return $this->matchesIgnorePattern($relativePath);
-    }
-
-    protected function matchesIgnorePattern($relativePath)
-    {
         foreach (self::getIgnorePatterns() as $pattern) {
             if (preg_match('#' . $pattern . '#i', $relativePath)) {
                 return true;

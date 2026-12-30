@@ -495,6 +495,27 @@ class ExtensionIntegrityTest extends BaseTestCase
         delete_option('__fls_integrity_core_results');
     }
 
+    public function testFindingsStayWhenWordPressOrgDoesNotAnswer()
+    {
+        update_option('__fls_integrity_core_results', []);
+        $finding = ['shell.php' => ['status' => 'new', 'modified_at' => '']];
+        $failed = ['verifiable' => false, 'reason' => 'download_failed', 'checked_at' => '2030-01-01 00:00:00'];
+
+        IntegrityHelper::storeExtensionResult($this->result($finding));
+        $stored = IntegrityHelper::storeExtensionResult($this->result([], $failed));
+
+        $this->assertSame($finding, $stored['files']);
+        $this->assertEquals('no', IntegrityHelper::getSettings()['is_ok']);
+        $this->assertSame('2030-01-01 00:00:00', $stored['checked_at'], 'The next plugin in the queue still gets its turn');
+
+        IntegrityHelper::storeExtensionResult($this->result([], $failed), true);
+        $this->assertSame([], IntegrityHelper::getActiveExtensionFindings(), 'A reinstall replaced those files');
+
+        IntegrityHelper::storeExtensionResult($this->result($finding));
+        IntegrityHelper::storeExtensionResult($this->result([], $failed + ['version' => '9.9.9']));
+        $this->assertSame([], IntegrityHelper::getActiveExtensionFindings(), 'Another version is another set of files');
+    }
+
     public function testSummaryCountsUnpublishedVersionsApartFromMissingCoverage()
     {
         $this->fakeInventory([

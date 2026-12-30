@@ -540,7 +540,7 @@ class FileRecovery
         $remaining = 0;
 
         if ($fresh) {
-            $stored = IntegrityHelper::storeExtensionResult((new ExtensionChecker())->scan($fresh));
+            $stored = IntegrityHelper::storeExtensionResult((new ExtensionChecker())->scan($fresh), true);
             $remaining = count((array)Arr::get($stored, 'files', [])) + (int)Arr::get($stored, 'truncated', 0);
         }
 

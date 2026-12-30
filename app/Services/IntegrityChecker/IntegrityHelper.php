@@ -340,8 +340,11 @@ class IntegrityHelper
      * The finding list is capped. A plugin whose folder has been emptied, or whose version
      * header no longer matches its contents, can report thousands of files at once, and none
      * of that belongs in an option row - past the cap the count is kept and the paths are not.
+     *
+     * When wordpress.org did not answer, what was found in this version before still stands,
+     * unless the caller has just replaced the files.
      */
-    public static function storeExtensionResult($result)
+    public static function storeExtensionResult($result, $isReplaced = false)
     {
         $maxFiles = apply_filters('fluent_auth/integrity_max_extension_findings', 300);
 
@@ -355,7 +358,15 @@ class IntegrityHelper
         }
 
         $results = self::getExtensionResults();
-        $results[self::getResultKey($result)] = $result;
+        $key = self::getResultKey($result);
+        $previous = isset($results[$key]) ? $results[$key] : [];
+
+        if (!$isReplaced && Arr::get($result, 'reason') === 'download_failed'
+            && !empty($previous['files']) && $previous['version'] === $result['version']) {
+            $result = array_merge($previous, ['checked_at' => $result['checked_at']]);
+        }
+
+        $results[$key] = $result;
 
         self::saveExtensionResults($results);
 

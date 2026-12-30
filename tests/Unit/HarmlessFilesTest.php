@@ -328,6 +328,7 @@ class HarmlessFilesTest extends BaseTestCase
             'missing.php'            => '<?php // gone',
             'readme.txt'             => 'old readme',
             '.gitignore'             => 'x',
+            'node_modules/a/a.js'    => 'var a',
             'node_modules/a/a.php'   => '<?php // a',
             '.git/hooks/x.php'       => '<?php // a',
             'trunk/demo.php'         => '<?php // demo'
@@ -340,7 +341,7 @@ class HarmlessFilesTest extends BaseTestCase
         $this->write('generated.css', 'a{}');
         $this->write('shell.php', '<?php // planted');
 
-        $this->assertSame(['missing.php', 'shell.php'], array_keys($this->scan()['files']));
+        $this->assertSame(['missing.php', 'node_modules/a/a.php', 'shell.php'], array_keys($this->scan()['files']));
     }
 
     /**
