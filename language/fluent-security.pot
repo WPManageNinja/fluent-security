@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: FluentAuth - Auth Security Plugin 3.2.2\n"
+"Project-Id-Version: FluentAuth - Auth Security Plugin 3.2.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/fluent-security\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T15:32:32+00:00\n"
+"POT-Creation-Date: 2026-12-30T06:53:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fluent-security\n"
@@ -76,14 +76,14 @@ msgstr ""
 #: app/Hooks/Handlers/TwoFaProfileHandler.php:290
 #: app/Services/TransStrings.php:232
 #: app/Services/TwoFa/FactorMigration.php:155
-#: app/Services/TwoFa/TotpTwoFaMethod.php:418
+#: app/Services/TwoFa/TotpTwoFaMethod.php:414
 msgid "Authenticator app"
 msgstr ""
 
 #: app/Helpers/Helper.php:356
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:303
 #: app/Services/TransStrings.php:760
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:583
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:592
 #: app/Services/TwoFa/PasskeyTwoFaMethod.php:47
 #: app/Services/TwoFa/WebAuthn/PasskeyStore.php:256
 msgid "Passkey"
@@ -347,7 +347,7 @@ msgstr ""
 #: app/Hooks/Handlers/CustomAuthHandler.php:307
 #: app/Services/TransStrings.php:595
 #: app/Services/TwoFa/EmailTwoFaMethod.php:205
-#: app/Services/TwoFa/TotpTwoFaMethod.php:324
+#: app/Services/TwoFa/TotpTwoFaMethod.php:320
 msgid "Login"
 msgstr ""
 
@@ -575,20 +575,24 @@ msgid "One tap sign-in is not available on this site."
 msgstr ""
 
 #: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:86
+msgid "This sign-in did not start on this site. Please open the login page and try again."
+msgstr ""
+
+#: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:92
 msgid "You are already logged in."
 msgstr ""
 
-#: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:172
+#: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:211
 #: app/Hooks/Handlers/SocialAuthHandler.php:312
 msgid "Your Google email address does not match with your current account email address. Please use the same email address"
 msgstr ""
 
-#: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:177
+#: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:216
 #: app/Hooks/Handlers/SocialAuthHandler.php:317
 msgid "Sorry! we could not find your valid email from Google API"
 msgstr ""
 
-#: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:257
+#: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:296
 msgid "An error occurred during the login process. Please try again."
 msgstr ""
 
@@ -599,7 +603,7 @@ msgstr ""
 #: app/Hooks/Handlers/LoginCustomizerHandler.php:120
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:388
 #: app/Services/TransStrings.php:944
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:70
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:71
 msgid "Set up two-factor authentication"
 msgstr ""
 
@@ -838,7 +842,7 @@ msgstr ""
 
 #: app/Hooks/Handlers/PasskeyLoginHandler.php:147
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:688
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:328
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:337
 #: app/Services/TwoFa/PasskeyTwoFaMethod.php:481
 msgid "Waiting for your passkey…"
 msgstr ""
@@ -875,13 +879,13 @@ msgstr ""
 
 #: app/Hooks/Handlers/PasskeyProfileHandler.php:106
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:285
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:565
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:574
 msgid "The passkey response could not be read."
 msgstr ""
 
 #: app/Hooks/Handlers/PasskeyProfileHandler.php:114
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:296
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:576
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:585
 msgid "That passkey could not be verified. Please try again."
 msgstr ""
 
@@ -1182,7 +1186,7 @@ msgid "A second device - your phone as well as your laptop - means losing one do
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:644
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:249
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:258
 msgid "Use your fingerprint, face or screen lock. Nothing to install, and nothing to type."
 msgstr ""
 
@@ -1191,7 +1195,7 @@ msgid "Set up a passkey"
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:663
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:258
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:267
 msgid "Use an authenticator app instead"
 msgstr ""
 
@@ -1201,12 +1205,12 @@ msgid "Not now"
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:695
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:335
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:344
 msgid "That was cancelled. You can try again, or use an authenticator app."
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:696
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:336
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:345
 #: app/Services/TwoFa/PasskeyTwoFaMethod.php:482
 msgid "That was cancelled. You can try again."
 msgstr ""
@@ -1216,7 +1220,7 @@ msgid "Saving your passkey…"
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:703
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:343
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:352
 msgid "This browser cannot set up a passkey. Try another browser, or a device with Touch ID, Windows Hello or a security key."
 msgstr ""
 
@@ -1239,7 +1243,7 @@ msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:783
 #: app/Hooks/Handlers/TwoFaProfileHandler.php:634
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:401
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:410
 msgid "QR code for setting up your authenticator app"
 msgstr ""
 
@@ -1253,23 +1257,23 @@ msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:806
 #: app/Hooks/Handlers/TwoFaProfileHandler.php:652
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:415
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:424
 msgid "Setup key"
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:814
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:423
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:432
 msgid "Cannot scan the code? Choose \"enter a setup key\" in your app and paste this in. Spaces do not matter."
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:817
 #: app/Hooks/Handlers/TwoFaProfileHandler.php:668
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:287
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:296
 msgid "Code from your app"
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:822
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:297
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:306
 msgid "Nothing changes until you enter a code and finish."
 msgstr ""
 
@@ -1278,7 +1282,7 @@ msgid "Finish setup"
 msgstr ""
 
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:845
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:308
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:317
 msgid "Use a passkey instead"
 msgstr ""
 
@@ -1697,7 +1701,7 @@ msgid "Here is your new set. The previous codes no longer work."
 msgstr ""
 
 #: app/Hooks/Handlers/TwoFaReminderHandler.php:69
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:237
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:246
 msgid "Two-factor authentication is required for your account."
 msgstr ""
 
@@ -2469,8 +2473,8 @@ msgstr ""
 #: app/Services/BuiltInEmails.php:30
 #: app/Services/BuiltInEmails.php:71
 #: app/Services/BuiltInEmails.php:111
-#: app/Services/SystemEmailService.php:305
-#: app/Services/SystemEmailService.php:478
+#: app/Services/SystemEmailService.php:306
+#: app/Services/SystemEmailService.php:479
 #, php-format
 msgid "Hello %s,"
 msgstr ""
@@ -2528,26 +2532,26 @@ msgstr ""
 #. translators: %s: Site Name
 #. translators: %s: Site Name placeholder.
 #: app/Services/BuiltInEmails.php:104
-#: app/Services/SystemEmailService.php:279
+#: app/Services/SystemEmailService.php:280
 #, php-format
 msgid "Your registration verification code for %s"
 msgstr ""
 
 #: app/Services/BuiltInEmails.php:112
-#: app/Services/SystemEmailService.php:309
+#: app/Services/SystemEmailService.php:310
 msgid "Thanks for signing up. Enter the code below on the registration page to finish setting up your account."
 msgstr ""
 
 #. translators: %s: Verification code
 #. translators: %s: Verification code placeholder.
 #: app/Services/BuiltInEmails.php:114
-#: app/Services/SystemEmailService.php:307
+#: app/Services/SystemEmailService.php:308
 #, php-format
 msgid "Verification Code: %s"
 msgstr ""
 
 #: app/Services/BuiltInEmails.php:116
-#: app/Services/SystemEmailService.php:311
+#: app/Services/SystemEmailService.php:312
 msgid "The code works for 10 minutes. If you did not ask for it, you can ignore this email."
 msgstr ""
 
@@ -2556,7 +2560,7 @@ msgid "Activate your account"
 msgstr ""
 
 #: app/Services/Checks/Check.php:74
-#: app/Services/SecurityChecks.php:117
+#: app/Services/SecurityChecks.php:121
 msgid "This one has to be set up before it can be switched on."
 msgstr ""
 
@@ -2606,7 +2610,7 @@ msgstr ""
 #: app/Services/Checks/Files/WatchedFilesCheck.php:213
 #: app/Services/Checks/Files/WatchedFilesCheck.php:244
 #: app/Services/Checks/Login/SignupBotCheck.php:92
-#: app/Services/Checks/Registry.php:292
+#: app/Services/Checks/Registry.php:298
 #: app/Services/Checks/SettingsCheck.php:95
 #: app/Services/Checks/Users/AdminUsernameCheck.php:85
 #: app/Services/Checks/Users/AppPasswordsCheck.php:95
@@ -3100,7 +3104,7 @@ msgid "Spam signups make your site send email to fake addresses. Those emails bo
 msgstr ""
 
 #: app/Services/Checks/SettingsCheck.php:59
-#: app/Services/SecurityChecks.php:98
+#: app/Services/SecurityChecks.php:102
 msgid "That is not something this plugin can turn on."
 msgstr ""
 
@@ -4007,63 +4011,63 @@ msgstr ""
 msgid "Replaced the eight security keys in wp-config.php. Every cookie on the site stopped being valid."
 msgstr ""
 
-#: app/Services/SecurityChecks.php:109
+#: app/Services/SecurityChecks.php:113
 msgid "This is already turned on."
 msgstr ""
 
 #. translators: %s: the name of the security check that was turned on
-#: app/Services/SecurityChecks.php:141
+#: app/Services/SecurityChecks.php:145
 #, php-format
 msgid "%s is now on."
 msgstr ""
 
-#: app/Services/SecurityChecks.php:190
+#: app/Services/SecurityChecks.php:194
 msgid "Two-factor authentication"
 msgstr ""
 
-#: app/Services/SecurityChecks.php:191
+#: app/Services/SecurityChecks.php:195
 msgid "Lets people add a code from an app or their email to their sign-in. A stolen password alone is then not enough to get in."
 msgstr ""
 
-#: app/Services/SecurityChecks.php:246
+#: app/Services/SecurityChecks.php:250
 msgid "Get an email when an administrator signs in"
 msgstr ""
 
-#: app/Services/SecurityChecks.php:247
+#: app/Services/SecurityChecks.php:251
 msgid "If someone else signs in to an administrator account, you find out the same day. Keep it to roles that sign in rarely, so the emails stay worth reading."
 msgstr ""
 
-#: app/Services/SecurityChecks.php:260
+#: app/Services/SecurityChecks.php:264
 msgid "Block the old remote sign-in route (XML-RPC)"
 msgstr ""
 
-#: app/Services/SecurityChecks.php:261
+#: app/Services/SecurityChecks.php:265
 msgid "Few sites still use it, and it is a favourite way to try thousands of passwords at once. Skip this if you rely on the WordPress mobile app or Jetpack."
 msgstr ""
 
-#: app/Services/SecurityChecks.php:272
+#: app/Services/SecurityChecks.php:276
 #: app/Services/TransStrings.php:512
 msgid "Hide usernames from the public"
 msgstr ""
 
-#: app/Services/SecurityChecks.php:273
+#: app/Services/SecurityChecks.php:277
 msgid "Right now anyone can look up the usernames on your site. A username is half of every login."
 msgstr ""
 
-#: app/Services/SecurityChecks.php:284
+#: app/Services/SecurityChecks.php:288
 #: app/Services/TransStrings.php:1213
 msgid "Verify email addresses on signup"
 msgstr ""
 
-#: app/Services/SecurityChecks.php:285
+#: app/Services/SecurityChecks.php:289
 msgid "Without it, anyone can register accounts in bulk with addresses they do not own."
 msgstr ""
 
-#: app/Services/SecurityChecks.php:303
+#: app/Services/SecurityChecks.php:307
 msgid "Watch your WordPress files for changes"
 msgstr ""
 
-#: app/Services/SecurityChecks.php:304
+#: app/Services/SecurityChecks.php:308
 msgid "This is the only check that can tell you a file was edited after somebody got in."
 msgstr ""
 
@@ -4177,45 +4181,45 @@ msgid "This email will be sent to user when a user requests to login via Magic U
 msgstr ""
 
 #. translators: %s: site name placeholder
-#: app/Services/SystemEmailService.php:264
+#: app/Services/SystemEmailService.php:265
 #, php-format
 msgid "Welcome to %s - your account is ready"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:479
+#: app/Services/SystemEmailService.php:480
 msgid "Thank you for signing up. Your account is ready to use."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:480
+#: app/Services/SystemEmailService.php:481
 msgid "Your account details:"
 msgstr ""
 
 #. translators: %s: the new user's email address placeholder
-#: app/Services/SystemEmailService.php:483
+#: app/Services/SystemEmailService.php:484
 #, php-format
 msgid "Login email: %s"
 msgstr ""
 
 #. translators: %s: the login page address placeholder
-#: app/Services/SystemEmailService.php:485
+#: app/Services/SystemEmailService.php:486
 #, php-format
 msgid "Login URL: %s"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:488
+#: app/Services/SystemEmailService.php:489
 msgid "Visit the website"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:490
+#: app/Services/SystemEmailService.php:491
 msgid "If you have any questions, please contact us."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:491
+#: app/Services/SystemEmailService.php:492
 msgid "Best regards,"
 msgstr ""
 
 #. translators: %s: site name placeholder
-#: app/Services/SystemEmailService.php:493
+#: app/Services/SystemEmailService.php:494
 #, php-format
 msgid "All at %s"
 msgstr ""
@@ -9460,76 +9464,77 @@ msgid "Check your email for your login code, then type it in below."
 msgstr ""
 
 #: app/Services/TwoFa/EmailTwoFaMethod.php:196
-#: app/Services/TwoFa/TotpTwoFaMethod.php:310
+#: app/Services/TwoFa/TotpTwoFaMethod.php:306
 msgid "Login Code"
 msgstr ""
 
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:89
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:90
 msgid "Your account needs two-factor authentication before you can sign in."
 msgstr ""
 
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:233
-msgid "Two-factor authentication cannot be set up on this server. Please contact your host."
-msgstr ""
-
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:253
-msgid "Set up and sign in"
-msgstr ""
-
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:283
-msgid "Scan this with an authenticator app, then enter the code it shows to finish signing in."
-msgstr ""
-
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:303
-msgid "Finish setup and sign in"
-msgstr ""
-
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:337
-msgid "Finishing sign in…"
-msgstr ""
-
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:455
-msgid "Two-factor authentication is already set up on this account. Please sign in again."
-msgstr ""
-
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:473
-msgid "Authenticator apps are switched off on this site. Please use a passkey."
-msgstr ""
-
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:482
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:556
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:239
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:491
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:565
 msgid "That setup has expired. Please sign in again to start over."
 msgstr ""
 
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:498
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:241
+msgid "Two-factor authentication cannot be set up on this server. Please contact your host."
+msgstr ""
+
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:262
+msgid "Set up and sign in"
+msgstr ""
+
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:292
+msgid "Scan this with an authenticator app, then enter the code it shows to finish signing in."
+msgstr ""
+
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:312
+msgid "Finish setup and sign in"
+msgstr ""
+
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:346
+msgid "Finishing sign in…"
+msgstr ""
+
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:464
+msgid "Two-factor authentication is already set up on this account. Please sign in again."
+msgstr ""
+
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:482
+msgid "Authenticator apps are switched off on this site. Please use a passkey."
+msgstr ""
+
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:507
 msgid "Please enter the code from your authenticator app"
 msgstr ""
 
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:516
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:525
 msgid "Two-factor authentication could not be saved. Please try again."
 msgstr ""
 
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:546
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:555
 msgid "Passkeys cannot be set up on this site."
 msgstr ""
 
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:639
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:648
 msgid "Save these recovery codes. They are the only way back in if you lose your device, and they are not shown again."
 msgstr ""
 
-#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:640
+#: app/Services/TwoFa/EnrollmentTwoFaMethod.php:649
 msgid "I have saved them - continue"
 msgstr ""
 
-#: app/Services/TwoFa/FactorStore.php:365
+#: app/Services/TwoFa/FactorStore.php:366
 msgid "The second factor store could not be created"
 msgstr ""
 
-#: app/Services/TwoFa/FactorStore.php:404
+#: app/Services/TwoFa/FactorStore.php:405
 msgid "The authenticator secret could not be encrypted, so it has not been saved. Check the encryption key in your wp-config.php."
 msgstr ""
 
-#: app/Services/TwoFa/FactorStore.php:433
+#: app/Services/TwoFa/FactorStore.php:434
 msgid "That second factor is already registered"
 msgstr ""
 
@@ -9727,15 +9732,15 @@ msgstr ""
 msgid "Please enter the code from your authenticator app."
 msgstr ""
 
-#: app/Services/TwoFa/TotpTwoFaMethod.php:306
+#: app/Services/TwoFa/TotpTwoFaMethod.php:302
 msgid "Open your authenticator app and enter the current code for this site."
 msgstr ""
 
-#: app/Services/TwoFa/TotpTwoFaMethod.php:307
+#: app/Services/TwoFa/TotpTwoFaMethod.php:303
 msgid "Authentication Code"
 msgstr ""
 
-#: app/Services/TwoFa/TotpTwoFaMethod.php:318
+#: app/Services/TwoFa/TotpTwoFaMethod.php:314
 msgid "Lost your device? Enter one of your recovery codes instead."
 msgstr ""
 

@@ -4,7 +4,7 @@ Tags: security, two factor authentication, limit login attempts, social login, l
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.3
-Stable tag: 3.2.2
+Stable tag: 3.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -311,6 +311,15 @@ It is not a malware scanner. It tells you which files no longer match the offici
 
 == Changelog ==
 
+= 3.2.3 - Date: Dec 30, 2026 =
+* Improvement: An unfinished authenticator app setup now belongs to the login that started it.
+* Improvement: An authenticator code works for one login only, even if two arrive at the same moment.
+* Improvement: Google One Tap only accepts logins that start on your own site.
+* Fix: Login forms and login redirects now cover a few cases they missed.
+* Fix: The first save of the email template design keeps every field.
+* Fix: New user emails are sent when the site name or a user's name has a percent sign.
+* Change: On multisite, only network admins can use the file scan, Been Hacked? and System Emails.
+
 = 3.2.2 - Date: Dec 26, 2026 =
 * Improvement: Tested up to WordPress 7.2.
 
@@ -510,6 +519,9 @@ It is not a malware scanner. It tells you which files no longer match the offici
 * Initial Release
 
 == Upgrade Notice ==
+
+= 3.2.3 =
+Fixes for login, two-factor setup and new user emails. We recommend updating soon.
 
 = 3.2.2 =
 Tested up to WordPress 7.2. If you use 3.2.0 or older, we recommend updating soon.
