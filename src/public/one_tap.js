@@ -5,6 +5,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const config = window.fluentOneTapConfig;
 
+    /*
+     * A browser does not load a page again when only the part after the # changes, or when
+     * nothing does and there is a #. The login form would stay on the screen.
+     */
+    function goTo(url) {
+        const target = new URL(url, document.baseURI).href;
+        const staysHere = target.includes('#') && target.split('#')[0] === window.location.href.split('#')[0];
+
+        window.location.href = target;
+
+        if (staysHere) {
+            window.location.reload();
+        }
+    }
+
     function handleCredentialResponse(response) {
         // send ajax request to the server with the credential
         const xhr = new XMLHttpRequest();
@@ -14,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (xhr.readyState === XMLHttpRequest.DONE) {
                 if (xhr.status === 200) {
                     const res = JSON.parse(xhr.responseText);
-                    window.location.href = res.redirect_url || window.location.href;
+                    goTo(res.redirect_url || window.location.href);
                 } else {
                     let message = (config.i18n && config.i18n.login_error) || 'An error occurred during the login process. Please try again.';
                     const res = JSON.parse(xhr.responseText);
