@@ -501,6 +501,17 @@ class PasskeyLoginTest extends BaseTestCase
         $this->assertSame(0, $ran);
     }
 
+    public function test_a_redirect_sent_as_a_list_is_ignored()
+    {
+        $_REQUEST['redirect_to'] = ['https://example.org/'];
+
+        $html = (new PasskeyLoginHandler())->maybeRenderOnCustomForm('');
+
+        unset($_REQUEST['redirect_to']);
+
+        $this->assertStringContainsString('fls_passkey', $html);
+    }
+
     // ------------------------------------------------------------------------- helpers
 
     /**

@@ -387,6 +387,27 @@ class SocialAuthSecurityTest extends BaseTestCase
         $this->assertSame(admin_url(), $reply['redirect_url']);
     }
 
+    public function testARedirectSentAsAListIsIgnoredByTheSocialButtons()
+    {
+        update_option('__fls_social_auth_settings', array_merge(
+            (array)get_option('__fls_social_auth_settings'),
+            ['enabled' => 'yes']
+        ));
+        Helper::resetStatics();
+
+        $_REQUEST['redirect_to'] = ['https://example.org/'];
+
+        ob_start();
+        try {
+            (new \FluentAuth\App\Hooks\Handlers\SocialAuthHandler())->pushLoginWithButtons();
+        } finally {
+            $html = ob_get_clean();
+            unset($_REQUEST['redirect_to']);
+        }
+
+        $this->assertStringContainsString('intent_redirect_to=' . rawurlencode(admin_url()), html_entity_decode($html));
+    }
+
     /**
      * @dataProvider oneTapOrigins
      */

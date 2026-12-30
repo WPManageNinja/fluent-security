@@ -50,7 +50,7 @@ class SocialAuthHandler
             return false;
         }
 
-        if (isset($_GET['intent_redirect_to'])) {
+        if (isset($_GET['intent_redirect_to']) && is_string($_GET['intent_redirect_to'])) {
             $redirect = sanitize_url($_GET['intent_redirect_to']);
             // check if the url is valid
             if (filter_var($redirect, FILTER_VALIDATE_URL)) {
@@ -497,7 +497,7 @@ class SocialAuthHandler
 
         if ($this->redirectIntent) {
             $redirect_to = $this->redirectIntent;
-        } else if (isset($_REQUEST['redirect_to'])) {
+        } else if (isset($_REQUEST['redirect_to']) && is_string($_REQUEST['redirect_to'])) {
             $redirect_to = $_REQUEST['redirect_to'];
         } else {
             $redirect_to = admin_url();
