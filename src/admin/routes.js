@@ -27,6 +27,16 @@ import AboutPage from './Components/About/About.vue';
  * Everything configurable is a child of /settings, so the sidebar is the one place to
  * look for a setting. The top bar keeps only the places you go to look at something.
  */
+/*
+ * On a network the files are shared, so these screens are the network admin's. The endpoints
+ * behind them ask for the same; this keeps an old link from opening a page of refusals.
+ */
+const filesOnly = (to, from, next) => {
+    const vars = window.fluentAuthAdmin || {};
+
+    next(vars.can_manage_files ? undefined : {name: 'security_findings'});
+};
+
 const settingsChildren = [
     {
         path: '',
@@ -197,7 +207,8 @@ export var routes = [
         meta: {
             active: 'security',
             title: 'Been Hacked?'
-        }
+        },
+        beforeEnter: filesOnly
     },
     {
         path: '/security-scans',
@@ -206,7 +217,8 @@ export var routes = [
         meta: {
             active: 'security',
             title: 'Monitoring'
-        }
+        },
+        beforeEnter: filesOnly
     },
     {
         path: '/security-scans/register',
@@ -215,7 +227,8 @@ export var routes = [
         meta: {
             active: 'security',
             title: 'Monitoring'
-        }
+        },
+        beforeEnter: filesOnly
     },
     /*
      * The login page designer covers the whole screen and draws its own header, so it

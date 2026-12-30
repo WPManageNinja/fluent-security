@@ -2,6 +2,8 @@
 
 namespace FluentAuth\App\Services\Checks;
 
+use FluentAuth\App\Helpers\Helper;
+
 /**
  * The one place findings come from.
  *
@@ -54,6 +56,10 @@ class Registry
 
         foreach ($checks as $check) {
             if (!$check instanceof Check) {
+                continue;
+            }
+
+            if ($check->group() === 'files' && !Helper::canManageFiles()) {
                 continue;
             }
 

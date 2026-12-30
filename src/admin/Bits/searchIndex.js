@@ -48,14 +48,16 @@ export const searchIndex = (vm) => {
             title: vm.$t('Monitoring'),
             subtitle: vm.$t('File integrity scans and alerts'),
             to: {name: 'security_scans'},
-            keywords: ['malware', 'file scan', 'integrity', 'checksums', 'quarantine', 'alerts']
+            keywords: ['malware', 'file scan', 'integrity', 'checksums', 'quarantine', 'alerts'],
+            when: (appVars) => !!appVars.can_manage_files
         },
         {
             group: 'Pages',
             title: vm.$t('Been Hacked?'),
             subtitle: vm.$t('What to do after a break-in'),
             to: {name: 'security_recovery'},
-            keywords: ['recovery', 'compromised', 'cleanup', 'lock everyone out', 'emergency']
+            keywords: ['recovery', 'compromised', 'cleanup', 'lock everyone out', 'emergency'],
+            when: (appVars) => !!appVars.can_manage_files
         },
 
         {

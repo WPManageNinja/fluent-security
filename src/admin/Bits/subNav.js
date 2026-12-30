@@ -25,7 +25,8 @@ export const sections = {
             {
                 route: 'security_scans',
                 title: 'Monitoring',
-                names: ['security_scans', 'security_scan_register']
+                names: ['security_scans', 'security_scan_register'],
+                when: (appVars) => !!appVars.can_manage_files
             },
             /*
              * Last, and named for the situation rather than for the feature. Nobody goes
@@ -36,7 +37,8 @@ export const sections = {
             {
                 route: 'security_recovery',
                 title: 'Been Hacked?',
-                names: ['security_recovery']
+                names: ['security_recovery'],
+                when: (appVars) => !!appVars.can_manage_files
             }
         ]
     }
@@ -54,13 +56,22 @@ export const counts = reactive({
 });
 
 /**
- * The section a route belongs to, or null if it is a destination of its own.
+ * The section a route belongs to, with the tabs this person may open. Null if it is a
+ * destination of its own, or if only one tab is left.
  *
  * @param {Object} route
+ * @param {Object} appVars
  * @returns {Object|null}
  */
-export function sectionFor(route) {
+export function sectionFor(route, appVars) {
     const active = route && route.meta ? route.meta.active : '';
+    const section = sections[active];
 
-    return sections[active] || null;
+    if (!section) {
+        return null;
+    }
+
+    const items = section.items.filter(item => !item.when || item.when(appVars));
+
+    return items.length > 1 ? {...section, items} : null;
 }

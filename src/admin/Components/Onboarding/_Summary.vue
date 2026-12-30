@@ -104,7 +104,7 @@ export default {
                         <router-link :to="{name: 'settings_ip_rules'}">{{ $t('Add your own address to the allow list') }}</router-link>
                         <span>{{ $t('So the attempt limit can never lock you out of your own site.') }}</span>
                     </li>
-                    <li>
+                    <li v-if="appVars.can_manage_files">
                         <router-link :to="{name: 'security_scans'}">{{ $t('Set up file monitoring') }}</router-link>
                         <span>{{ $t('Compare your WordPress files with the originals and flag any changes.') }}</span>
                     </li>

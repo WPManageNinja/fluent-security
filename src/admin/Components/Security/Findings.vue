@@ -142,6 +142,7 @@ export default {
             subNavCounts.findings = this.attentionCount;
         },
         async getScanState() {
+            if (!this.appVars.can_manage_files) return;
             this.scanLoading = true;
             this.scanError = false;
             try {

@@ -17,7 +17,7 @@ export default {
     },
     computed: {
         section() {
-            return sectionFor(this.$route);
+            return sectionFor(this.$route, this.appVars);
         }
     },
     methods: {

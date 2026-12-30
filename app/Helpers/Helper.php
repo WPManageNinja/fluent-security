@@ -439,6 +439,19 @@ class Helper
         return apply_filters('fluent_auth/app_permission', 'manage_options');
     }
 
+    /**
+     * Whether the file checks, the scan and the recovery screen are this person's.
+     *
+     * A network shares one copy of WordPress, its plugins and its web root, so there they
+     * belong to the network admin. See $networkPermissions in routes.php.
+     *
+     * @return bool
+     */
+    public static function canManageFiles()
+    {
+        return !is_multisite() || current_user_can('manage_network_options');
+    }
+
     public static function getUserRoles($keyed = false)
     {
         if (!function_exists('get_editable_roles')) {

@@ -37,6 +37,10 @@ class SecurityChecks
         $items = [];
 
         foreach (self::definitions() as $key => $definition) {
+            if ($definition['group'] === 'files' && !Helper::canManageFiles()) {
+                continue;
+            }
+
             $items[] = self::evaluate($key, $definition, $settings);
         }
 

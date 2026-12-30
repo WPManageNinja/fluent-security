@@ -36,7 +36,7 @@ export default {
             <p>{{ $t('Counts the protections recommended for every site. Dismissed items and optional extras are left out.') }}</p>
         </section>
 
-        <section class="fls_security_monitoring">
+        <section v-if="appVars.can_manage_files" class="fls_security_monitoring">
             <h2>{{ $t('File monitoring') }}</h2>
             <dl>
                 <dt>{{ $t('Last file check') }}</dt>
@@ -51,7 +51,7 @@ export default {
                 {{ $t('Open Monitoring') }} <span aria-hidden="true">→</span>
             </router-link>
         </section>
-        <section class="fls_security_help">
+        <section v-if="appVars.can_manage_files" class="fls_security_help">
             <h2>{{ $t('Think somebody has been in?') }}</h2>
             <p>{{ $t('A step-by-step page for signing everyone out, putting files back and resetting passwords.') }}</p>
             <router-link :to="{name: 'security_recovery'}" class="fls_security_aside_link">{{ $t('Been Hacked?') }} <span aria-hidden="true">→</span></router-link>
