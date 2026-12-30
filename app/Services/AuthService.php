@@ -283,7 +283,8 @@ class AuthService
 
         $site = get_site((int)$match[1]);
 
-        if (!$site || is_main_site($site->id)) {
+        // The state is not proof of anything here: anybody can write one that names a site.
+        if (!$site || is_main_site($site->id) || !NetworkMode::sharesMainDomain($site->id)) {
             return '';
         }
 

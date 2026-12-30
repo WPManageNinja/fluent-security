@@ -243,6 +243,38 @@ class NetworkMode
     }
 
     /**
+     * Whether a host is the main site's domain or below it. Anything else can belong to
+     * somebody who must not receive what the main site receives.
+     *
+     * @param string $host
+     * @return bool
+     */
+    public static function isOnMainDomain($host)
+    {
+        $mainHost = preg_replace('/^www\./', '', self::hostOf(self::loginUrl(get_main_site_id())));
+
+        return $mainHost !== '' && substr('.' . strtolower($host), -strlen($mainHost) - 1) === '.' . $mainHost;
+    }
+
+    /**
+     * @param int $siteId
+     * @return bool
+     */
+    public static function sharesMainDomain($siteId)
+    {
+        return is_main_site($siteId) || self::isOnMainDomain(self::hostOf(self::loginUrl($siteId)));
+    }
+
+    /**
+     * @param string $url
+     * @return string
+     */
+    private static function hostOf($url)
+    {
+        return strtolower((string)wp_parse_url($url, PHP_URL_HOST));
+    }
+
+    /**
      * Runs something the way it will run once the mode is on. Call it on the main site.
      *
      * @param callable $callback

@@ -152,7 +152,29 @@ class NetworkSwitch
      */
     public static function hasSeveralDomains()
     {
-        return count(array_unique(wp_list_pluck(get_sites(['number' => 0, 'network_id' => get_current_network_id()]), 'domain'))) > 1;
+        return count(self::domains()) > 1;
+    }
+
+    /**
+     * @return bool
+     */
+    public static function hasForeignDomains()
+    {
+        foreach (self::domains() as $domain) {
+            if (!NetworkMode::isOnMainDomain(strtok($domain, ':'))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return string[]
+     */
+    private static function domains()
+    {
+        return array_unique(wp_list_pluck(get_sites(['number' => 0, 'network_id' => get_current_network_id()]), 'domain'));
     }
 
     /**

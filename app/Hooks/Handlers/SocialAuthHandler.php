@@ -3,6 +3,7 @@
 namespace FluentAuth\App\Hooks\Handlers;
 
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Modules\Network\NetworkMode;
 use FluentAuth\App\Services\AuthService;
 use FluentAuth\App\Services\FacebookAuthService;
 use FluentAuth\App\Services\GithubAuthService;
@@ -33,7 +34,7 @@ class SocialAuthHandler
         $startingSite = AuthService::getStartingSiteUrl(wp_unslash($_GET));
 
         if ($startingSite) {
-            // Another site of this network, which can have a domain of its own.
+            // Another site of this network, which can be on a subdomain.
             wp_redirect($startingSite); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
             exit();
         }
@@ -965,6 +966,10 @@ class SocialAuthHandler
 
     public function isEnabled($module = '')
     {
+        if (Helper::isNetworkMode() && !NetworkMode::sharesMainDomain(get_current_blog_id())) {
+            return false;
+        }
+
         $settings = Helper::getSocialAuthSettings('edit');
 
         if ($settings['enabled'] !== 'yes') {
