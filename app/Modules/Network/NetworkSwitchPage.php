@@ -87,6 +87,9 @@ class NetworkSwitchPage
                     <?php if (NetworkSwitch::hasSeveralDomains()) : ?>
                         <li><?php esc_html_e('A passkey made on a site with its own domain or subdomain keeps working as the second step on that site only. On the other sites, its owner is asked for an authenticator app or a recovery code.', 'fluent-security'); ?></li>
                     <?php endif; ?>
+                    <?php if (NetworkSwitch::hasForeignDomains()) : ?>
+                        <li><?php esc_html_e('Social login works only on the main site\'s domain and its subdomains. Sites with another domain will not show it.', 'fluent-security'); ?></li>
+                    <?php endif; ?>
                     <?php if ($severalApps) : ?>
                         <li>
                             <strong>

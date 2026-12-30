@@ -283,13 +283,21 @@ class AuthService
 
         $site = get_site((int)$match[1]);
 
-        if (!$site || is_main_site($site->id)) {
+        // The state is not proof of anything here: anybody can write one that names a site.
+        if (!$site || is_main_site($site->id) || !NetworkMode::sharesMainDomain($site->id)) {
+            return '';
+        }
+
+        // A plugin can move the login page, to another domain as well.
+        $loginUrl = NetworkMode::loginUrl($site->id);
+
+        if (!NetworkMode::isOnMainDomain($loginUrl)) {
             return '';
         }
 
         $answer = array_filter(Arr::only($query, ['fs_auth', 'code', 'state', 'error']), 'is_string');
 
-        return add_query_arg(array_map('rawurlencode', $answer), NetworkMode::loginUrl($site->id));
+        return add_query_arg(array_map('rawurlencode', $answer), $loginUrl);
     }
 
     public static function setStateToken()

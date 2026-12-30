@@ -2,6 +2,7 @@
 
 namespace FluentAuth\Tests\Unit;
 
+use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Hooks\Handlers\SocialAuthHandler;
 use FluentAuth\App\Modules\Network\NetworkMode;
 use FluentAuth\App\Services\AuthService;
@@ -24,6 +25,9 @@ class NetworkSocialLoginTest extends BaseTestCase
     /** @var int a site with a domain of its own */
     private $members;
 
+    /** @var int a site on a subdomain of the main site */
+    private $news;
+
     public function setUp(): void
     {
         parent::setUp();
@@ -31,6 +35,7 @@ class NetworkSocialLoginTest extends BaseTestCase
 
         $this->shop = self::factory()->blog->create(['path' => '/shop/']);
         $this->members = self::factory()->blog->create(['domain' => 'members.test', 'path' => '/']);
+        $this->news = self::factory()->blog->create(['domain' => 'news.' . WP_TESTS_DOMAIN, 'path' => '/']);
     }
 
     public function tearDown(): void
@@ -58,14 +63,14 @@ class NetworkSocialLoginTest extends BaseTestCase
 
         $this->assertSame($shown, $this->callbacks());
         $this->assertSame($shown, $this->callbacks($this->shop));
-        $this->assertSame($shown, $this->callbacks($this->members));
+        $this->assertSame($shown, $this->callbacks($this->news));
     }
 
     public function test_the_answer_goes_back_to_the_site_that_asked()
     {
         $this->switchOn();
 
-        foreach ([$this->shop, $this->members] as $site) {
+        foreach ([$this->shop, $this->news] as $site) {
             switch_to_blog($site);
             $state = AuthService::setStateToken();
             $login = wp_login_url();
@@ -87,6 +92,82 @@ class NetworkSocialLoginTest extends BaseTestCase
             $this->assertTrue(AuthService::verifyStateToken($query['state']));
             restore_current_blog();
         }
+    }
+
+    /** The code opens the account on the main site too, for whoever runs that other domain. */
+    public function test_a_login_code_never_goes_to_another_domain()
+    {
+        $this->switchOn();
+        $lookalike = self::factory()->blog->create(['domain' => 'not' . WP_TESTS_DOMAIN, 'path' => '/']);
+
+        foreach ([$this->members, $lookalike] as $site) {
+            switch_to_blog($site);
+            $issued = AuthService::setStateToken();
+            restore_current_blog();
+
+            foreach ([$issued, str_repeat('a', 32) . '-' . $site] as $state) {
+                $_GET = ['fs_auth' => 'github', 'code' => 'x', 'state' => $state];
+                $this->assertSame('', AuthService::getStartingSiteUrl($_GET));
+                $this->assertSame('', $this->redirectOf(new SocialAuthHandler()));
+            }
+        }
+    }
+
+    public function test_a_login_page_moved_to_another_domain_gets_no_code()
+    {
+        $this->switchOn();
+        $answer = ['fs_auth' => 'github', 'code' => 'x', 'state' => str_repeat('a', 32) . '-' . $this->shop];
+        $this->assertNotSame('', AuthService::getStartingSiteUrl($answer));
+
+        add_filter('login_url', function () {
+            return 'https://members.test/login/';
+        });
+        $this->assertSame('', AuthService::getStartingSiteUrl($answer));
+    }
+
+    public function test_social_login_is_off_on_a_site_with_another_domain()
+    {
+        $this->allowGithub();
+        $handler = new SocialAuthHandler();
+        $isOn = function ($site) use ($handler) {
+            return NetworkMode::onSite($site, function () use ($handler) {
+                Helper::resetStatics();
+
+                return $handler->isEnabled('github');
+            });
+        };
+
+        NetworkMode::onSite($this->members, [$this, 'allowGithub']);
+        $this->assertTrue($isOn($this->members), 'Each site has its own social login while the mode is off.');
+
+        $this->switchOn();
+
+        $this->assertTrue($isOn(get_main_site_id()));
+        $this->assertTrue($isOn($this->shop));
+        $this->assertTrue($isOn($this->news));
+        $this->assertFalse($isOn($this->members));
+    }
+
+    public function test_a_main_site_on_www_covers_the_domain_without_it()
+    {
+                $www = function ($url) {
+            return str_replace('://' . WP_TESTS_DOMAIN, '://www.' . WP_TESTS_DOMAIN, $url);
+        };
+        add_filter('site_url', $www);
+
+        foreach ([WP_TESTS_DOMAIN, 'www.' . WP_TESTS_DOMAIN, 'news.' . WP_TESTS_DOMAIN] as $host) {
+            $this->assertTrue(NetworkMode::isOnMainDomain('https://' . $host . ':8443/a/'), $host);
+        }
+
+        foreach (['not' . WP_TESTS_DOMAIN, WP_TESTS_DOMAIN . '.evil.test', 'members.test', ''] as $host) {
+            $this->assertFalse(NetworkMode::isOnMainDomain('https://' . $host . '/'), $host);
+        }
+    }
+
+    public function allowGithub()
+    {
+        update_option('__fls_social_auth_settings', ['enabled' => 'yes', 'enable_github' => 'yes', 'github_key_method' => 'db', 'github_client_id' => 'x', 'github_client_secret' => 'y']);
+        Helper::resetStatics();
     }
 
     public function test_somebody_who_cancels_goes_back_too()

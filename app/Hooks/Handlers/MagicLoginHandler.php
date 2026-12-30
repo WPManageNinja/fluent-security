@@ -4,6 +4,7 @@ namespace FluentAuth\App\Hooks\Handlers;
 
 use FluentAuth\App\Helpers\Arr;
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Modules\Network\NetworkMode;
 use FluentAuth\App\Services\IpRules;
 use FluentAuth\App\Services\LoginAssets;
 use FluentAuth\App\Services\SmartCodeParser;
@@ -222,7 +223,7 @@ class MagicLoginHandler
             $user = get_user_by('login', $username);
         }
 
-        $canUseMagicLogin = apply_filters('fluent_auth/magic_login_can_use', $this->canUseMagic($user), $user);
+        $canUseMagicLogin = apply_filters('fluent_auth/magic_login_can_use', $this->canUseMagic($user) && $this->mayEmailLink($user), $user);
 
         if (!$canUseMagicLogin) {
             /*
@@ -794,6 +795,19 @@ class MagicLoginHandler
      * @param $user \WP_User
      * @return bool|mixed
      */
+    /**
+     * Anybody can ask for a link in somebody else's name. It points at this site's domain, and
+     * it opens the account on every site of the network.
+     *
+     * @param \WP_User $user
+     * @return bool
+     */
+    private function mayEmailLink($user)
+    {
+        return !is_multisite() || NetworkMode::sharesMainDomain(get_current_blog_id())
+            || (!is_super_admin($user->ID) && is_user_member_of_blog($user->ID));
+    }
+
     private function canUseMagic($user)
     {
         if (!$user) {
