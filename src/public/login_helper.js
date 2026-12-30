@@ -49,7 +49,8 @@ const hostForm = (el) => (el && el.closest('form')) || byId('loginform');
  * an absent island just means this page is not that kind of screen.
  */
 function readConfig(id) {
-    const el = byId(id);
+    // Not byId(): a post author can give any element this id, but cannot post a <script>.
+    const el = document.querySelector('script[type="application/json"]#' + id);
 
     if (!el) {
         return null;
