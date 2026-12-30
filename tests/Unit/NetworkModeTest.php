@@ -223,7 +223,7 @@ class NetworkModeTest extends BaseTestCase
             preg_match_all('/(?:update|add)_option\(\s*[\'"]([^\'"]+)[\'"]/', $code, $literals);
             $found = array_merge($found, $literals[1]);
 
-            preg_match_all('/(?:update|add)_option\(\s*(\w+)::(\w+)/', $code, $constants, PREG_SET_ORDER);
+            preg_match_all('/(?:update|add)_option\(\s*(\w+)::(\w++)(?!\()/', $code, $constants, PREG_SET_ORDER);
             foreach ($constants as $constant) {
                 $used[] = ($constant[1] === 'self' ? $class : $constant[1]) . '::' . $constant[2];
             }
@@ -233,6 +233,8 @@ class NetworkModeTest extends BaseTestCase
                 $values[$class . '::' . $constant[1]] = $constant[2];
             }
         }
+
+        array_push($found, FactorStore::VERSION_OPTION, FactorStore::NETWORK_VERSION_OPTION);
 
         foreach ($used as $constant) {
             $this->assertArrayHasKey($constant, $values);
@@ -392,6 +394,6 @@ class NetworkModeTest extends BaseTestCase
 
     private function factorsOf($userId)
     {
-        return (int)flsDb()->table('fls_auth_factors')->where('user_id', $userId)->count();
+        return (int)flsDb()->table(FactorStore::name())->where('user_id', $userId)->count();
     }
 }

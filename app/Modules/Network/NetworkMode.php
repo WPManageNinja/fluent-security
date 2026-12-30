@@ -39,6 +39,7 @@ class NetworkMode
         '__fls_recovery_reset_queue',
         '__fls_recovery_log',
         '__fls_auth_factors_db_version',
+        '__fls_network_factors_db_version',
         '__fls_auth_secret_key_state',
         '__fls_factor_migration_done',
         '__fls_required_roles_migrated',
@@ -62,6 +63,10 @@ class NetworkMode
     public static function register()
     {
         if (!self::isOn()) {
+            if (self::isNetworkActive()) {
+                (new NetworkSwitchPage())->register();
+            }
+
             return;
         }
 
@@ -77,14 +82,22 @@ class NetworkMode
     public static function isOn()
     {
         if (self::$isOn === null) {
-            $plugin = plugin_basename(FLUENT_AUTH_PLUGIN_PATH . 'fluent-security.php');
-
             self::$isOn = is_multisite()
                 && get_site_option(self::OPTION) === 'yes'
-                && array_key_exists($plugin, (array)get_site_option('active_sitewide_plugins', []));
+                && self::isNetworkActive();
         }
 
         return self::$isOn;
+    }
+
+    /**
+     * @return bool
+     */
+    private static function isNetworkActive()
+    {
+        $plugin = plugin_basename(FLUENT_AUTH_PLUGIN_PATH . 'fluent-security.php');
+
+        return array_key_exists($plugin, (array)get_site_option('active_sitewide_plugins', []));
     }
 
     /**
@@ -204,7 +217,7 @@ class NetworkMode
     }
 
     /**
-     * Test seam - the answer is worked out once per request.
+     * The answer is worked out once per request, so ask again after the switch.
      *
      * @return void
      */
@@ -230,6 +243,24 @@ class NetworkMode
     }
 
     /**
+     * Runs something the way it will run once the mode is on. Call it on the main site.
+     *
+     * @param callable $callback
+     * @return mixed
+     */
+    public static function asIfOn($callback)
+    {
+        $isOn = self::$isOn;
+        self::$isOn = true;
+
+        try {
+            return $callback();
+        } finally {
+            self::$isOn = $isOn;
+        }
+    }
+
+    /**
      * @param callable $callback
      * @return mixed
      */
@@ -243,7 +274,7 @@ class NetworkMode
      * @param callable $callback
      * @return mixed
      */
-    private static function onSite($siteId, $callback)
+    public static function onSite($siteId, $callback)
     {
         switch_to_blog($siteId);
 

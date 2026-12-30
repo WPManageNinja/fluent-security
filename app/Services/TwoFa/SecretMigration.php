@@ -267,7 +267,7 @@ class SecretMigration
      */
     protected static function rows($status = null)
     {
-        $query = flsDb()->table('fls_auth_factors')
+        $query = flsDb()->table(FactorStore::name())
             ->select(['id', 'secret'])
             ->where('type', FactorStore::TYPE_TOTP);
 

@@ -282,7 +282,7 @@ Yes. FluentAuth works on the standard WordPress login, so it covers logins from 
 
 = Can I use it on a multisite install? =
 
-Yes. FluentAuth runs per site on a multisite install, and it is aware of multisite when it decides whether a user may sign in to a given site. There is no network wide settings screen, so each site is configured on its own.
+Yes. Activate FluentAuth for the whole network and the network admin sets the login security for every site in Network Admin. Each site keeps its own login forms, login page design and login redirects. If you used FluentAuth on your network before 3.3.0, every site keeps its own settings until you switch in Network Admin > FluentAuth. Active on only some sites, FluentAuth is set up on each site on its own.
 
 = What happens if I lock myself out? =
 
