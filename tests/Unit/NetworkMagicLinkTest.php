@@ -1,0 +1,77 @@
+<?php
+
+namespace FluentAuth\Tests\Unit;
+
+use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Hooks\Handlers\MagicLoginHandler;
+use FluentAuth\App\Modules\Network\NetworkMode;
+
+/**
+ * A sign-in link opens the site it was asked for on, and the account it opens belongs to the
+ * whole network.
+ */
+class NetworkMagicLinkTest extends BaseTestCase
+{
+    use SwitchesNetworkMode;
+
+    /** @var int */
+    private $shop;
+
+    /** @var int a site with a domain of its own */
+    private $members;
+
+    public function setUp(): void
+    {
+        parent::setUp();
+        $this->requireMultisite();
+
+        $this->shop = self::factory()->blog->create(['path' => '/shop/']);
+        $this->members = self::factory()->blog->create(['domain' => 'members.test', 'path' => '/']);
+    }
+
+    public function tearDown(): void
+    {
+        if (is_multisite()) {
+            NetworkMode::reset();
+        }
+
+        parent::tearDown();
+    }
+
+    public function test_a_site_with_another_domain_sends_links_to_its_own_people_only()
+    {
+        $networkAdmin = self::factory()->user->create();
+        grant_super_admin($networkAdmin);
+        $stranger = self::factory()->user->create();
+        $member = self::factory()->user->create();
+
+        foreach ([$this->shop, $this->members] as $site) {
+            add_user_to_blog($site, $networkAdmin, 'administrator');
+            add_user_to_blog($site, $member, 'subscriber');
+        }
+
+        foreach (['separate setups', 'one setup'] as $mode) {
+            if ($mode === 'one setup') {
+                $this->switchOn();
+            }
+
+            $this->assertSame([true, true, true], $this->whoGetsLinks($this->shop, [$networkAdmin, $stranger, $member]), $mode);
+            $this->assertSame([false, false, true], $this->whoGetsLinks($this->members, [$networkAdmin, $stranger, $member]), $mode);
+        }
+    }
+
+    /** @return bool[] */
+    private function whoGetsLinks($site, $userIds)
+    {
+        $canUse = new \ReflectionMethod(MagicLoginHandler::class, 'canUseMagic');
+        $canUse->setAccessible(true);
+
+        return NetworkMode::onSite($site, function () use ($userIds, $canUse) {
+            Helper::resetStatics();
+
+            return array_map(function ($userId) use ($canUse) {
+                return $canUse->invoke(new MagicLoginHandler(), get_userdata($userId));
+            }, $userIds);
+        });
+    }
+}

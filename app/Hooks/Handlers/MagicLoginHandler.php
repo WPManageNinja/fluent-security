@@ -4,6 +4,7 @@ namespace FluentAuth\App\Hooks\Handlers;
 
 use FluentAuth\App\Helpers\Arr;
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Modules\Network\NetworkMode;
 use FluentAuth\App\Services\IpRules;
 use FluentAuth\App\Services\LoginAssets;
 use FluentAuth\App\Services\SmartCodeParser;
@@ -797,6 +798,12 @@ class MagicLoginHandler
     private function canUseMagic($user)
     {
         if (!$user) {
+            return false;
+        }
+
+        // The link points at this site's domain, and it opens the account on every site.
+        if (is_multisite() && !NetworkMode::sharesMainDomain(get_current_blog_id())
+            && (is_super_admin($user->ID) || !is_user_member_of_blog($user->ID))) {
             return false;
         }
 
