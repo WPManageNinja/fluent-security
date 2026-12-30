@@ -240,11 +240,11 @@ class TwoFaController
         $roles = [];
 
         if (TotpTwoFaMethod::isEnabledForAnyRole()) {
-            $roles = (array)Helper::getSetting('totp_2fa_roles');
+            $roles = TotpTwoFaMethod::getAllowedRoles();
         }
 
         if (PasskeyTwoFaMethod::isEnabledForAnyRole()) {
-            $roles = array_merge($roles, (array)Helper::getSetting('passkey_2fa_roles'));
+            $roles = array_merge($roles, PasskeyTwoFaMethod::getAllowedRoles());
         }
 
         $roles = array_values(array_unique(array_filter($roles)));
@@ -272,11 +272,11 @@ class TwoFaController
         $roles = [];
 
         if (TotpTwoFaMethod::isEnabledForAnyRole()) {
-            $roles = (array)Helper::getSetting('totp_2fa_roles');
+            $roles = TotpTwoFaMethod::getAllowedRoles();
         }
 
         if (PasskeyTwoFaMethod::isEnabledForAnyRole()) {
-            $roles = array_merge($roles, (array)Helper::getSetting('passkey_2fa_roles'));
+            $roles = array_merge($roles, PasskeyTwoFaMethod::getAllowedRoles());
         }
 
         if (EmailTwoFaMethod::isEnabledForAnyRole()) {

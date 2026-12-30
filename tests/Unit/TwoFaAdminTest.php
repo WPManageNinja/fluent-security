@@ -274,6 +274,48 @@ class TwoFaAdminTest extends BaseTestCase
     }
 
     /**
+     * Requiring a second factor lets a role set one up, whether or not it was also picked for
+     * the app. Those people have to be on the list that says who still has to do it.
+     *
+     * @testWith [["administrator"]]
+     *           [[]]
+     */
+    public function testItListsARoleThatMustHaveOneButWasNotPickedForTheApp($picked)
+    {
+        $editor = $this->factory->user->create_and_get(['role' => 'editor']);
+        $before = TwoFaController::getUsers(new \WP_REST_Request());
+        $this->assertNotContains($editor->ID, array_column($before['users']['data'], 'id'));
+
+        update_option('__fls_auth_settings', array_merge(Helper::getAuthSettings(), [
+            'totp_2fa_roles'      => $picked,
+            'totp_required_roles' => ['editor']
+        ]));
+        Helper::resetStatics();
+
+        $after = TwoFaController::getUsers(new \WP_REST_Request());
+
+        $this->assertTrue(TotpTwoFaMethod::isAllowedForUser($editor));
+        $this->assertContains($editor->ID, array_column($after['users']['data'], 'id'));
+        $this->assertSame(($picked ? $before['summary']['eligible'] : 0) + 1, $after['summary']['eligible']);
+        $this->assertTrue($after['methods']['totp']);
+    }
+
+    /** Emailed codes need no setup, so nobody has to be chased for one. */
+    public function testARequiredRoleIsNotCountedWhileNoDeviceMethodIsOn()
+    {
+        update_option('__fls_auth_settings', array_merge(Helper::getAuthSettings(), [
+            'totp_2fa'            => 'no',
+            'totp_required_roles' => ['administrator']
+        ]));
+        Helper::resetStatics();
+
+        $list = TwoFaController::getUsers(new \WP_REST_Request());
+
+        $this->assertSame(0, $list['summary']['eligible']);
+        $this->assertFalse($list['methods']['totp']);
+    }
+
+    /**
      * Somebody who enrolled while their role was allowed keeps a working secret after
      * the role is taken off the list, and this screen is the only place to turn it off.
      * Dropping them would leave the count above the table reporting a row it cannot show.

@@ -101,9 +101,17 @@ class PasskeyTwoFaMethod extends BaseTwoFaMethod
             return true;
         }
 
-        $roles = Helper::getSetting('passkey_2fa_roles');
+        return (bool)self::getAllowedRoles();
+    }
 
-        return is_array($roles) && (bool)$roles;
+    /**
+     * The roles that may register one, as TotpTwoFaMethod::getAllowedRoles().
+     *
+     * @return string[]
+     */
+    public static function getAllowedRoles()
+    {
+        return array_filter(array_merge((array)Helper::getSetting('passkey_2fa_roles'), DeviceRequirement::getRequiredRoles()));
     }
 
     /**

@@ -112,9 +112,18 @@ class TotpTwoFaMethod extends BaseTwoFaMethod
             return false;
         }
 
-        $roles = Helper::getSetting('totp_2fa_roles');
+        return (bool)self::getAllowedRoles();
+    }
 
-        return is_array($roles) && (bool)$roles;
+    /**
+     * The roles that may set one up: those picked for it, and those that must hold a second
+     * factor, because requiring one grants the app - see isAllowedForUser().
+     *
+     * @return string[]
+     */
+    public static function getAllowedRoles()
+    {
+        return array_filter(array_merge((array)Helper::getSetting('totp_2fa_roles'), DeviceRequirement::getRequiredRoles()));
     }
 
     public static function isAllowedForUser($user)
