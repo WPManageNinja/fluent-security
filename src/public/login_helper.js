@@ -29,6 +29,21 @@ const config = () => window.fluentAuthPublic || {};
 
 const byId = (id) => document.getElementById(id);
 
+/*
+ * A browser does not load a page again when only the part after the # changes, or when
+ * nothing does and there is a #. The login form would stay on the screen.
+ */
+function goTo(url) {
+    const target = new URL(url, document.baseURI).href;
+    const staysHere = target.includes('#') && target.split('#')[0] === window.location.href.split('#')[0];
+
+    window.location.href = target;
+
+    if (staysHere) {
+        window.location.reload();
+    }
+}
+
 /**
  * The form one of our blocks was printed into.
  *
@@ -409,7 +424,7 @@ function showRecoveryCodes(response, form) {
     go.style.cssText = 'display:block;width:100%;margin-top:12px;cursor:pointer;';
     go.textContent = response.recovery_continue || 'Continue';
     go.addEventListener('click', () => {
-        window.location.href = response.redirect;
+        goTo(response.redirect);
     });
     panel.appendChild(go);
 
@@ -436,7 +451,7 @@ function handleSuccess(response, form) {
     }
 
     if (response.redirect) {
-        window.location.href = response.redirect;
+        goTo(response.redirect);
         return;
     }
 
@@ -956,7 +971,7 @@ function initPasskeyLogin() {
                 })
                 .then(({data: verified}) => {
                     if (verified && verified.success && verified.data && verified.data.redirect) {
-                        window.location.href = verified.data.redirect;
+                        goTo(verified.data.redirect);
                         return;
                     }
 
