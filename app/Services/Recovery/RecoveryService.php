@@ -490,6 +490,8 @@ class RecoveryService
         }
 
         $users = get_users([
+            // Everybody, as impact() counts them and as the sessions above are ended.
+            'blog_id'    => 0,
             'fields'     => 'ID',
             'number'     => -1,
             'meta_query' => [
