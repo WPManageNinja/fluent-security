@@ -4,6 +4,7 @@ namespace FluentAuth\Tests\Unit;
 
 use FluentAuth\App\Helpers\Activator;
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Http\Controllers\TwoFaEncryptionController;
 use FluentAuth\App\Modules\Network\NetworkMode;
 use FluentAuth\App\Modules\Network\NetworkSwitch;
 use FluentAuth\App\Modules\Network\NetworkSwitchPage;
@@ -73,7 +74,7 @@ class NetworkSwitchTest extends BaseTestCase
 
     // ------------------------------------------------------------- what is carried over
 
-    public function test_every_method_from_every_site_is_on_the_main_site_afterwards()
+    public function test_every_method_from_every_site_works_afterwards()
     {
         $secret = $this->on($this->shop, function () {
             $secret = $this->pairApp($this->user, 100);
@@ -106,7 +107,7 @@ class NetworkSwitchTest extends BaseTestCase
         }
 
         $this->assertEquals([
-            'main-key'    => [1, 'main-key', null, -7],
+            'main-key'    => [1, 'main-key', WP_TESTS_DOMAIN, -7],
             'shop-key'    => [7, 'shop-key', WP_TESTS_DOMAIN, -7],
             'members-key' => [3, 'members-key', 'members.test', -7]
         ], $keys);
@@ -166,26 +167,40 @@ class NetworkSwitchTest extends BaseTestCase
         $this->assertSame([], FactorStore::forUser($this->user, FactorStore::TYPE_TOTP, null));
     }
 
-    public function test_the_other_sites_keep_their_rows_and_a_second_run_adds_nothing()
+    public function test_every_site_keeps_its_own_rows_and_a_second_run_adds_nothing()
     {
-        $this->on($this->shop, function () {
-            $this->pairApp($this->user, 100);
+        $main = $this->pairApp($this->user, 50);
+        $shop = $this->on($this->shop, function () {
+            $secret = $this->pairApp($this->user, 100);
             RecoveryCodes::generate($this->user);
             $this->addPasskey($this->user, 'shop-key', 1);
+
+            return $secret;
         });
 
         $this->assertTrue(NetworkSwitch::run());
-        update_site_option(NetworkMode::OPTION, 'no');
-        NetworkMode::reset();
+        $this->switchOff();
         $this->assertTrue(NetworkSwitch::run());
 
         $this->assertCount(12, FactorStore::forUser($this->user));
+        $this->assertSame($shop, TotpTwoFaMethod::getSecret($this->user));
+        $this->assertSame(FactorStore::DB_VERSION, get_option(FactorStore::NETWORK_VERSION_OPTION), 'Each table is upgraded by its own version.');
 
-        update_site_option(NetworkMode::OPTION, 'no');
-        NetworkMode::reset();
+        $this->switchOff();
+        $this->assertSame($main, TotpTwoFaMethod::getSecret($this->user));
+        $this->assertCount(1, FactorStore::forUser($this->user));
         $this->assertCount(12, $this->on($this->shop, function () {
             return FactorStore::forUser($this->user);
         }));
+    }
+
+    public function test_a_second_click_does_not_undo_what_people_did_since()
+    {
+        $this->assertTrue(NetworkSwitch::run());
+        $this->addPasskey($this->user, 'new-key', 1);
+
+        $this->assertTrue(NetworkSwitch::run());
+        $this->assertSame(1, PasskeyStore::countForUser($this->user));
     }
 
     public function test_more_rows_than_one_batch_are_all_copied()
@@ -289,7 +304,32 @@ class NetworkSwitchTest extends BaseTestCase
         $this->assertStringNotContainsString('<form', $page);
     }
 
-    public function test_a_secret_nobody_can_read_does_not_stop_the_rest()
+    /** It says apps are kept, and one that cannot be read is not. */
+    public function test_nothing_happens_while_another_sites_key_is_lost()
+    {
+        $this->requireEncryption();
+        $this->key = 'first';
+
+        $secret = $this->on($this->shop, function () {
+            update_option('blogname', 'Shop');
+            SecretKey::adopt();
+            $this->addPasskey($this->user, 'shop-key', 1);
+
+            return $this->pairApp($this->user, 100);
+        });
+
+        $this->key = '';
+        $result = NetworkSwitch::run();
+        $this->assertWPError($result);
+        $this->assertStringContainsString('"Shop"', $result->get_error_message());
+        $this->assertFalse(NetworkMode::isOn());
+
+        $this->key = 'first';
+        $this->assertTrue(NetworkSwitch::run());
+        $this->assertSame($secret, TotpTwoFaMethod::getSecret($this->user));
+    }
+
+    public function test_a_key_lost_for_good_does_not_stop_the_rest()
     {
         $this->requireEncryption();
         $this->key = 'first';
@@ -298,33 +338,57 @@ class NetworkSwitchTest extends BaseTestCase
             SecretKey::adopt();
             $this->pairApp($this->user, 100);
             $this->addPasskey($this->user, 'shop-key', 1);
-        });
 
-        $this->key = '';
+            $this->key = 'second';
+            $this->assertFalse(SecretKey::isHealthy());
+            TwoFaEncryptionController::disable(new \WP_REST_Request());
+        });
 
         $this->assertTrue(NetworkSwitch::run());
         $this->assertFalse(TotpTwoFaMethod::isEnrolled($this->user));
         $this->assertSame(1, PasskeyStore::countForUser($this->user));
-        $this->assertFalse(SecretKey::isEnabled());
     }
 
-    public function test_the_mode_stays_off_when_a_row_cannot_be_copied()
+    /**
+     * @dataProvider writesThatCanFail
+     */
+    public function test_the_mode_stays_off_when_something_cannot_be_written($query)
     {
+        $main = $this->pairApp($this->user, 1);
         $this->on($this->shop, function () {
+            $this->pairApp($this->user, 2);
             $this->addPasskey($this->user, 'shop-key', 1);
         });
-        FactorStore::ensureTable();
 
-        $table = FactorStore::table();
-        $break = function ($query) use ($table) {
-            return strpos($query, "INSERT INTO `$table`") === 0 ? 'SELECT * FROM no_such_table' : $query;
-        };
-        add_filter('query', $break);
-        $result = NetworkSwitch::run();
-        remove_filter('query', $break);
-
-        $this->assertWPError($result);
+        $this->assertWPError($this->runWhileFailing($query, 'shop-key'));
         $this->assertFalse(NetworkMode::isOn());
+        $this->assertSame($main, TotpTwoFaMethod::getSecret($this->user));
+        $this->assertCount(1, FactorStore::forUser($this->user));
+    }
+
+    public function writesThatCanFail()
+    {
+        return ['copying a row' => ['INSERT INTO'], 'emptying the table' => ['DELETE FROM']];
+    }
+
+    public function test_a_code_used_after_a_run_that_failed_does_not_work_again()
+    {
+        $codes = $this->on($this->shop, function () {
+            $codes = RecoveryCodes::generate($this->user);
+            $this->addPasskey($this->user, 'shop-key', 1);
+
+            return $codes;
+        });
+
+        $this->assertWPError($this->runWhileFailing('INSERT INTO', 'shop-key'));
+
+        $this->on($this->shop, function () use ($codes) {
+            $this->assertTrue(RecoveryCodes::consume($this->user, $codes[0]));
+        });
+
+        $this->assertTrue(NetworkSwitch::run());
+        $this->assertFalse(RecoveryCodes::consume($this->user, $codes[0]));
+        $this->assertTrue(RecoveryCodes::consume($this->user, $codes[1]));
     }
 
     // ------------------------------------------------------------- the screen
@@ -411,6 +475,34 @@ class NetworkSwitchTest extends BaseTestCase
         delete_site_option(NetworkMode::OPTION);
         NetworkMode::reset();
         Helper::resetStatics();
+    }
+
+    private function switchOff()
+    {
+        update_site_option(NetworkMode::OPTION, 'no');
+        NetworkMode::reset();
+        FactorStore::resetTableState();
+    }
+
+    /** Fails one kind of write to the network's table: the row named, or the emptying. */
+    private function runWhileFailing($start, $row)
+    {
+        $break = function ($query) use ($start, $row) {
+            $isIt = strpos($query, $start) === 0
+                && strpos($query, 'fls_network_factors') !== false
+                && ($start === 'DELETE FROM' || strpos($query, $row) !== false);
+
+            return $isIt ? 'SELECT * FROM no_such_table' : $query;
+        };
+        $GLOBALS['wpdb']->suppress_errors();
+        add_filter('query', $break);
+
+        try {
+            return NetworkSwitch::run();
+        } finally {
+            remove_filter('query', $break);
+            $GLOBALS['wpdb']->suppress_errors(false);
+        }
     }
 
     private function requireEncryption()

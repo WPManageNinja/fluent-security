@@ -594,7 +594,7 @@ class TotpTwoFaMethod extends BaseTwoFaMethod
 
     private static function pendingRows($userId)
     {
-        return flsDb()->table('fls_auth_factors')
+        return flsDb()->table(FactorStore::name())
             ->where('user_id', $userId)
             ->where('type', FactorStore::TYPE_TOTP)
             ->where('status', FactorStore::STATUS_PENDING);

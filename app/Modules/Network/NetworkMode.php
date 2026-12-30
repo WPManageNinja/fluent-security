@@ -39,6 +39,7 @@ class NetworkMode
         '__fls_recovery_reset_queue',
         '__fls_recovery_log',
         '__fls_auth_factors_db_version',
+        '__fls_network_factors_db_version',
         '__fls_auth_secret_key_state',
         '__fls_factor_migration_done',
         '__fls_required_roles_migrated',
@@ -239,6 +240,24 @@ class NetworkMode
         return self::onSite($siteId, function () {
             return wp_login_url();
         });
+    }
+
+    /**
+     * Runs something the way it will run once the mode is on. Call it on the main site.
+     *
+     * @param callable $callback
+     * @return mixed
+     */
+    public static function asIfOn($callback)
+    {
+        $isOn = self::$isOn;
+        self::$isOn = true;
+
+        try {
+            return $callback();
+        } finally {
+            self::$isOn = $isOn;
+        }
     }
 
     /**
