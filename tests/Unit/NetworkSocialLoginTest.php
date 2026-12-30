@@ -113,6 +113,18 @@ class NetworkSocialLoginTest extends BaseTestCase
         }
     }
 
+    public function test_a_login_page_moved_to_another_domain_gets_no_code()
+    {
+        $this->switchOn();
+        $answer = ['fs_auth' => 'github', 'code' => 'x', 'state' => str_repeat('a', 32) . '-' . $this->shop];
+        $this->assertNotSame('', AuthService::getStartingSiteUrl($answer));
+
+        add_filter('login_url', function () {
+            return 'https://members.test/login/';
+        });
+        $this->assertSame('', AuthService::getStartingSiteUrl($answer));
+    }
+
     public function test_social_login_is_off_on_a_site_with_another_domain()
     {
         $this->allowGithub();
@@ -138,19 +150,17 @@ class NetworkSocialLoginTest extends BaseTestCase
 
     public function test_a_main_site_on_www_covers_the_domain_without_it()
     {
-        $this->assertTrue(NetworkMode::isOnMainDomain('news.' . WP_TESTS_DOMAIN));
-
-        $www = function ($url) {
+                $www = function ($url) {
             return str_replace('://' . WP_TESTS_DOMAIN, '://www.' . WP_TESTS_DOMAIN, $url);
         };
-        add_filter('login_url', $www);
+        add_filter('site_url', $www);
 
         foreach ([WP_TESTS_DOMAIN, 'www.' . WP_TESTS_DOMAIN, 'news.' . WP_TESTS_DOMAIN] as $host) {
-            $this->assertTrue(NetworkMode::isOnMainDomain($host), $host);
+            $this->assertTrue(NetworkMode::isOnMainDomain('https://' . $host . ':8443/a/'), $host);
         }
 
         foreach (['not' . WP_TESTS_DOMAIN, WP_TESTS_DOMAIN . '.evil.test', 'members.test', ''] as $host) {
-            $this->assertFalse(NetworkMode::isOnMainDomain($host), $host);
+            $this->assertFalse(NetworkMode::isOnMainDomain('https://' . $host . '/'), $host);
         }
     }
 

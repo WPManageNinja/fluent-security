@@ -288,9 +288,16 @@ class AuthService
             return '';
         }
 
+        // A plugin can move the login page, to another domain as well.
+        $loginUrl = NetworkMode::loginUrl($site->id);
+
+        if (!NetworkMode::isOnMainDomain($loginUrl)) {
+            return '';
+        }
+
         $answer = array_filter(Arr::only($query, ['fs_auth', 'code', 'state', 'error']), 'is_string');
 
-        return add_query_arg(array_map('rawurlencode', $answer), NetworkMode::loginUrl($site->id));
+        return add_query_arg(array_map('rawurlencode', $answer), $loginUrl);
     }
 
     public static function setStateToken()

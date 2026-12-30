@@ -60,10 +60,21 @@ class NetworkMagicLinkTest extends BaseTestCase
         }
     }
 
+    public function test_a_login_page_moved_to_the_main_domain_changes_nothing()
+    {
+        $networkAdmin = self::factory()->user->create();
+        grant_super_admin($networkAdmin);
+        add_filter('login_url', function () {
+            return network_site_url('wp-login.php');
+        });
+
+        $this->assertSame([false], $this->whoGetsLinks($this->members, [$networkAdmin]));
+    }
+
     /** @return bool[] */
     private function whoGetsLinks($site, $userIds)
     {
-        $canUse = new \ReflectionMethod(MagicLoginHandler::class, 'canUseMagic');
+        $canUse = new \ReflectionMethod(MagicLoginHandler::class, 'mayEmailLink');
         $canUse->setAccessible(true);
 
         return NetworkMode::onSite($site, function () use ($userIds, $canUse) {

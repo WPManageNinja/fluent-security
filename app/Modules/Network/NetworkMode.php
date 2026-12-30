@@ -243,17 +243,17 @@ class NetworkMode
     }
 
     /**
-     * Whether a host is the main site's domain or below it. Anything else can belong to
+     * Whether an address is on the main site's domain or below it. Anything else can belong to
      * somebody who must not receive what the main site receives.
      *
-     * @param string $host
+     * @param string $url
      * @return bool
      */
-    public static function isOnMainDomain($host)
+    public static function isOnMainDomain($url)
     {
-        $mainHost = preg_replace('/^www\./', '', self::hostOf(self::loginUrl(get_main_site_id())));
+        $mainHost = preg_replace('/^www\./', '', self::hostOf(get_site_url(get_main_site_id())));
 
-        return $mainHost !== '' && substr('.' . strtolower($host), -strlen($mainHost) - 1) === '.' . $mainHost;
+        return $mainHost !== '' && substr('.' . self::hostOf($url), -strlen($mainHost) - 1) === '.' . $mainHost;
     }
 
     /**
@@ -262,7 +262,7 @@ class NetworkMode
      */
     public static function sharesMainDomain($siteId)
     {
-        return is_main_site($siteId) || self::isOnMainDomain(self::hostOf(self::loginUrl($siteId)));
+        return is_main_site($siteId) || self::isOnMainDomain(get_site_url($siteId));
     }
 
     /**

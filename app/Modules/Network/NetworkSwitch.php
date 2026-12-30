@@ -161,7 +161,7 @@ class NetworkSwitch
     public static function hasForeignDomains()
     {
         foreach (self::domains() as $domain) {
-            if (!NetworkMode::isOnMainDomain(strtok($domain, ':'))) {
+            if (!NetworkMode::isOnMainDomain('https://' . $domain)) {
                 return true;
             }
         }
