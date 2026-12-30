@@ -295,8 +295,8 @@ be registered in `reserved18n.json`, or the release build will ship the bare key
 
 ## Security
 
-Found a vulnerability? Please report it privately to the team at
-[fluentauth.com](https://fluentauth.com) rather than opening a public issue.
+Found a vulnerability? Report it privately, not in a public issue. The
+[security policy](SECURITY.md) explains how.
 
 ## License
 
