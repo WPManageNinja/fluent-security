@@ -441,11 +441,23 @@
             margin-bottom: 0;
         }
 
+        /* Three short answers fit a phone on one line only without the full padding. */
+        @media (max-width: 782px) {
+            .el-radio-button__inner {
+                padding-inline: 10px;
+            }
+        }
+
         > p {
             @apply text-xs text-ink-light;
 
             margin: 6px 0 0;
         }
+    }
+
+    /* A note under the row it is about. */
+    + .fls_2fa_note {
+        margin-top: 10px;
     }
 
     /*
@@ -492,43 +504,6 @@
 
     &.is-disabled .fls_row_title {
         @apply text-ink-light;
-    }
-}
-
-/* ------------------------------------------------------ two settings abreast */
-
-/*
- * A card of nothing but switches does not need a full-width line each. Four on/off
- * settings with a short line under them read as well in a 2x2 as in a column and take
- * half the height, which is the difference between a card you take in at a glance and
- * one you scroll.
- *
- * Only for rows that are genuinely small. Anything with a select, a textarea or a
- * sentence in it wants the width and stays in a single column.
- */
-.fls_grid_2 {
-    @apply grid;
-
-    grid-template-columns: 1fr 1fr;
-    column-gap: 36px;
-
-    /* The last row of the grid, not just the last cell, is the one without a rule. */
-    > .fls_row:nth-last-child(-n + 2):nth-child(odd),
-    > .fls_row:nth-last-child(-n + 2):nth-child(odd) + .fls_row {
-        @apply border-b-0;
-    }
-
-    > .fls_row .fls_row_label {
-        max-width: none;
-    }
-
-    /* Too narrow to sit two abreast: the descriptions start wrapping to three lines. */
-    @media (max-width: 1180px) {
-        grid-template-columns: 1fr;
-
-        > .fls_row:nth-last-child(2) {
-            @apply border-b border-solid border-hairline;
-        }
     }
 }
 

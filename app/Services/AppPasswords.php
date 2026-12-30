@@ -42,10 +42,81 @@ class AppPasswords
             return [];
         }
 
-        global $wpdb;
-
-        self::$truncated = false;
         self::$hidden = 0;
+
+        $rows = [];
+
+        foreach (self::usersWithPasswords() as $user) {
+            /*
+             * Core's own rule for who may see a user's application passwords. It maps to
+             * edit_user, so a shop manager does not see an administrator's and, on
+             * multisite, only a network administrator sees other people's. Counted, so
+             * nothing claims to have checked them.
+             */
+            if (!current_user_can('list_app_passwords', $user->ID)) {
+                self::$hidden++;
+                continue;
+            }
+
+            foreach (\WP_Application_Passwords::get_user_application_passwords($user->ID) as $item) {
+                $rows[] = self::format($user, $item);
+            }
+        }
+
+        usort($rows, function ($a, $b) {
+            return ($b['last_used'] ?: 0) <=> ($a['last_used'] ?: 0);
+        });
+
+        return self::$rows = $rows;
+    }
+
+    /**
+     * Whether the setting lets this user's roles use application passwords.
+     *
+     * @param \WP_User $user
+     * @return bool
+     */
+    public static function isAllowedFor($user)
+    {
+        $allowed = (array)Helper::getSetting('app_password_roles', []);
+
+        return !$allowed || (bool)array_intersect($allowed, Helper::rolesOf($user));
+    }
+
+    /**
+     * How many passwords there are per set of roles, so the settings screen can say how many a
+     * choice of roles leaves out. Only counts, so it includes users the reader may not edit.
+     *
+     * @return array[] ['roles' => string[], 'count' => int]
+     */
+    public static function countsByRoles()
+    {
+        if (!class_exists('\WP_Application_Passwords')) {
+            return [];
+        }
+
+        $counts = [];
+
+        foreach (self::usersWithPasswords() as $user) {
+            $roles = Helper::rolesOf($user);
+            $key = implode('|', $roles);
+
+            if (!isset($counts[$key])) {
+                $counts[$key] = ['roles' => $roles, 'count' => 0];
+            }
+
+            $counts[$key]['count'] += count(\WP_Application_Passwords::get_user_application_passwords($user->ID));
+        }
+
+        return array_values($counts);
+    }
+
+    /**
+     * @return \WP_User[]
+     */
+    private static function usersWithPasswords()
+    {
+        global $wpdb;
 
         /*
          * Served by usermeta's meta_key index: it touches only the rows of users who have
@@ -80,36 +151,9 @@ class AppPasswords
         // Users and their meta in two queries, rather than two per user below.
         cache_users(array_map('intval', $userIds));
 
-        $rows = [];
-
-        foreach ($userIds as $userId) {
-            $user = get_user_by('ID', (int)$userId);
-
-            if (!$user) {
-                continue;
-            }
-
-            /*
-             * Core's own rule for who may see a user's application passwords. It maps to
-             * edit_user, so a shop manager does not see an administrator's and, on
-             * multisite, only a network administrator sees other people's. Counted, so
-             * nothing claims to have checked them.
-             */
-            if (!current_user_can('list_app_passwords', $user->ID)) {
-                self::$hidden++;
-                continue;
-            }
-
-            foreach (\WP_Application_Passwords::get_user_application_passwords($user->ID) as $item) {
-                $rows[] = self::format($user, $item);
-            }
-        }
-
-        usort($rows, function ($a, $b) {
-            return ($b['last_used'] ?: 0) <=> ($a['last_used'] ?: 0);
-        });
-
-        return self::$rows = $rows;
+        return array_filter(array_map(function ($userId) {
+            return get_user_by('ID', (int)$userId);
+        }, $userIds));
     }
 
     /**
@@ -218,7 +262,8 @@ class AppPasswords
             'created_on'   => $created ? wp_date(get_option('date_format'), $created) : '',
             /* translators: %s: a length of time, e.g. "3 days" */
             'last_used_ago' => $lastUsed ? sprintf(__('%s ago', 'fluent-security'), human_time_diff($lastUsed)) : '',
-            'unused'       => $lastUsed ? $lastUsed < $cutoff : $created < $cutoff
+            'unused'       => $lastUsed ? $lastUsed < $cutoff : $created < $cutoff,
+            'role_blocked' => !self::isAllowedFor($user)
         ];
     }
 

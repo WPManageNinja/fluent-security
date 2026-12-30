@@ -295,6 +295,9 @@ class LoginSecurityHandler
             return $this->appPasswordBlocked ? false : $status;
         }
 
+        // Refused until decided: translating the refusal can make core ask for the user again.
+        $this->appPasswordBlocked = true;
+
         $username = sanitize_user(wp_unslash($_SERVER['PHP_AUTH_USER']));
 
         /*
@@ -307,7 +310,6 @@ class LoginSecurityHandler
         $appUser = get_user_by('login', $username) ?: get_user_by('email', $username);
 
         if ($appUser && IpRules::deniesSignIn($appUser)) {
-            $this->appPasswordBlocked = true;
             $this->logBlockedAuth($appUser, $username, 'app_password', 'Blocked: role restricted to the allow list');
 
             return false;
@@ -360,6 +362,12 @@ class LoginSecurityHandler
         // logs that attempt on the ordinary path. Counting it here would let account
         // password guesses escape the ordinary limit.
         if (doing_filter('authenticate')) {
+            return;
+        }
+
+        // Refused for the role, before the password was looked at. An app that keeps trying
+        // must not block the other apps on its address.
+        if ($error->get_error_code() === 'application_passwords_disabled_for_user') {
             return;
         }
 
@@ -636,6 +644,9 @@ class LoginSecurityHandler
             return;
         }
 
+        // Marked before the work: switching sites below can make core check the same password again.
+        $this->failedLogged[self::attemptPath($media)] = true;
+
         $byField = 'login';
         if (is_email($username)) {
             $byField = 'email';
@@ -667,8 +678,6 @@ class LoginSecurityHandler
         }
 
         Helper::insertLog($data);
-
-        $this->failedLogged[self::attemptPath($media)] = true;
     }
 
     /**

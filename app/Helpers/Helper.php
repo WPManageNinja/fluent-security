@@ -241,6 +241,8 @@ class Helper
             // Goes further than `disable_xmlrpc`, and only applies while that is on.
             'block_xmlrpc_file'       => 'no',
             'disable_app_login'       => 'no',
+            // Roles that may use application passwords. Empty means every role.
+            'app_password_roles'      => [],
             'login_try_limit'         => 5,
             'login_try_timing'        => 30,
             'disable_users_rest'      => 'no',
@@ -610,11 +612,11 @@ class Helper
         $formattedRoles = [];
         foreach ($roles as $roleKey => $role) {
             if ($keyed) {
-                $formattedRoles[$roleKey] = $role['name'];
+                $formattedRoles[$roleKey] = translate_user_role($role['name']);
             } else {
                 $formattedRoles[] = [
                     'id'    => $roleKey,
-                    'title' => $role['name']
+                    'title' => translate_user_role($role['name'])
                 ];
             }
         }
@@ -633,7 +635,7 @@ class Helper
 
         foreach ($roles as $roleKey => $role) {
             if (!Arr::get($role, 'capabilities.publish_posts')) {
-                $formattedRoles[$roleKey] = $role['name'];
+                $formattedRoles[$roleKey] = translate_user_role($role['name']);
             }
         }
 

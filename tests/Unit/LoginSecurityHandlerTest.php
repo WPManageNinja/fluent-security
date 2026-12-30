@@ -13,6 +13,8 @@ use FluentAuth\App\Services\Recovery\RecoveryService;
  */
 class LoginSecurityHandlerTest extends BaseTestCase
 {
+    use SwitchesNetworkMode;
+
     private $handler;
 
     private function invokeNotification($method, array $arguments)
@@ -533,6 +535,136 @@ class LoginSecurityHandlerTest extends BaseTestCase
 
         $this->assertTrue($this->handler->maybeBlockAppPasswordAuth(true));
         $this->assertSame(0, $this->countRows('blocked'));
+    }
+
+    /**
+     * On an admin screen the language is the user's own, so a refusal that is translated while
+     * core is still working out the user makes core start over.
+     *
+     * @return int how often core asked whether application passwords are available
+     */
+    private function askForTheUserOnAnAdminScreen()
+    {
+        $asked = 0;
+        $count = function () use (&$asked) {
+            if (++$asked > 10) {
+                throw new \RuntimeException('Core keeps asking for the user.');
+            }
+
+            return true;
+        };
+
+        $_SERVER['PHP_AUTH_USER'] = 'admin';
+        $_SERVER['PHP_AUTH_PW'] = 'wrong password';
+        $this->freshRegisteredHandler();
+        add_filter('wp_is_application_passwords_available', $count, 1);
+        set_current_screen('dashboard');
+        unset($GLOBALS['l10n']['fluent-security'], $GLOBALS['l10n_unloaded']['fluent-security']);
+        $GLOBALS['current_user'] = null;
+
+        try {
+            $this->assertSame(0, wp_get_current_user()->ID);
+        } finally {
+            remove_filter('wp_is_application_passwords_available', $count, 1);
+            set_current_screen('front');
+            wp_set_current_user(0);
+            $this->freshRegisteredHandler();
+        }
+
+        return $asked;
+    }
+
+    public function testRefusingAtTheLimitDoesNotStartOver()
+    {
+        $this->seedFailedAttempts(6);
+
+        $this->assertSame(2, $this->askForTheUserOnAnAdminScreen());
+        $this->assertSame(1, $this->countRows('blocked'));
+    }
+
+    public function testRefusingABlockedAddressDoesNotStartOver()
+    {
+        $this->blockFromElsewhere('45.148.10.0/24');
+        $this->arriveFrom('45.148.10.72');
+
+        $this->assertSame(2, $this->askForTheUserOnAnAdminScreen());
+        $this->assertSame(1, $this->countRows('blocked'));
+    }
+
+    /**
+     * With one setup the row goes to the main site, and switching there asks core for the user.
+     */
+    public function testAWrongAppPasswordOnANetworkSiteIsCountedOnce()
+    {
+        $this->requireMultisite();
+        $shop = self::factory()->blog->create(['path' => '/shop/']);
+        self::factory()->user->create(['user_login' => 'shop_owner']);
+        $this->switchOn();
+        update_site_option('using_application_passwords', 1);
+        add_filter('application_password_is_api_request', '__return_true');
+        add_filter('wp_is_application_passwords_available', '__return_true', 1);
+        $_SERVER['PHP_AUTH_USER'] = 'shop_owner';
+        $_SERVER['PHP_AUTH_PW'] = 'wrong password';
+        $this->freshRegisteredHandler();
+
+        try {
+            \FluentAuth\App\Modules\Network\NetworkMode::onSite($shop, function () {
+                // Core looks for the user before init, and again once it serves the REST request.
+                $this->assertTrue(wp_is_application_passwords_available());
+                $GLOBALS['current_user'] = null;
+                $this->assertSame(0, wp_get_current_user()->ID);
+            });
+
+            $this->assertSame(1, $this->countRows('failed'));
+        } finally {
+            remove_filter('application_password_is_api_request', '__return_true');
+            remove_filter('wp_is_application_passwords_available', '__return_true', 1);
+            delete_site_option('using_application_passwords');
+            wp_set_current_user(0);
+            \FluentAuth\App\Modules\Network\NetworkMode::reset();
+            $this->freshRegisteredHandler();
+        }
+    }
+
+    public function testARefusalForTheRoleIsNotAFailedAttempt()
+    {
+        $_SERVER['PHP_AUTH_USER'] = 'admin';
+        $_SERVER['PHP_AUTH_PW'] = 'whatever';
+
+        $this->handler->logFailedAppPasswordAuth(new \WP_Error('application_passwords_disabled_for_user', 'Not for this role.'));
+        $this->assertSame(0, $this->countRows('failed'));
+
+        $this->handler->logFailedAppPasswordAuth(new \WP_Error('incorrect_password', 'Wrong.'));
+        $this->assertSame(1, $this->countRows('failed'));
+    }
+
+    /** Over XML-RPC core gives a wrong account password the same error, so there it is a guess. */
+    public function testARefusalForTheRoleStillCountsAsAnAccountPasswordGuess()
+    {
+        $userId = self::factory()->user->create(['role' => 'editor', 'user_login' => 'jane_editor', 'user_pass' => 'right-password']);
+        \WP_Application_Passwords::create_new_application_password($userId, ['name' => 'Zapier']);
+
+        add_filter('wp_is_application_passwords_available', '__return_true');
+        add_filter('application_password_is_api_request', '__return_true');
+        update_option('__fls_auth_settings', array_merge(Helper::getAuthSettings(), ['app_password_roles' => ['administrator']]));
+        Helper::resetStatics();
+        // The plugin's own handler logs once per request, and the whole suite is one request.
+        remove_all_actions('wp_login_failed');
+        add_action('wp_login_failed', [$this->handler, 'logFailedAuth'], 10, 2);
+
+        try {
+            $result = wp_authenticate('jane_editor', 'wrong-password');
+        } finally {
+            remove_filter('wp_is_application_passwords_available', '__return_true');
+            remove_filter('application_password_is_api_request', '__return_true');
+        }
+
+        $this->assertWPError($result);
+        $this->assertSame('application_passwords_disabled_for_user', $result->get_error_code());
+
+        $rows = flsDb()->table('fls_auth_logs')->where('status', 'failed')->get();
+        $this->assertCount(1, $rows);
+        $this->assertNotSame('app_password', $rows[0]->media, 'counted with account passwords, not with app passwords');
     }
 
     public function testItNeverReEnablesAppPasswordsThatAreAlreadyDisabled()

@@ -338,6 +338,11 @@ body.toplevel_page_fluent-auth.fluent_theme_dark {
 .fluent_theme_dark body.toplevel_page_fluent-auth,
 body.toplevel_page_fluent-auth.fluent_theme_dark {
     /* Inverted, like the accent: a near-black button on a near-black card is not a button. */
+    /* The accent is near white here, and the chosen segment writes on it in white. */
+    .el-radio-button {
+        --el-radio-button-checked-text-color: var(--fls-accent-contrast);
+    }
+
     .el-button--primary {
         --el-button-text-color: var(--fls-accent-contrast);
         --el-button-hover-text-color: var(--fls-accent-contrast);

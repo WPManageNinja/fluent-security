@@ -7,6 +7,7 @@ use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Services\TwoFa\FactorStore;
 use FluentAuth\App\Hooks\Handlers\ServerModeHandler;
 use FluentAuth\App\Hooks\Handlers\SessionLengthHandler;
+use FluentAuth\App\Services\AppPasswords;
 use FluentAuth\App\Services\ProxyDetection;
 use FluentAuth\App\Services\TwoFa\RivalTwoFa;
 use FluentAuth\App\Services\TwoFa\WebAuthn\RelyingParty;
@@ -19,6 +20,7 @@ class SettingsController
             'settings'            => Helper::getAuthSettings(),
             'user_roles'          => Helper::getUserRoles(),
             'low_level_roles'     => Helper::getLowLevelRoles(),
+            'app_password_counts' => AppPasswords::countsByRoles(),
             // wp-config.php wins over the saved settings, so say so in the UI.
             'proxy_config_locked' => defined('FLUENT_AUTH_TRUSTED_PROXIES') && FLUENT_AUTH_TRUSTED_PROXIES,
             /*
@@ -119,6 +121,7 @@ class SettingsController
         $roleLists = [
             'notification_user_roles',
             'magic_restricted_roles',
+            'app_password_roles',
             'email2fa_roles',
             'totp_2fa_roles',
             'totp_required_roles',

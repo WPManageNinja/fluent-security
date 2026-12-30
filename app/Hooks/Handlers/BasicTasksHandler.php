@@ -3,6 +3,7 @@
 namespace FluentAuth\App\Hooks\Handlers;
 
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Services\AppPasswords;
 use FluentAuth\App\Services\IntegrityChecker\IntegrityHelper;
 use FluentAuth\App\Services\SystemEmailService;
 
@@ -12,6 +13,7 @@ class BasicTasksHandler
     {
         // Maybe Remove Application Password Login
         add_filter('wp_is_application_passwords_available', [$this, 'maybeDisableAppPassword']);
+        add_filter('wp_is_application_passwords_available_for_user', [$this, 'maybeDisableAppPasswordForUser'], 10, 2);
 
         // Disable xmlrpc
         add_filter('xmlrpc_enabled', [$this, 'maybeDisableXmlRpc']);
@@ -151,6 +153,18 @@ class BasicTasksHandler
             return false;
         }
         return $status;
+    }
+
+    /**
+     * Core asks this at sign-in and before it shows the section on the profile screen.
+     *
+     * @param bool $status
+     * @param \WP_User $user
+     * @return bool
+     */
+    public function maybeDisableAppPasswordForUser($status, $user)
+    {
+        return $status && AppPasswords::isAllowedFor($user);
     }
 
     public function maybeDisableXmlRpc($status)
