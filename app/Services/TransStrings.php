@@ -280,7 +280,6 @@ class TransStrings
             'Changed' => __('Changed', 'fluent-security'),
             'Changed since recorded' => __('Changed since recorded', 'fluent-security'),
             'Changes apply to the next sign-in. People who are signed in now keep their current session.' => __('Changes apply to the next sign-in. People who are signed in now keep their current session.', 'fluent-security'),
-            'Check PHP on your server' => __('Check PHP on your server', 'fluent-security'),
             'Check Remember Me by default' => __('Check Remember Me by default', 'fluent-security'),
             'Check summary' => __('Check summary', 'fluent-security'),
             'Check who can change your site' => __('Check who can change your site', 'fluent-security'),
@@ -570,7 +569,6 @@ class TransStrings
             /* translators: %s is the selected date range, such as Last 7 days */
             'Latest entries · %s' => __('Latest entries · %s', 'fluent-security'),
             'Learn More' => __('Learn More', 'fluent-security'),
-            'Learn more' => __('Learn more', 'fluent-security'),
             'Leave "Skip future security rule challenges" off. You do not need it.' => __('Leave "Skip future security rule challenges" off. You do not need it.', 'fluent-security'),
             'Leave a review on WordPress.org' => __('Leave a review on WordPress.org', 'fluent-security'),
             'Leave empty to offer it to everyone.' => __('Leave empty to offer it to everyone.', 'fluent-security'),
@@ -637,7 +635,6 @@ class TransStrings
             'Move down' => __('Move down', 'fluent-security'),
             'Move up' => __('Move up', 'fluent-security'),
             'Must-Use Plugins' => __('Must-Use Plugins', 'fluent-security'),
-            'My host confirmed this is patched' => __('My host confirmed this is patched', 'fluent-security'),
             'Needs an app from the LinkedIn Developer Portal.' => __('Needs an app from the LinkedIn Developer Portal.', 'fluent-security'),
             'Needs an app from the Meta developer dashboard.' => __('Needs an app from the Meta developer dashboard.', 'fluent-security'),
             'Needs an app from your GitHub developer settings.' => __('Needs an app from your GitHub developer settings.', 'fluent-security'),
@@ -1182,7 +1179,6 @@ class TransStrings
             'Under Widget Mode, choose Managed. It is the recommended mode. Choose Invisible if you do not want visitors to see anything.' => __('Under Widget Mode, choose Managed. It is the recommended mode. Choose Invisible if you do not want visitors to see anything.', 'fluent-security'),
             'Underline' => __('Underline', 'fluent-security'),
             'Unused' => __('Unused', 'fluent-security'),
-            'Update PHP on your server' => __('Update PHP on your server', 'fluent-security'),
             'Update record' => __('Update record', 'fluent-security'),
             'Update snapshot' => __('Update snapshot', 'fluent-security'),
             /* translators: %s is a clock time, e.g. 10:42 AM */
