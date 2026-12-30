@@ -20,13 +20,42 @@ class NetworkSwitch
 {
     const BATCH_SIZE = 500;
 
+    const WAIT_SECONDS = 30;
+
     /**
+     * One at a time. After a double click, one run could empty the table the other one is
+     * filling, and people could lose their second factor.
+     *
      * @return true|\WP_Error
      */
     public static function run()
     {
+        global $wpdb;
+
+        // Lock names are shared by every database on the server.
+        $lock = 'fluent_auth_' . wp_hash('network_switch');
+
+        if ($wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, %d)', $lock, self::WAIT_SECONDS)) === '0') {
+            return new \WP_Error(
+                'already_running',
+                __('The switch is already running. Please wait a moment, then reload this page.', 'fluent-security')
+            );
+        }
+
+        try {
+            return self::switchNetwork();
+        } finally {
+            $wpdb->query($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
+        }
+    }
+
+    /**
+     * @return true|\WP_Error
+     */
+    private static function switchNetwork()
+    {
         // The table is in use by now, and a second click must not empty it.
-        if (NetworkMode::isOn()) {
+        if (self::isSwitched()) {
             return true;
         }
 
@@ -51,6 +80,22 @@ class NetworkSwitch
         FactorStore::resetTableState();
 
         return true;
+    }
+
+    /**
+     * Read past the cache, which is from before the wait for another run.
+     *
+     * @return bool
+     */
+    private static function isSwitched()
+    {
+        global $wpdb;
+
+        return $wpdb->get_var($wpdb->prepare(
+            "SELECT meta_value FROM {$wpdb->sitemeta} WHERE meta_key = %s AND site_id = %d",
+            NetworkMode::OPTION,
+            get_current_network_id()
+        )) === 'yes';
     }
 
     /**

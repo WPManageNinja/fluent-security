@@ -349,6 +349,55 @@ class NetworkSwitchTest extends BaseTestCase
         $this->assertSame(1, PasskeyStore::countForUser($this->user));
     }
 
+    /** The second of two clicks waits, and then finds the work done. */
+    public function test_a_run_that_waited_for_another_one_does_not_empty_the_table()
+    {
+        $this->on($this->shop, function () {
+            $this->addPasskey($this->user, 'shop-key', 1);
+        });
+
+        $otherRun = function ($query) use (&$otherRun) {
+            if (strpos($query, 'GET_LOCK') !== false) {
+                remove_filter('query', $otherRun);
+                $this->assertFalse(get_site_option(NetworkMode::OPTION));
+                $GLOBALS['wpdb']->insert($GLOBALS['wpdb']->sitemeta, ['site_id' => get_current_network_id(), 'meta_key' => NetworkMode::OPTION, 'meta_value' => 'yes']);
+                NetworkMode::asIfOn(function () {
+                    $this->addPasskey($this->user, 'made-since', 1);
+                });
+            }
+
+            return $query;
+        };
+        add_filter('query', $otherRun);
+
+        $this->assertTrue(NetworkSwitch::run());
+
+        wp_cache_flush();
+        NetworkMode::reset();
+        $this->assertTrue(NetworkMode::isOn());
+        $this->assertSame(['made-since'], array_column(FactorStore::forUser($this->user), 'identifier'));
+    }
+
+    public function test_nothing_happens_while_another_run_does_not_finish()
+    {
+        $this->addPasskey($this->user, 'main-key', 1);
+        $busy = function ($query) {
+            return strpos($query, 'GET_LOCK') !== false ? 'SELECT 0' : $query;
+        };
+        add_filter('query', $busy);
+        $result = NetworkSwitch::run();
+        remove_filter('query', $busy);
+
+        $this->assertWPError($result);
+        $this->assertSame('already_running', $result->get_error_code());
+        $this->assertFalse(NetworkMode::isOn());
+        $this->assertSame([], NetworkMode::asIfOn(function () {
+            FactorStore::resetTableState();
+
+            return FactorStore::forUser($this->user);
+        }));
+    }
+
     /**
      * @dataProvider writesThatCanFail
      */
