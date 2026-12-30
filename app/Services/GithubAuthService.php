@@ -144,6 +144,6 @@ class GithubAuthService
     {
         return add_query_arg([
             'fs_auth' => 'github',
-        ], wp_login_url());
+        ], AuthService::getSocialCallbackUrl());
     }
 }

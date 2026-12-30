@@ -111,6 +111,6 @@ class LinkedInAuthService
 
     public static function getAppRedirect()
     {
-        return add_query_arg(['fs_auth' => 'linkedin'], wp_login_url());
+        return add_query_arg(['fs_auth' => 'linkedin'], AuthService::getSocialCallbackUrl());
     }
 }
