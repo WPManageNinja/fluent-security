@@ -5,6 +5,7 @@ import Rest from './Bits/Rest.js';
 import {ElNotification, ElLoading, ElMessageBox} from 'element-plus'
 import Storage from '@/Bits/Storage';
 import {$t, $_n, $_x} from './Bits/i18n.js';
+import {scopeGuard} from './Bits/scope';
 import App from './App.vue';
 
 import {CloseBold, ArrowLeftBold, View} from '@element-plus/icons-vue';
@@ -96,6 +97,8 @@ const router = createRouter({
     history: createWebHashHistory()
 });
 
+router.beforeEach(scopeGuard(window.fluentAuthAdmin));
+
 window.fluentFrameworkApp = app.use(router).mount(
     '#fluent_auth_app'
 );
@@ -119,15 +122,22 @@ const MENU_HASHES = {
     settings: '#/settings'
 };
 
+// On a site whose network shares one setup, each entry is a screen of its own.
+const SITE_MENU_HASHES = {
+    settings_auth_forms: '',
+    settings_auth_customizer: '#/login-page-design',
+    settings_redirects: '#/settings/redirects'
+};
+
 function syncAdminMenu(route) {
     const active = route && route.meta ? route.meta.active : '';
+    const suffix = window.fluentAuthAdmin.scope === 'site' ? SITE_MENU_HASHES[route.name] : MENU_HASHES[active];
 
     // The wizard has no menu entry of its own; leave whatever is lit alone.
-    if (!(active in MENU_HASHES)) {
+    if (suffix === undefined) {
         return;
     }
 
-    const suffix = MENU_HASHES[active];
     const items = jQuery('#toplevel_page_fluent-auth .wp-submenu li');
 
     items.each(function () {

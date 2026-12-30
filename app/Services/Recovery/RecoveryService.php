@@ -127,7 +127,7 @@ class RecoveryService
              * loaded with it, so the screen redirects rather than trying.
              */
             'redirect_url'  => $rotated
-                ? wp_login_url(admin_url('admin.php?page=fluent-auth#/security/recovery'))
+                ? wp_login_url(Helper::appUrl('/security/recovery'))
                 : '',
             /* The numbers, because "every application password" is the part somebody has to go and fix. */
             'message'   => self::secureNowMessage($sessions, $passwords, $rotated, $saltsError)
@@ -227,12 +227,12 @@ class RecoveryService
      */
     public static function administrators()
     {
-        $users = get_users([
+        $users = get_users(Helper::userArgs([
             'role'    => 'administrator',
             'orderby' => 'registered',
             'order'   => 'DESC',
             'number'  => 100
-        ]);
+        ]));
 
         $administrators = [];
 
@@ -289,6 +289,20 @@ class RecoveryService
     }
 
     /**
+     * All of them. administrators() lists the newest hundred.
+     *
+     * @return int[]
+     */
+    public static function administratorIds()
+    {
+        return array_map('intval', get_users(Helper::userArgs([
+            'role'   => 'administrator',
+            'fields' => 'ID',
+            'number' => -1
+        ])));
+    }
+
+    /**
      * Queue a password reset email for everyone in scope.
      *
      * Worded as what it is throughout: this sends people a link. It does not stop the old
@@ -308,13 +322,9 @@ class RecoveryService
             );
         }
 
-        $args = ['fields' => 'ID', 'number' => -1];
-
-        if ($scope === 'administrators') {
-            $args['role'] = 'administrator';
-        }
-
-        $ids = array_map('intval', get_users($args));
+        $ids = $scope === 'administrators'
+            ? self::administratorIds()
+            : array_map('intval', get_users(Helper::userArgs(['fields' => 'ID', 'number' => -1])));
 
         if (!$ids) {
             return new \WP_Error(
@@ -490,6 +500,8 @@ class RecoveryService
         }
 
         $users = get_users([
+            // Everybody, as impact() counts them and as the sessions above are ended.
+            'blog_id'    => 0,
             'fields'     => 'ID',
             'number'     => -1,
             'meta_query' => [

@@ -36,6 +36,8 @@ export default {
             /* Set while "Reinstall all" walks the list, so no row can be pressed twice. */
             reinstallingAll: false,
             administrators: [],
+            /* Everyone a reset reaches; the list above stops at a hundred. */
+            administratorCount: 0,
             progress: {running: false},
             history: [],
             outstanding: {to_fix: 0, open: 0},
@@ -225,7 +227,7 @@ export default {
                         : this.$_n(
                             'There is %s administrator on this site.',
                             'There are %s administrators on this site.',
-                            this.administrators.length
+                            this.administratorCount
                         ),
                     warning: this.newAdmins.length > 0
                 },
@@ -278,6 +280,7 @@ export default {
             this.$get('recovery')
                 .then(response => {
                     this.administrators = response.administrators || [];
+                    this.administratorCount = response.administrator_count || 0;
                     this.progress = response.progress || {running: false};
                     this.history = response.history || [];
                     this.outstanding = response.outstanding || this.outstanding;
@@ -509,7 +512,7 @@ export default {
             }
         },
         sendResets(scope) {
-            const count = scope === 'administrators' ? this.administrators.length : null;
+            const count = scope === 'administrators' ? this.administratorCount : null;
 
             const question = scope === 'administrators'
                 // translators: %s is the number of administrators

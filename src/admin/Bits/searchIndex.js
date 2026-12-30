@@ -1,3 +1,5 @@
+import {inScope} from './scope';
+
 /*
  * Everywhere in the app you can go, as one flat list for the search box.
  *
@@ -227,7 +229,7 @@ export const searchIndex = (vm) => {
         }
     ];
 
-    return entries.filter(entry => !entry.when || entry.when(vm.appVars));
+    return entries.filter(entry => inScope(entry.to.name, vm.appVars) && (!entry.when || entry.when(vm.appVars)));
 };
 
 /*

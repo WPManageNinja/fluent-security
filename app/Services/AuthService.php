@@ -6,6 +6,7 @@ use FluentAuth\App\Helpers\Arr;
 use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Hooks\Handlers\LoginSecurityHandler;
 use FluentAuth\App\Hooks\Handlers\TwoFaHandler;
+use FluentAuth\App\Modules\Network\NetworkMode;
 use FluentAuth\App\Services\TwoFa\AuthFactor;
 
 class AuthService
@@ -249,9 +250,56 @@ class AuthService
         return $user;
     }
 
+    /**
+     * The address the social providers send people back to.
+     *
+     * A network with one setup has one, on the main site: every address has to be entered at
+     * the provider, and GitHub takes a single one. The main site passes the visitor on.
+     *
+     * @return string
+     */
+    public static function getSocialCallbackUrl()
+    {
+        return Helper::isNetworkMode() ? NetworkMode::loginUrl(get_main_site_id()) : wp_login_url();
+    }
+
+    /**
+     * The site that started the sign-in a provider is answering, when it was not this one.
+     *
+     * It finishes the sign-in itself. It holds the cookie the state is checked against, and a
+     * new account becomes a member of the site that creates it.
+     *
+     * @param array $query the callback's own query
+     * @return string that site's login page with the answer on it, or ''
+     */
+    public static function getStartingSiteUrl($query)
+    {
+        $state = Arr::get($query, 'state');
+
+        if (!Helper::isNetworkMode() || !is_main_site() || !is_string($state)
+            || !preg_match('/^[A-Za-z0-9]{32}-([0-9]+)$/', $state, $match)) {
+            return '';
+        }
+
+        $site = get_site((int)$match[1]);
+
+        if (!$site || is_main_site($site->id)) {
+            return '';
+        }
+
+        $answer = array_filter(Arr::only($query, ['fs_auth', 'code', 'state', 'error']), 'is_string');
+
+        return add_query_arg(array_map('rawurlencode', $answer), NetworkMode::loginUrl($site->id));
+    }
+
     public static function setStateToken()
     {
         $state = wp_generate_password(32, false);
+
+        // Names the site for getStartingSiteUrl().
+        if (Helper::isNetworkMode()) {
+            $state .= '-' . get_current_blog_id();
+        }
 
         /*
          * HttpOnly: this is a CSRF token, no script has any reason to read it.
@@ -556,7 +604,7 @@ class AuthService
             return new \WP_Error('invalid_verification_code', __('That code does not match the one we emailed you. Please check and try again.', 'fluent-security'));
         }
 
-        if (strtotime($logHash->valid_till) < current_time('timestamp')) {
+        if (strtotime($logHash->valid_till) < Helper::currentTime('timestamp')) {
             return new \WP_Error('verification_code_expired', __('That code has expired. Please ask for a new one.', 'fluent-security'));
         }
 
@@ -565,10 +613,10 @@ class AuthService
         // Claimed in one statement before the code is compared, so parallel guesses each
         // spend an attempt - see TwoFaHandler for the same claim on login codes.
         $claimed = $wpdb->query($wpdb->prepare(
-            "UPDATE {$wpdb->prefix}fls_login_hashes
+            "UPDATE " . Helper::tablePrefix() . "fls_login_hashes
              SET used_count = used_count + 1, updated_at = %s
              WHERE id = %d AND status = 'issued' AND used_count < %d",
-            current_time('mysql'),
+            Helper::currentTime('mysql'),
             $logHash->id,
             5
         ));
@@ -587,7 +635,7 @@ class AuthService
 
         // One winner per code, or two parallel signups could both pass with it.
         $won = $wpdb->query($wpdb->prepare(
-            "UPDATE {$wpdb->prefix}fls_login_hashes SET status = 'used' WHERE id = %d AND status = 'issued'",
+            "UPDATE " . Helper::tablePrefix() . "fls_login_hashes SET status = 'used' WHERE id = %d AND status = 'issued'",
             $logHash->id
         ));
 

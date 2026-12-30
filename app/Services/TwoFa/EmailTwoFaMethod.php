@@ -105,7 +105,7 @@ class EmailTwoFaMethod extends BaseTwoFaMethod
 
         $roles = Helper::getSetting('email2fa_roles');
 
-        return (bool)array_intersect($roles, array_values($user->roles));
+        return (bool)array_intersect($roles, Helper::rolesOf($user));
     }
 
     /**
@@ -119,7 +119,7 @@ class EmailTwoFaMethod extends BaseTwoFaMethod
         return [
             'columns' => [
                 'two_fa_code_hash' => wp_hash_password(Helper::emailBoundSecret($code, $user->user_email)),
-                'valid_till'       => date('Y-m-d H:i:s', current_time('timestamp') + self::VALIDITY_MINUTES * 60)
+                'valid_till'       => date('Y-m-d H:i:s', Helper::currentTime('timestamp') + self::VALIDITY_MINUTES * 60)
             ],
             'secret'  => $code
         ];
@@ -272,7 +272,7 @@ class EmailTwoFaMethod extends BaseTwoFaMethod
         $count = flsDb()->table('fls_login_hashes')
             ->where('user_id', $user->ID)
             ->whereIn('use_type', [$this->getKey(), $this->getChallengeKey()])
-            ->where('created_at', '>', date('Y-m-d H:i:s', current_time('timestamp') - $minutes * 60))
+            ->where('created_at', '>', date('Y-m-d H:i:s', Helper::currentTime('timestamp') - $minutes * 60))
             ->count();
 
         return $count > $limit;

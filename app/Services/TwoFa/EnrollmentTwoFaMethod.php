@@ -3,6 +3,7 @@
 namespace FluentAuth\App\Services\TwoFa;
 
 use FluentAuth\App\Helpers\Arr;
+use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Hooks\Handlers\TwoFaHandler;
 use FluentAuth\App\Services\QrCode;
 use FluentAuth\App\Services\TwoFa\WebAuthn\Base64Url;
@@ -216,7 +217,7 @@ class EnrollmentTwoFaMethod extends BaseTwoFaMethod
 
         // The proof would be refused, so nothing is offered.
         $isExpired = $user && (
-            strtotime($row->created_at) < current_time('timestamp') - TwoFaHandler::PENDING_TIMEOUT
+            strtotime($row->created_at) < Helper::currentTime('timestamp') - TwoFaHandler::PENDING_TIMEOUT
             || !DeviceRequirement::isOwedBy($user)
         );
 

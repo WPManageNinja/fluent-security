@@ -2,6 +2,8 @@
 
 namespace FluentAuth\App\Services\TwoFa;
 
+use FluentAuth\App\Helpers\Helper;
+
 /**
  * Every second factor a user holds, in one table.
  *
@@ -67,7 +69,7 @@ class FactorStore
     {
         global $wpdb;
 
-        return $wpdb->prefix . 'fls_auth_factors';
+        return Helper::tablePrefix() . 'fls_auth_factors';
     }
 
     /**
@@ -377,8 +379,8 @@ class FactorStore
             'counter'    => 0,
             'label'      => '',
             'meta'       => null,
-            'created_at' => current_time('mysql'),
-            'updated_at' => current_time('mysql')
+            'created_at' => Helper::currentTime('mysql'),
+            'updated_at' => Helper::currentTime('mysql')
         ], $data);
 
         if (is_array($row['meta'])) {
@@ -474,7 +476,7 @@ class FactorStore
             }
         }
 
-        $changes['updated_at'] = current_time('mysql');
+        $changes['updated_at'] = Helper::currentTime('mysql');
 
         flsDb()->table('fls_auth_factors')->where('id', (int)$id)->update($changes);
     }
@@ -506,8 +508,8 @@ class FactorStore
                 "UPDATE $table SET `status` = %s, `last_used_at` = %s, `updated_at` = %s
                  WHERE `id` = %d AND `status` = %s",
                 $to,
-                current_time('mysql'),
-                current_time('mysql'),
+                Helper::currentTime('mysql'),
+                Helper::currentTime('mysql'),
                 (int)$id,
                 $from
             )
@@ -541,8 +543,8 @@ class FactorStore
                 "UPDATE $table SET `counter` = %d, `last_used_at` = %s, `updated_at` = %s
                  WHERE `id` = %d AND `counter` < %d",
                 (int)$counter,
-                current_time('mysql'),
-                current_time('mysql'),
+                Helper::currentTime('mysql'),
+                Helper::currentTime('mysql'),
                 (int)$id,
                 (int)$counter
             )
@@ -558,7 +560,7 @@ class FactorStore
      */
     public static function touch($id, $counter = null)
     {
-        $changes = ['last_used_at' => current_time('mysql')];
+        $changes = ['last_used_at' => Helper::currentTime('mysql')];
 
         if ($counter !== null) {
             $changes['counter'] = (int)$counter;

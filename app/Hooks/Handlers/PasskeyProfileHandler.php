@@ -3,6 +3,7 @@
 namespace FluentAuth\App\Hooks\Handlers;
 
 use FluentAuth\App\Helpers\Arr;
+use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Services\TwoFa\FactorStore;
 use FluentAuth\App\Services\TwoFa\PasskeyTwoFaMethod;
 use FluentAuth\App\Services\TwoFa\RecoveryCodes;
@@ -219,6 +220,11 @@ class PasskeyProfileHandler
      */
     public function purgeForUser($userId)
     {
+        // On a network this also fires when somebody only leaves one site.
+        if (!Helper::isAccountGone($userId)) {
+            return;
+        }
+
         PasskeyStore::deleteAllForUser($userId);
         FactorStore::deleteForUser($userId);
     }

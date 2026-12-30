@@ -112,9 +112,18 @@ class TotpTwoFaMethod extends BaseTwoFaMethod
             return false;
         }
 
-        $roles = Helper::getSetting('totp_2fa_roles');
+        return (bool)self::getAllowedRoles();
+    }
 
-        return is_array($roles) && (bool)$roles;
+    /**
+     * The roles that may set one up: those picked for it, and those that must hold a second
+     * factor, because requiring one grants the app - see isAllowedForUser().
+     *
+     * @return string[]
+     */
+    public static function getAllowedRoles()
+    {
+        return array_filter(array_merge((array)Helper::getSetting('totp_2fa_roles'), DeviceRequirement::getRequiredRoles()));
     }
 
     public static function isAllowedForUser($user)
@@ -172,7 +181,7 @@ class TotpTwoFaMethod extends BaseTwoFaMethod
             return false;
         }
 
-        return (bool)array_intersect($roles, array_values($user->roles));
+        return (bool)array_intersect($roles, Helper::rolesOf($user));
     }
 
     /**
@@ -198,7 +207,7 @@ class TotpTwoFaMethod extends BaseTwoFaMethod
             return false;
         }
 
-        return (bool)array_intersect($roles, array_values($user->roles));
+        return (bool)array_intersect($roles, Helper::rolesOf($user));
     }
 
     /**
@@ -568,7 +577,7 @@ class TotpTwoFaMethod extends BaseTwoFaMethod
          */
         self::pendingRows($userId)->where('identifier', $key)->delete();
         self::pendingRows($userId)
-            ->where('created_at', '<', date('Y-m-d H:i:s', current_time('timestamp') - DAY_IN_SECONDS))
+            ->where('created_at', '<', date('Y-m-d H:i:s', Helper::currentTime('timestamp') - DAY_IN_SECONDS))
             ->delete();
 
         $stored = FactorStore::insert([

@@ -160,6 +160,6 @@ class GoogleAuthService
             return FLUENT_AUTH_SOCIAL_REDIRECT_URL;
         }
 
-        return wp_login_url();
+        return AuthService::getSocialCallbackUrl();
     }
 }

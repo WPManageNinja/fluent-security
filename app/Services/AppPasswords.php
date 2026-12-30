@@ -55,11 +55,11 @@ class AppPasswords
          *
          * The meta is network-wide on multisite, so there the list is this site's members:
          * joined on the site's own capabilities key, in the query, so other sites' users
-         * never take a place under the cap.
+         * never take a place under the cap. A network with one setup lists everybody.
          */
         $join = '';
         $joinArgs = [];
-        if (is_multisite()) {
+        if (is_multisite() && !Helper::isNetworkMode()) {
             $join = "INNER JOIN {$wpdb->usermeta} AS member ON member.user_id = pw.user_id AND member.meta_key = %s";
             $joinArgs[] = $wpdb->get_blog_prefix() . 'capabilities';
         }
@@ -199,12 +199,16 @@ class AppPasswords
         $created = (int)($item['created'] ?? 0);
         $lastUsed = (int)($item['last_used'] ?? 0);
         $cutoff = time() - self::UNUSED_DAYS * DAY_IN_SECONDS;
+        $names = wp_roles()->get_names();
 
         return [
             'user_id'      => $user->ID,
             'display_name' => $user->display_name,
             'user_login'   => $user->user_login,
-            'roles'        => array_values(array_map('translate_user_role', array_intersect_key(wp_roles()->get_names(), array_flip((array)$user->roles)))),
+            // A role only another site of the network has carries no name here.
+            'roles'        => array_map(function ($role) use ($names) {
+                return isset($names[$role]) ? translate_user_role($names[$role]) : $role;
+            }, Helper::rolesOf($user)),
             'profile_url'  => get_edit_user_link($user->ID),
             'uuid'         => $item['uuid'],
             'name'         => $item['name'],
@@ -229,8 +233,8 @@ class AppPasswords
             'media'       => 'app_password_revoked',
             /* translators: 1: the application password's name, 2: the user's login name */
             'description' => sprintf(__('Revoked the application password "%1$s" of %2$s.', 'fluent-security'), $item['name'], $user->user_login),
-            'created_at'  => current_time('mysql'),
-            'updated_at'  => current_time('mysql')
+            'created_at'  => Helper::currentTime('mysql'),
+            'updated_at'  => Helper::currentTime('mysql')
         ];
 
         if ($actor->ID) {

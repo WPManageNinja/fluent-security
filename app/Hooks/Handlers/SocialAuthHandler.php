@@ -30,6 +30,14 @@ class SocialAuthHandler
 
     public function maybeSocialAuth()
     {
+        $startingSite = AuthService::getStartingSiteUrl(wp_unslash($_GET));
+
+        if ($startingSite) {
+            // Another site of this network, which can have a domain of its own.
+            wp_redirect($startingSite); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
+            exit();
+        }
+
         $provider = false;
         if (!empty($_GET['fs_auth'])) {
             $provider = sanitize_text_field($_GET['fs_auth']);

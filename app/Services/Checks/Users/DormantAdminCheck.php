@@ -2,6 +2,7 @@
 
 namespace FluentAuth\App\Services\Checks\Users;
 
+use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Services\Checks\Check;
 use FluentAuth\App\Services\Checks\Dismissals;
 use FluentAuth\App\Services\Checks\Finding;
@@ -84,7 +85,7 @@ class DormantAdminCheck extends Check
             ]),
             'action'   => 'navigate',
             'label'    => __('Open users', 'fluent-security'),
-            'url'      => admin_url('users.php?role=administrator'),
+            'url'      => Helper::usersUrl('?role=administrator'),
             'dismiss'  => 'ignore',
             'scored'   => false
         ])];
@@ -150,7 +151,7 @@ class DormantAdminCheck extends Check
 
         $dormant = [];
 
-        foreach (get_users(['role' => 'administrator', 'number' => 100]) as $user) {
+        foreach (get_users(Helper::userArgs(['role' => 'administrator', 'number' => 100])) as $user) {
             /*
              * The account itself has to predate the window too. Somebody added last week has
              * obviously not signed in for a year, and saying so would be nonsense.

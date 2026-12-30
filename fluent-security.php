@@ -37,6 +37,7 @@ class FluentAuthPlugin
 
         $plugin_file = plugin_basename(__FILE__);
         add_filter("plugin_action_links_{$plugin_file}", [$this, 'addContextLinks'], 10, 1);
+        add_filter("network_admin_plugin_action_links_{$plugin_file}", [$this, 'addContextLinks'], 10, 1);
     }
 
     public function activatePlugin($siteWide = false)
@@ -87,15 +88,20 @@ class FluentAuthPlugin
 
     public function addContextLinks($actions)
     {
+        // Network Admin has no FluentAuth screen while every site has its own setup.
+        if (is_network_admin() && !\FluentAuth\App\Helpers\Helper::isNetworkMode()) {
+            return $actions;
+        }
+
         $actions['settings'] = sprintf(
             '<a href="%s">%s</a>',
-            esc_url(admin_url('admin.php?page=fluent-auth#/settings')),
+            esc_url(\FluentAuth\App\Helpers\Helper::appUrl('/settings')),
             esc_html__('Settings', 'fluent-security')
         );
 
         $actions['dashboard_page'] = sprintf(
             '<a href="%s">%s</a>',
-            esc_url(admin_url('admin.php?page=fluent-auth#/')),
+            esc_url(\FluentAuth\App\Helpers\Helper::appUrl()),
             esc_html__('Dashboard', 'fluent-security')
         );
 

@@ -22,6 +22,7 @@ class AdminMenuHandler
     public function register()
     {
         add_action('admin_menu', array($this, 'addMenu'));
+        add_action('network_admin_menu', array($this, 'addMenu'));
         add_action('admin_head', array($this, 'printThemeClass'));
     }
 
@@ -65,8 +66,10 @@ class AdminMenuHandler
 
     public function addMenu()
     {
-        $permission = Helper::getAppPermission();
-        if (!$permission) {
+        $scope = Helper::adminScope();
+        $permission = $scope === 'site' ? Helper::getSitePermission() : Helper::getAppPermission();
+
+        if (!$scope || !$permission) {
             return;
         }
 
@@ -93,6 +96,12 @@ class AdminMenuHandler
          * still there, in the Settings sidebar, which is the one place a setting is looked
          * for; routes.js keeps the old paths alive as redirects for anything bookmarked.
          */
+        if ($scope === 'site') {
+            $this->addSiteSubmenu($permission);
+
+            return;
+        }
+
         add_submenu_page(
             'fluent-auth',
             __('Dashboard', 'fluent-security'),
@@ -134,17 +143,40 @@ class AdminMenuHandler
         );
     }
 
+    /**
+     * The menu of a site whose network shares one setup: only what the site keeps.
+     *
+     * @param string $permission
+     * @return void
+     */
+    private function addSiteSubmenu($permission)
+    {
+        $screens = [
+            'fluent-auth'                     => __('Login & Signup Forms', 'fluent-security'),
+            'fluent-auth#/login-page-design'  => __('Login Page Design', 'fluent-security'),
+            'fluent-auth#/settings/redirects' => __('Login Redirects', 'fluent-security')
+        ];
+
+        foreach ($screens as $slug => $title) {
+            add_submenu_page('fluent-auth', $title, $title, $permission, $slug, [$this, 'render']);
+        }
+    }
+
     public function render()
     {
-        if (!wp_next_scheduled('fluent_auth_daily_tasks')) {
-            wp_schedule_event(time(), 'daily', 'fluent_auth_daily_tasks');
-        }
+        $scope = Helper::adminScope();
 
-        if (!wp_next_scheduled('fluent_auth_hourly_tasks')) {
-            wp_schedule_event(time(), 'hourly', 'fluent_auth_hourly_tasks');
-        }
+        if (Helper::ownsSharedData()) {
+            if (!wp_next_scheduled('fluent_auth_daily_tasks')) {
+                wp_schedule_event(time(), 'daily', 'fluent_auth_daily_tasks');
+            }
 
-        \FluentAuth\App\Helpers\Activator::maybeWidenIpColumn();
+            if (!wp_next_scheduled('fluent_auth_hourly_tasks')) {
+                wp_schedule_event(time(), 'hourly', 'fluent_auth_hourly_tasks');
+            }
+
+            \FluentAuth\App\Helpers\Activator::maybeWidenIpColumn();
+        }
 
         add_filter('admin_footer_text', function ($content) {
             return 'Thank you for using <a rel="noopener"  target="_blank" href="https://fluentauth.com">FluentAuth</a> | Write a <a target="_blank" rel="noopener" href="https://wordpress.org/support/plugin/fluent-security/reviews/">review for FluentAuth</a>';
@@ -170,8 +202,10 @@ class AdminMenuHandler
             $fullName = $currentUser->display_name;
         }
 
-        wp_localize_script('fluent_auth_app', 'fluentAuthAdmin', apply_filters('fluent_security/app_vars', [
+        $vars = [
             'slug'            => 'fluent-security',
+            // Which screens this page has - see Bits/scope.js.
+            'scope'           => $scope,
             'nonce'           => wp_create_nonce('fluent-security'),
             'rest'            => [
                 'base_url'  => esc_url_raw(rest_url()),
@@ -241,7 +275,7 @@ class AdminMenuHandler
                  * Roles rather than a precomputed "will this lock me out", because the
                  * answer depends on values the reader has not saved yet.
                  */
-                'roles'      => array_values($currentUser->roles),
+                'roles'      => Helper::rolesOf($currentUser),
                 /*
                  * Whether they already hold a passkey or an authenticator app, so someone
                  * who is protected is not warned about a requirement they already meet.
@@ -276,9 +310,33 @@ class AdminMenuHandler
             'suggestedColors' => ['#000000', '#abb8c3', '#ffffff', '#f78da7', '#ff6900', '#fcb900', '#7bdcb5', '#00d084', '#8ed1fc', '#0693e3', '#9b51e0'],
             'has_fluent_smtp' => defined('FLUENTMAIL_PLUGIN_FILE'),
             'fluent_smtp_url' => defined('FLUENTMAIL_PLUGIN_FILE') ? admin_url('options-general.php?page=fluent-mail#/') : '',
-        ]));
+        ];
+
+        if ($scope === 'site') {
+            $vars = self::siteVars($vars);
+        }
+
+        wp_localize_script('fluent_auth_app', 'fluentAuthAdmin', apply_filters('fluent_security/app_vars', $vars));
 
         echo '<div id="fluent_auth_app"><h3 style="text-align: center; margin-top: 100px;">Loading Settings..</h3></div>';
+    }
+
+    /**
+     * What a site administrator's page may carry. A list of what is let through, because the
+     * rest describes the security of the whole network.
+     *
+     * @param array $vars
+     * @return array
+     */
+    private static function siteVars($vars)
+    {
+        $vars = array_intersect_key($vars, array_flip([
+            'slug', 'scope', 'nonce', 'rest', 'asset_url', 'site_url', 'can_manage_network', 'i18n', 'suggestedColors'
+        ]));
+
+        $vars['network_url'] = current_user_can('manage_network_options') ? Helper::appUrl('/settings') : '';
+
+        return $vars;
     }
 
     /**

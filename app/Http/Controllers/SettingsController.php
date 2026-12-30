@@ -289,7 +289,7 @@ class SettingsController
 
         return [
             'settings'          => $settings,
-            'roles'             => Helper::getUserRoles(true),
+            'roles'             => Helper::getUserRoles(true, true),
             'user_capabilities' => Helper::getWpPermissions(true),
             'destinations'      => self::getRedirectDestinations(),
             'invalid_redirects' => self::getInvalidRedirects($settings)

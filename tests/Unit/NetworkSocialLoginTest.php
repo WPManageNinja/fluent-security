@@ -1,0 +1,166 @@
+<?php
+
+namespace FluentAuth\Tests\Unit;
+
+use FluentAuth\App\Hooks\Handlers\SocialAuthHandler;
+use FluentAuth\App\Modules\Network\NetworkMode;
+use FluentAuth\App\Services\AuthService;
+use FluentAuth\App\Services\FacebookAuthService;
+use FluentAuth\App\Services\GithubAuthService;
+use FluentAuth\App\Services\GoogleAuthService;
+use FluentAuth\App\Services\LinkedInAuthService;
+
+/**
+ * One callback address for a network with one setup, and a sign-in that still finishes on
+ * the site where it started.
+ */
+class NetworkSocialLoginTest extends BaseTestCase
+{
+    use SwitchesNetworkMode;
+
+    /** @var int */
+    private $shop;
+
+    /** @var int a site with a domain of its own */
+    private $members;
+
+    public function setUp(): void
+    {
+        parent::setUp();
+        $this->requireMultisite();
+
+        $this->shop = self::factory()->blog->create(['path' => '/shop/']);
+        $this->members = self::factory()->blog->create(['domain' => 'members.test', 'path' => '/']);
+    }
+
+    public function tearDown(): void
+    {
+        if (is_multisite()) {
+            while (ms_is_switched()) {
+                restore_current_blog();
+            }
+
+            NetworkMode::reset();
+        }
+
+        unset($_COOKIE['fs_auth_state']);
+        $_GET = [];
+
+        parent::tearDown();
+    }
+
+    public function test_every_site_sends_the_provider_the_address_the_panel_shows()
+    {
+        $shown = $this->callbacks();
+        $this->assertNotSame($shown, $this->callbacks($this->shop), 'Each site has its own while the mode is off.');
+
+        $this->switchOn();
+
+        $this->assertSame($shown, $this->callbacks());
+        $this->assertSame($shown, $this->callbacks($this->shop));
+        $this->assertSame($shown, $this->callbacks($this->members));
+    }
+
+    public function test_the_answer_goes_back_to_the_site_that_asked()
+    {
+        $this->switchOn();
+
+        foreach ([$this->shop, $this->members] as $site) {
+            switch_to_blog($site);
+            $state = AuthService::setStateToken();
+            $login = wp_login_url();
+            restore_current_blog();
+
+            $url = AuthService::getStartingSiteUrl([
+                'fs_auth'     => 'github',
+                'code'        => '4/a+b=c&d',
+                'state'       => $state,
+                'redirect_to' => 'https://elsewhere.example/'
+            ]);
+
+            $this->assertStringStartsWith($login . '?', $url);
+            wp_parse_str(wp_parse_url($url, PHP_URL_QUERY), $query);
+            $this->assertSame(['fs_auth' => 'github', 'code' => '4/a+b=c&d', 'state' => $state], $query);
+
+            switch_to_blog($site);
+            $this->assertSame('', AuthService::getStartingSiteUrl($query), 'That site finishes it, and sends nobody on.');
+            $this->assertTrue(AuthService::verifyStateToken($query['state']));
+            restore_current_blog();
+        }
+    }
+
+    public function test_somebody_who_cancels_goes_back_too()
+    {
+        $this->switchOn();
+        switch_to_blog($this->shop);
+        $state = AuthService::setStateToken();
+        $login = wp_login_url();
+        restore_current_blog();
+
+        $_GET = ['error' => 'access_denied', 'state' => $state];
+        $this->assertSame($login . '?state=' . $state . '&error=access_denied', $this->redirectOf(new SocialAuthHandler()));
+    }
+
+    public function test_a_sign_in_that_started_on_the_main_site_stays_there()
+    {
+        $this->switchOn();
+
+        $this->assertSame('', AuthService::getStartingSiteUrl(['code' => 'x', 'state' => AuthService::setStateToken()]));
+    }
+
+    public function test_a_state_that_names_no_other_site_sends_nobody_anywhere()
+    {
+        $this->switchOn();
+        $token = str_repeat('a', 32);
+
+        foreach ([$token . '-999999', $token . '-' . get_main_site_id(), $token . '-', 'short-' . $this->shop, $token . '-' . $this->shop . 'x', [$token], null] as $state) {
+            $this->assertSame('', AuthService::getStartingSiteUrl(['code' => 'x', 'state' => $state]));
+        }
+    }
+
+    public function test_nothing_is_passed_on_while_the_mode_is_off()
+    {
+        switch_to_blog($this->shop);
+        $this->assertMatchesRegularExpression('/^[A-Za-z0-9]{32}$/', AuthService::setStateToken());
+        restore_current_blog();
+
+        $this->assertSame('', AuthService::getStartingSiteUrl(['code' => 'x', 'state' => str_repeat('a', 32) . '-' . $this->shop]));
+    }
+
+    /** @return string[] */
+    private function callbacks($site = 0)
+    {
+        switch_to_blog($site ?: get_main_site_id());
+
+        $urls = [
+            GoogleAuthService::getAppRedirect(),
+            GoogleAuthService::getAuthConfirmParams('x')['redirect_uri'],
+            GithubAuthService::getAppRedirect(),
+            FacebookAuthService::getAppRedirect(),
+            LinkedInAuthService::getAppRedirect()
+        ];
+
+        restore_current_blog();
+
+        return $urls;
+    }
+
+    /** @return string */
+    private function redirectOf(SocialAuthHandler $handler)
+    {
+        $trap = function ($location) {
+            throw new \RuntimeException($location);
+        };
+        add_filter('wp_redirect', $trap);
+
+        try {
+            $handler->maybeSocialAuth();
+        } catch (\RuntimeException $e) {
+            return $e->getMessage();
+        } finally {
+            remove_filter('wp_redirect', $trap);
+        }
+
+        return '';
+    }
+}

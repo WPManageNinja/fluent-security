@@ -104,7 +104,7 @@ class FacebookAuthService
 
     public static function getAppRedirect()
     {
-        return add_query_arg(['fs_auth' => 'facebook'], wp_login_url());
+        return add_query_arg(['fs_auth' => 'facebook'], AuthService::getSocialCallbackUrl());
     }
 
 }

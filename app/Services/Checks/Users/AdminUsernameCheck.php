@@ -2,6 +2,7 @@
 
 namespace FluentAuth\App\Services\Checks\Users;
 
+use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Services\Checks\Check;
 use FluentAuth\App\Services\Checks\Dismissals;
 use FluentAuth\App\Services\Checks\Finding;
@@ -69,7 +70,7 @@ class AdminUsernameCheck extends Check
             ]),
             'action'   => 'navigate',
             'label'    => __('Open users', 'fluent-security'),
-            'url'      => admin_url('users.php?role=administrator'),
+            'url'      => Helper::usersUrl('?role=administrator'),
             'dismiss'  => 'ignore',
             'scored'   => false
         ])];
@@ -114,7 +115,7 @@ class AdminUsernameCheck extends Check
 
         $found = [];
 
-        foreach (get_users(['role' => 'administrator', 'number' => 100]) as $user) {
+        foreach (get_users(Helper::userArgs(['role' => 'administrator', 'login__in' => $names])) as $user) {
             if (in_array(strtolower($user->user_login), $names, true)) {
                 $found[] = $user->user_login;
             }

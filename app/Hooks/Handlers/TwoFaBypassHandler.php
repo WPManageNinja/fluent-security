@@ -53,8 +53,8 @@ class TwoFaBypassHandler
             'status'     => 'login',
             'media'      => 'two_fa_bypassed',
             'description' => __('Signed in without a second factor, allowed by the constant in wp-config.php.', 'fluent-security'),
-            'created_at' => current_time('mysql'),
-            'updated_at' => current_time('mysql')
+            'created_at' => Helper::currentTime('mysql'),
+            'updated_at' => Helper::currentTime('mysql')
         ]);
 
         do_action('fluent_auth/two_fa_bypass_used', $user);

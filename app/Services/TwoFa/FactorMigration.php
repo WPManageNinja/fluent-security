@@ -3,6 +3,7 @@
 namespace FluentAuth\App\Services\TwoFa;
 
 use FluentAuth\App\Helpers\Arr;
+use FluentAuth\App\Helpers\Helper;
 
 /**
  * Moves authenticator app enrollments out of user meta and into the factor table.
@@ -153,7 +154,7 @@ class FactorMigration
                 'secret'     => $secret,
                 'counter'    => (int)Arr::get($data, 'last_counter', 0),
                 'label'      => __('Authenticator app', 'fluent-security'),
-                'created_at' => Arr::get($data, 'activated_at') ? $data['activated_at'] : current_time('mysql')
+                'created_at' => Arr::get($data, 'activated_at') ? $data['activated_at'] : Helper::currentTime('mysql')
             ]);
 
             if (is_wp_error($stored)) {
