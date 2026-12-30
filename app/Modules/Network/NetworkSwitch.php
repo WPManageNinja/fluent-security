@@ -103,6 +103,14 @@ class NetworkSwitch
     }
 
     /**
+     * @return bool
+     */
+    public static function hasSeveralDomains()
+    {
+        return count(array_unique(wp_list_pluck(get_sites(['number' => 0, 'network_id' => get_current_network_id()]), 'domain'))) > 1;
+    }
+
+    /**
      * The network follows the main site here, and a secret one site encrypts must not end up
      * in the clear. The key is in wp-config.php, so the main site can use it too.
      *

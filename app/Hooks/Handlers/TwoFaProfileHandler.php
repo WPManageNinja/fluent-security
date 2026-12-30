@@ -404,6 +404,11 @@ class TwoFaProfileHandler
                                 $bits[] = __('Synced across devices', 'fluent-security');
                             }
 
+                            if (!RelyingParty::worksHere($credential->rp_id)) {
+                                /* translators: %s: a domain name, such as example.com */
+                                $bits[] = sprintf(__('Only works on %s', 'fluent-security'), $credential->rp_id);
+                            }
+
                             echo esc_html(implode(' · ', $bits));
                             ?>
                         </span>

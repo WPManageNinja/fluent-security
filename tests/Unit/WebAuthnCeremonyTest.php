@@ -600,6 +600,7 @@ class WebAuthnCeremonyTest extends BaseTestCase
             'id'            => 1,
             'user_id'       => $user->ID,
             'credential_id' => $verified['credential_id'],
+            'rp_id'         => 'example.org',
             'public_key'    => $verified['public_key'],
             'algorithm'     => $verified['algorithm'],
             'sign_count'    => 0,

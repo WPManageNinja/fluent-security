@@ -2,6 +2,8 @@
 
 namespace FluentAuth\App\Services\TwoFa\WebAuthn;
 
+use FluentAuth\App\Helpers\Helper;
+
 /**
  * Who this site says it is, in the two spellings WebAuthn needs.
  *
@@ -24,14 +26,53 @@ class RelyingParty
      * widening this is a decision a site should have to make on purpose - on a
      * multisite or a site that moves users between subdomains, through the filter.
      *
+     * A network with one setup has made it: a site below the main site's domain uses that
+     * domain, so one passkey opens them all. A site with a domain of its own cannot.
+     *
      * @return string
      */
     public static function getId()
     {
-        $host = wp_parse_url(home_url(), PHP_URL_HOST);
-        $host = is_string($host) ? strtolower($host) : '';
+        $host = self::hostOf(home_url());
+
+        if (Helper::isNetworkMode()) {
+            $mainHost = self::hostOf(get_home_url(get_main_site_id()));
+            $host = self::covers($mainHost, $host) ? $mainHost : $host;
+        }
 
         return (string)apply_filters('fluent_auth/webauthn_rp_id', $host);
+    }
+
+    /**
+     * Whether a browser can use a passkey of this domain here.
+     *
+     * @param $id string
+     * @return bool
+     */
+    public static function worksHere($id)
+    {
+        return !Helper::isNetworkMode() || (self::isSupported() && self::covers($id, self::hostOf(home_url())));
+    }
+
+    /**
+     * @param $id string
+     * @param $host string
+     * @return bool
+     */
+    private static function covers($id, $host)
+    {
+        return $id !== '' && ($host === $id || substr($host, -strlen($id) - 1) === '.' . $id);
+    }
+
+    /**
+     * @param $url string
+     * @return string
+     */
+    private static function hostOf($url)
+    {
+        $host = wp_parse_url($url, PHP_URL_HOST);
+
+        return is_string($host) ? strtolower($host) : '';
     }
 
     /**
@@ -45,11 +86,12 @@ class RelyingParty
     /**
      * sha256 of the relying party id, which is what authenticator data carries.
      *
+     * @param $id string|null this site's when null
      * @return string
      */
-    public static function getIdHash()
+    public static function getIdHash($id = null)
     {
-        return hash('sha256', self::getId(), true);
+        return hash('sha256', $id === null ? self::getId() : $id, true);
     }
 
     /**

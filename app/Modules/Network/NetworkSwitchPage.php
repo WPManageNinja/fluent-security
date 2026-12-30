@@ -84,6 +84,9 @@ class NetworkSwitchPage
                     </li>
                     <li><?php esc_html_e('Only network admins can change login security. Site admins keep the login forms, the login page design and the login redirects of their site.', 'fluent-security'); ?></li>
                     <li><?php esc_html_e('Passkeys, authenticator apps and recovery codes from every site are kept.', 'fluent-security'); ?></li>
+                    <?php if (NetworkSwitch::hasSeveralDomains()) : ?>
+                        <li><?php esc_html_e('A passkey made on a site with its own domain or subdomain keeps working as the second step on that site only. On the other sites, its owner is asked for an authenticator app or a recovery code.', 'fluent-security'); ?></li>
+                    <?php endif; ?>
                     <?php if ($severalApps) : ?>
                         <li>
                             <strong>

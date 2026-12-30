@@ -2,6 +2,7 @@
 
 namespace FluentAuth\App\Services\TwoFa\WebAuthn;
 
+use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Services\TwoFa\FactorStore;
 
 /**
@@ -36,6 +37,35 @@ class PasskeyStore
             [self::class, 'hydrate'],
             FactorStore::forUser($user, FactorStore::TYPE_PASSKEY)
         );
+    }
+
+    /**
+     * The passkeys to ask for on this site.
+     *
+     * On a network some can belong to another site's domain, and a browser asks for one
+     * domain at a time. So where passkeys of two domains would work, these are the ones of
+     * the domain new passkeys get.
+     *
+     * @param $user \WP_User|int
+     * @return array
+     */
+    public static function getUsable($user)
+    {
+        $byDomain = [];
+
+        foreach (self::getForUser($user) as $credential) {
+            if (RelyingParty::worksHere($credential->rp_id)) {
+                $byDomain[$credential->rp_id][] = $credential;
+            }
+        }
+
+        $id = RelyingParty::getId();
+
+        if (isset($byDomain[$id])) {
+            return $byDomain[$id];
+        }
+
+        return $byDomain ? reset($byDomain) : [];
     }
 
     /**
@@ -121,6 +151,10 @@ class PasskeyStore
 
         if ($identifier !== $credentialId) {
             $meta['credential_id'] = $credentialId;
+        }
+
+        if (Helper::isNetworkMode()) {
+            $meta['rp_id'] = RelyingParty::getId();
         }
 
         $id = FactorStore::insert([
@@ -238,6 +272,7 @@ class PasskeyStore
             'transports'      => isset($meta['transports']) && is_array($meta['transports']) ? $meta['transports'] : [],
             'aaguid'          => isset($meta['aaguid']) ? (string)$meta['aaguid'] : '',
             'backup_eligible' => !empty($meta['backup_eligible']),
+            'rp_id'           => !empty($meta['rp_id']) ? (string)$meta['rp_id'] : RelyingParty::getId(),
             'label'           => (string)$row->label,
             'last_used_at'    => $row->last_used_at,
             'created_at'      => $row->created_at
