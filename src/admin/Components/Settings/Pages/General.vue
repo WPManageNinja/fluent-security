@@ -4,6 +4,7 @@ import SettingsHeader from '../_SettingsHeader.vue';
 import SettingsCard from '../_SettingsCard.vue';
 
 import CoreSecuritySection from '../Sections/_CoreSecurity.vue';
+import AppPasswordsSection from '../Sections/_AppPasswords.vue';
 import LoginSecuritySection from '../Sections/_LoginSecurity.vue';
 import SessionsSection from '../Sections/_Sessions.vue';
 import MagicLoginSection from '../Sections/_MagicLogin.vue';
@@ -28,6 +29,7 @@ export default {
         SettingsHeader,
         SettingsCard,
         CoreSecuritySection,
+        AppPasswordsSection,
         LoginSecuritySection,
         SessionsSection,
         MagicLoginSection,
@@ -80,6 +82,16 @@ export default {
                 <SettingsCard id="core" :title="$t('Core Security')"
                                  :description="$t('Things WordPress allows out of the box that most sites never use.')">
                     <CoreSecuritySection :settings="settings"/>
+                </SettingsCard>
+
+                <SettingsCard id="app_passwords" :title="$t('Application Passwords')"
+                                 :description="$t('How outside apps and services connect to your site.')">
+                    <template v-if="appVars.can_list_users" #actions>
+                        <!-- A new tab, because leaving this page drops what has not been saved. -->
+                        <router-link :to="{name: 'settings_app_passwords'}" target="_blank">{{ $t('See all passwords') }} &rarr;</router-link>
+                    </template>
+                    <AppPasswordsSection :settings="settings" :user_roles="user_roles"
+                                         :app_password_counts="app_password_counts"/>
                 </SettingsCard>
 
                 <SettingsCard id="login_security" :title="$t('Login Security')"

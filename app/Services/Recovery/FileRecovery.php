@@ -365,7 +365,7 @@ class FileRecovery
 
         $extras = [];
 
-        foreach ($checker->getActiveModifiedFiles(false) as $file => $data) {
+        foreach ($checker->getActiveModifiedFiles(false, true) as $file => $data) {
             if (Arr::get($data, 'status') === 'new' && self::isInsideCoreDirectory($file)) {
                 $extras[ABSPATH . $file] = $file;
             }
@@ -489,7 +489,7 @@ class FileRecovery
         }
 
         /* Checked again now rather than trusting a scan from last night. */
-        $result = (new ExtensionChecker())->scan($target);
+        $result = (new ExtensionChecker())->scan($target, true);
 
         $package = self::packageUrl($target, $result);
 
@@ -540,7 +540,7 @@ class FileRecovery
         $remaining = 0;
 
         if ($fresh) {
-            $stored = IntegrityHelper::storeExtensionResult((new ExtensionChecker())->scan($fresh));
+            $stored = IntegrityHelper::storeExtensionResult((new ExtensionChecker())->scan($fresh), true);
             $remaining = count((array)Arr::get($stored, 'files', [])) + (int)Arr::get($stored, 'truncated', 0);
         }
 

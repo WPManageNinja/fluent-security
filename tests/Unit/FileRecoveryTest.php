@@ -21,14 +21,16 @@ class StubCoreChecker extends CheckerService
         $this->ignoreLists = IntegrityHelper::getIgnoreLists();
     }
 
-    public function getModifiedFiles()
+    public function getModifiedFiles($withHarmless = false)
     {
         return $this->answer;
     }
 
-    public function getActiveModifiedFiles($grouped = false)
+    public function getActiveModifiedFiles($grouped = false, $withHarmless = false)
     {
-        return $this->answer;
+        return $withHarmless ? $this->answer : array_filter($this->answer, function ($finding) {
+            return empty($finding['harmless']);
+        });
     }
 
     public function getModifiedFolders($isActive = false)
@@ -312,10 +314,12 @@ class FileRecoveryTest extends BaseTestCase
         TestableFileRecovery::$offer = (object)['response' => 'latest', 'current' => '6.9.4'];
 
         $planted = $this->plant(ABSPATH . 'wp-includes/fls-test-planted.php', '<?php // planted');
+        $harmless = $this->plant(ABSPATH . 'wp-includes/fls-test-extra.css', 'a{}');
         $rootExtra = $this->plant(ABSPATH . 'fls-test-verification.html', 'google-site-verification');
 
         $findings = [
             'wp-includes/fls-test-planted.php' => ['status' => 'new'],
+            'wp-includes/fls-test-extra.css'   => ['status' => 'new', 'harmless' => true],
             'fls-test-verification.html'       => ['status' => 'new'],
             'wp-includes/version.php'          => ['status' => 'modified']
         ];
@@ -329,8 +333,9 @@ class FileRecoveryTest extends BaseTestCase
         $result = TestableFileRecovery::reinstallCore();
 
         $this->assertIsArray($result, is_wp_error($result) ? $result->get_error_message() : '');
-        $this->assertSame(['wp-includes/fls-test-planted.php'], $result['quarantined']);
+        $this->assertSame(['wp-includes/fls-test-planted.php', 'wp-includes/fls-test-extra.css'], $result['quarantined']);
         $this->assertSame([], $result['failed']);
+        $this->assertFileDoesNotExist($harmless, 'Left out of the report, but still moved');
 
         $this->assertFileDoesNotExist($planted, 'The planted file is out of wp-includes');
         $this->assertFileExists($rootExtra, 'A file at the root is left for a person to judge');
@@ -341,7 +346,7 @@ class FileRecoveryTest extends BaseTestCase
         $this->assertSame('<?php // planted', file_get_contents($moved));
 
         $manifest = json_decode(file_get_contents(dirname(dirname($moved)) . '/manifest.json'), true);
-        $this->assertSame(['wp-includes/fls-test-planted.php'], $manifest['files']);
+        $this->assertSame(['wp-includes/fls-test-planted.php', 'wp-includes/fls-test-extra.css'], $manifest['files']);
         $this->assertArrayNotHasKey('by', $manifest, 'nginx can serve this file, so it names nobody');
 
         // nginx ignores the .htaccess, so the folder name must not be guessable from the time.
@@ -353,7 +358,7 @@ class FileRecoveryTest extends BaseTestCase
         /* The picture sent back is the one after the reinstall, and it is stored. */
         $this->assertSame(1, $result['remaining']);
         $this->assertSame(1, $result['files']['core']['files']);
-        $this->assertSame(1, $result['files']['quarantine']['files']);
+        $this->assertSame(2, $result['files']['quarantine']['files']);
         $this->assertArrayHasKey('fls-test-verification.html', IntegrityHelper::getCoreResults()['files']);
 
         $history = RecoveryService::history();
@@ -478,6 +483,7 @@ class FileRecoveryTest extends BaseTestCase
         $dir = $this->makePlugin('fls-demo', [
             'fls-demo.php' => $this->header('Demo') . '// edited',
             'lib.php'      => '<?php // lib',
+            'custom.css'   => 'a{}',
             'shell.php'    => '<?php // planted'
         ]);
         $this->manifest = [
@@ -492,9 +498,10 @@ class FileRecoveryTest extends BaseTestCase
         $this->assertSame([['plugin', 'https://downloads.wordpress.org/plugin/fls-demo.1.0.0.zip']], TestableFileRecovery::$installed);
 
         /* The extra was moved before the upgrader was asked to clear the folder. */
-        $this->assertSame(['wp-content/plugins/fls-demo/shell.php'], $result['quarantined']);
+        $this->assertSame(['wp-content/plugins/fls-demo/custom.css', 'wp-content/plugins/fls-demo/shell.php'], $result['quarantined']);
         $this->assertFileDoesNotExist($dir . '/shell.php');
         $this->assertNotEmpty($this->quarantined('wp-content/plugins/fls-demo/shell.php'));
+        $this->assertNotEmpty($this->quarantined('wp-content/plugins/fls-demo/custom.css'), 'Not reported, but not lost either');
 
         $this->assertSame('reinstall_plugin', RecoveryService::history()[0]['action']);
     }

@@ -36,6 +36,9 @@ export default {
         unused() {
             return this.passwords.filter(row => row.unused);
         },
+        roleBlockedCount() {
+            return this.available ? this.passwords.filter(row => row.role_blocked).length : 0;
+        },
         userCount() {
             return new Set(this.passwords.map(row => row.user_id)).size;
         },
@@ -172,7 +175,7 @@ export default {
             <el-alert v-if="loaded && !available" type="info" :closable="false" show-icon class="fls_row_alert"
                       :title="$t('Application passwords are turned off')">
                 {{ $t('None of these can sign in right now. They will work again if application passwords are turned back on.') }}
-                <router-link v-if="turnedOffHere" :to="{name: 'settings_general'}">
+                <router-link v-if="turnedOffHere" :to="{name: 'settings_general', query: {section: 'app_passwords'}}">
                     {{ $t('Review the setting') }}
                 </router-link>
             </el-alert>
@@ -199,6 +202,11 @@ export default {
                         </div>
                     </div>
                     <p v-if="passwords.length" class="fls_app_pw_summary">{{ summary }}</p>
+                    <p v-if="roleBlockedCount" class="fls_app_pw_summary">
+                        <!-- translators: %s is how many application passwords belong to users whose role is not allowed to use them -->
+                        {{ $_n('%s password cannot sign in, because its role is not allowed to use application passwords.', '%s passwords cannot sign in, because their roles are not allowed to use application passwords.', roleBlockedCount) }}
+                        <router-link :to="{name: 'settings_general', query: {section: 'app_passwords'}}">{{ $t('Review the setting') }}</router-link>
+                    </p>
                     <!-- Said even over an empty table: an empty list that is incomplete is not "nobody has one". -->
                     <p v-if="truncated" class="fls_app_pw_summary">
                         <!-- translators: %s is the most users this screen reads -->
@@ -225,7 +233,12 @@ export default {
 
                         <el-table-column :label="$t('Password name')" min-width="160">
                             <template #default="scope">
-                                <span class="fls_cell_main">{{ scope.row.name }}</span>
+                                <div class="fls_cell_stack">
+                                    <div class="fls_cell_main">{{ scope.row.name }}</div>
+                                    <div v-if="available && scope.row.role_blocked">
+                                        <span class="fls_tag is_warning">{{ $t('Role not allowed') }}</span>
+                                    </div>
+                                </div>
                             </template>
                         </el-table-column>
 

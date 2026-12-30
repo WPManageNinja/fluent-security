@@ -15,6 +15,7 @@ export default {
             settings: false,
             user_roles: [],
             low_level_roles: {},
+            app_password_counts: [],
             proxy_config_locked: false,
             proxy_detection: {status: 'none', headers: []},
             /* Null on almost every site - see RivalTwoFa::notice(). */
@@ -33,6 +34,7 @@ export default {
                     this.settings = response.settings;
                     this.user_roles = response.user_roles;
                     this.low_level_roles = response.low_level_roles;
+                    this.app_password_counts = response.app_password_counts || [];
                     this.proxy_config_locked = response.proxy_config_locked;
                     this.proxy_detection = response.proxy_detection || this.proxy_detection;
                     this.two_fa_conflict = response.two_fa_conflict || null;

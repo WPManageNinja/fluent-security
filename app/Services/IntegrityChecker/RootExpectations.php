@@ -45,7 +45,10 @@ class RootExpectations
      */
     const EXPECTED_DIRS = [
         '.well-known',
-        'cgi-bin'
+        'cgi-bin',
+        '.tmb',
+        '.private',
+        '.dh-diag'
     ];
 
     /**
@@ -55,7 +58,7 @@ class RootExpectations
      * configuration, it is the thing that decides what else in there executes.
      */
     const RUNNABLE = [
-        'php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'php8', 'phps', 'pht',
+        'php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'php8', 'phps', 'pht', 'phar',
         'cgi', 'pl', 'py', 'sh', 'htaccess'
     ];
 
@@ -77,7 +80,7 @@ class RootExpectations
     ];
 
     /**
-     * Logs and desktop litter, which are noise in any directory rather than only the root.
+     * Logs, host markers and desktop litter, which are noise in any directory rather than only the root.
      *
      * Kept apart from the list above because this is the half that also applies inside
      * wp-admin and wp-includes: a PHP `error_log` lands wherever the code that errored was,
@@ -95,7 +98,12 @@ class RootExpectations
         'error.log',
         'php_errorlog',
         'php_error.log',
-        'debug.log'
+        'debug.log',
+        'dead.letter',
+        '.ftpquota',
+        '.litespeed_flag',
+        '.hcflag',
+        '.rnd'
     ];
 
     /**
@@ -115,7 +123,7 @@ class RootExpectations
      */
     const GENERATED_PATTERNS = [
         /* Sitemaps: core's own, Yoast's, Rank Math's, All in One SEO's. */
-        '/^sitemap(_index)?\.xml(\.gz)?$/i',
+        '/^sitemap[a-z0-9_-]*\.xml(\.gz)?$/i',
         '/^[a-z0-9_-]+-sitemap\d*\.xml(\.gz)?$/i',
         '/^sitemap[a-z0-9_-]*\.xsl$/i',
         '/^wp-sitemap[a-z0-9_-]*\.(xml|xsl)$/i',
@@ -129,7 +137,7 @@ class RootExpectations
         '/^[a-z0-9]{32}\.txt$/i',
 
         /* Furniture a browser or a crawler asks for by name. */
-        '/^favicon\.(ico|png|svg)$/i',
+        '/^favicon\.(ico|png|svg|gif)$/i',
         '/^apple-touch-icon(-precomposed)?(-\d+x\d+)?\.png$/i',
         '/^(android-chrome|mstile)-\d+x\d+\.png$/i',
         '/^(robots|ads|app-ads|humans|security)\.txt$/i',
@@ -298,9 +306,6 @@ class RootExpectations
      * with a name nobody predicted. Text does not run, so a new one is not an integrity
      * finding - and the names multiply faster than GENERATED_PATTERNS could follow.
      *
-     * Only new files. WordPress's own `license.txt` is in the checksums and is still compared,
-     * so a changed one is still reported; that is decided where new files are found, not here.
-     *
      * The exception is the one way text does run: a root `.htaccess` that hands `.txt` to an
      * interpreter. The root `.htaccess` is never reported itself (see NOISE_NAMES), so with
      * both silent a shell named `.txt` would be invisible. When the file mentions `.txt`
@@ -404,7 +409,7 @@ class RootExpectations
         }
 
         $runnable = self::runnableExtensions();
-        $limit = (int)apply_filters('fluent_auth/scan_expected_dir_max_files', 2000);
+        $limit = (int)apply_filters('fluent_auth/scan_expected_dir_max_files', 20000);
         $found = [];
         $seen = 0;
 
@@ -413,7 +418,9 @@ class RootExpectations
                 /* SKIP_DOTS only: without FOLLOW_SYMLINKS the iterator does not descend
                    through links, which is what keeps a link to / out of this walk. */
                 new \RecursiveDirectoryIterator($absoluteDir, \RecursiveDirectoryIterator::SKIP_DOTS),
-                \RecursiveIteratorIterator::SELF_FIRST
+                \RecursiveIteratorIterator::SELF_FIRST,
+                /* A subfolder the site may not read must not end the whole scan. */
+                \RecursiveIteratorIterator::CATCH_GET_CHILD
             );
         } catch (\Exception $e) {
             return [];

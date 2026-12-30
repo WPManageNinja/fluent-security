@@ -494,13 +494,11 @@ class CoreChecksumsTest extends BaseTestCase
 
     /**
      * New `.txt` files in the root - llms.txt, a host's notes, a verification token with a
-     * name nobody predicted - are not findings. WordPress's own `license.txt` still is when
-     * it changes, because it is compared rather than silenced, and a `.txt` anywhere below
-     * the root is still a new file.
+     * name nobody predicted - are not findings. A `.txt` anywhere below the root still is.
      */
     public function test_new_text_files_in_the_root_are_not_reported()
     {
-        $this->serve(['en_US' => array_merge($this->package(), ['license.txt' => 'official-license'])]);
+        $this->serve(['en_US' => $this->package()]);
 
         $probe = ABSPATH . 'wp-admin/fls-probe.txt';
         file_put_contents($probe, 'x');
@@ -508,7 +506,6 @@ class CoreChecksumsTest extends BaseTestCase
         LocalStubChecker::$files = array_merge($this->localFiles('en-us-hash'), [
             'llms.txt'               => 'whatever',
             'hosting-notes.txt'      => 'whatever',
-            'license.txt'            => 'edited-license',
             'wp-admin/fls-probe.txt' => 'whatever'
         ]);
 
@@ -520,7 +517,6 @@ class CoreChecksumsTest extends BaseTestCase
 
         $this->assertArrayNotHasKey('llms.txt', $modified);
         $this->assertArrayNotHasKey('hosting-notes.txt', $modified);
-        $this->assertSame('modified', $modified['license.txt']['status']);
         $this->assertSame('new', $modified['wp-admin/fls-probe.txt']['status']);
     }
 
@@ -552,5 +548,37 @@ class CoreChecksumsTest extends BaseTestCase
         }
 
         $this->assertSame('new', $modified['fls-probe.txt']['status']);
+    }
+
+    public function test_harmless_differences_in_core_are_not_reported()
+    {
+        $long = 'wp-includes/php-ai-client/' . str_repeat('a', 70) . '.php';
+        $probe = ABSPATH . substr($long, 0, 90);
+        wp_mkdir_p(dirname($probe));
+        file_put_contents($probe, 'x');
+
+        $this->serve(['en_US' => array_merge($this->package(), [
+            'readme.html'             => 'official-readme',
+            'license.txt'             => 'official-license',
+            'wp-includes/missing.css' => 'x',
+            'wp-includes/missing.php' => 'x',
+            $long                     => 'long-file'
+        ])]);
+
+        LocalStubChecker::$files = array_merge($this->localFiles('en-us-hash'), [
+            'readme.html'        => 'older-readme',
+            $long                => 'long-file',
+            substr($long, 0, 90) => 'long-file'
+        ]);
+
+        try {
+            $checker = new LocalStubChecker();
+
+            $this->assertSame(['wp-includes/missing.php'], array_keys($checker->getModifiedFiles()));
+            $this->assertCount(5, $checker->getModifiedFiles(true), 'A reinstall sees all of them.');
+            $this->assertCount(1, $checker->getModifiedFiles(), 'And the report stays as it was.');
+        } finally {
+            @unlink($probe);
+        }
     }
 }

@@ -2,7 +2,9 @@
 
 namespace FluentAuth\Tests\Unit;
 
+use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Http\Controllers\AppPasswordsController;
+use FluentAuth\App\Http\Controllers\SettingsController;
 use FluentAuth\App\Services\AppPasswords;
 use FluentAuth\App\Services\Checks\Finding;
 use FluentAuth\App\Services\Checks\Users\AppPasswordsCheck;
@@ -264,6 +266,110 @@ class AppPasswordsTest extends BaseTestCase
         $this->assertCount(1, $result['passwords']);
         $this->assertSame(90, $result['unused_days']);
         $this->assertTrue($result['available']);
+    }
+
+    private function allowRoles($roles)
+    {
+        update_option('__fls_auth_settings', array_merge(Helper::getAuthSettings(), ['app_password_roles' => $roles]));
+        Helper::resetStatics();
+        AppPasswords::reset();
+    }
+
+    /**
+     * @return string 'yes', or the reason core gives
+     */
+    private function canSignIn($userId)
+    {
+        [$password] = \WP_Application_Passwords::create_new_application_password($userId, ['name' => 'Sign-in ' . wp_rand()]);
+
+        add_filter('application_password_is_api_request', '__return_true');
+        $result = wp_authenticate_application_password(null, get_userdata($userId)->user_login, $password);
+        remove_filter('application_password_is_api_request', '__return_true');
+
+        return is_wp_error($result) ? $result->get_error_code() : ($result instanceof \WP_User ? 'yes' : 'not checked');
+    }
+
+    public function test_only_the_chosen_roles_can_sign_in_with_one()
+    {
+        $editor = self::factory()->user->create(['role' => 'editor']);
+        $both = self::factory()->user->create(['role' => 'editor']);
+        get_userdata($both)->add_role('author');
+
+        $this->assertSame(['yes', 'yes', 'yes'], array_map([$this, 'canSignIn'], [$this->admin, $editor, $both]), 'no choice means every role');
+
+        $this->allowRoles(['administrator', 'author']);
+        $refused = 'application_passwords_disabled_for_user';
+        $this->assertSame(['yes', $refused, 'yes'], array_map([$this, 'canSignIn'], [$this->admin, $editor, $both]));
+        $this->assertFalse(wp_is_application_passwords_available_for_user($editor), 'the profile screen asks the same');
+
+        $this->allowRoles([]);
+        $this->assertSame('yes', $this->canSignIn($editor));
+    }
+
+    public function test_a_refusal_by_another_plugin_stands()
+    {
+        $this->allowRoles(['administrator']);
+        add_filter('wp_is_application_passwords_available_for_user', '__return_false', 5);
+
+        try {
+            $this->assertFalse(wp_is_application_passwords_available_for_user($this->admin));
+        } finally {
+            remove_filter('wp_is_application_passwords_available_for_user', '__return_false', 5);
+        }
+    }
+
+    public function test_the_list_marks_passwords_whose_role_is_not_allowed()
+    {
+        $editor = self::factory()->user->create(['role' => 'editor']);
+        $this->addPassword($editor, 'Zapier');
+        $this->addPassword($this->admin, 'Mobile app');
+        $this->allowRoles(['administrator']);
+        if (is_multisite()) {
+            grant_super_admin($this->admin);
+        }
+
+        $this->assertEquals(['Zapier' => true, 'Mobile app' => false], array_column(AppPasswords::all(), 'role_blocked', 'name'));
+    }
+
+    public function test_the_settings_screen_gets_how_many_there_are_per_role()
+    {
+        $editor = self::factory()->user->create(['role' => 'editor']);
+        $this->addPassword($editor, 'Zapier');
+        $this->addPassword($editor, 'Backup');
+        $this->addPassword($this->admin, 'Mobile app');
+
+        $counts = SettingsController::getSettings(new \WP_REST_Request('GET', '/fluent-auth/settings'))['app_password_counts'];
+
+        $this->assertEqualsCanonicalizing([
+            ['roles' => ['administrator'], 'count' => 1],
+            ['roles' => ['editor'], 'count' => 2]
+        ], $counts);
+    }
+
+    /** jQuery leaves an emptied list out of the request, and other clients send an empty string. */
+    public function test_an_emptied_role_list_is_saved_as_every_role()
+    {
+        foreach ([null, ''] as $emptied) {
+            $this->allowRoles([]);
+            $posted = array_merge(Helper::getAuthSettings(), ['app_password_roles' => ['administrator']]);
+            $this->assertSame(['administrator'], $this->savedRoles($posted));
+
+            $posted['app_password_roles'] = $emptied;
+            $this->assertSame([], $this->savedRoles(array_filter($posted, function ($value) {
+                return $value !== null;
+            })));
+        }
+    }
+
+    private function savedRoles($posted)
+    {
+        $request = new \WP_REST_Request('POST', '/fluent-auth/settings');
+        $request->set_body_params(['settings' => $posted]);
+
+        $this->assertIsArray(SettingsController::updateSettings($request));
+        Helper::resetStatics();
+
+        return Helper::getSetting('app_password_roles');
     }
 
     public function test_the_security_check_points_at_unused_passwords()

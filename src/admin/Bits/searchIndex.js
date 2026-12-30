@@ -159,8 +159,15 @@ export const searchIndex = (vm) => {
             title: vm.$t('Core Security'),
             subtitle: vm.$t('In General Settings'),
             to: {name: 'settings_general', query: {section: 'core'}},
-            keywords: ['xmlrpc', 'xml-rpc', 'application passwords', 'rest api users',
+            keywords: ['xmlrpc', 'xml-rpc', 'rest api users',
                 'hide usernames', 'author enumeration', 'signup verification']
+        },
+        {
+            group: 'Settings',
+            title: vm.$t('Who can use application passwords'),
+            subtitle: vm.$t('In General Settings'),
+            to: {name: 'settings_general', query: {section: 'app_passwords'}},
+            keywords: ['application passwords', 'app passwords', 'rest api', 'block', 'roles']
         },
         {
             group: 'Settings',
