@@ -9,11 +9,12 @@ problem, check that it still happens in the
 ## Report a vulnerability
 
 Do not open a public issue, pull request, or forum topic about a vulnerability.
-Use one of these private channels:
+Use one of these private channels, not both:
 
 - [Report the vulnerability on GitHub](https://github.com/WPManageNinja/fluent-security/security/advisories/new).
 - If you don't have a GitHub account, use the
-  [WPManageNinja security report form](https://wpmanageninja.com/report-a-security-issue/).
+  [WPManageNinja security report form](https://wpmanageninja.com/report-a-security-issue/#report-form)
+  and select **FluentAuth** as the plugin.
 
 Include the following in your report:
 
