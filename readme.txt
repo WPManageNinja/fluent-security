@@ -4,7 +4,7 @@ Tags: security, two factor authentication, limit login attempts, social login, l
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.3
-Stable tag: 3.3.0
+Stable tag: 3.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -310,6 +310,10 @@ It is not a malware scanner. It tells you which files no longer match the offici
 13. Security Checklist With One-Click Fixes
 
 == Changelog ==
+
+= 3.3.1 - Date: Dec 30, 2026 =
+* Fix: On networks with one setup, social login now works only on the main site's domain and its subdomains.
+* Fix: Network sites with a different domain send magic login links only to their own users, and never to network admins.
 
 = 3.3.0 - Date: Dec 30, 2026 =
 * New: On multisite, network admins can use one login security setup for the whole network. Passkeys, recovery codes and the authenticator app each person used last are kept.

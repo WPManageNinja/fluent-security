@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: FluentAuth - Auth Security Plugin 3.3.0\n"
+"Project-Id-Version: FluentAuth - Auth Security Plugin 3.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/fluent-security\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T10:06:24+00:00\n"
+"POT-Creation-Date: 2026-12-30T12:11:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fluent-security\n"
@@ -371,13 +371,13 @@ msgstr ""
 
 #: app/Hooks/Handlers/CustomAuthHandler.php:439
 #: app/Hooks/Handlers/CustomAuthHandler.php:441
-#: app/Hooks/Handlers/MagicLoginHandler.php:93
-#: app/Hooks/Handlers/MagicLoginHandler.php:95
+#: app/Hooks/Handlers/MagicLoginHandler.php:94
+#: app/Hooks/Handlers/MagicLoginHandler.php:96
 msgid "Your Email/Username"
 msgstr ""
 
 #: app/Hooks/Handlers/CustomAuthHandler.php:450
-#: app/Hooks/Handlers/MagicLoginHandler.php:101
+#: app/Hooks/Handlers/MagicLoginHandler.php:102
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:902
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:913
 #: app/Hooks/Handlers/TwoFaProfileHandler.php:720
@@ -464,7 +464,7 @@ msgstr ""
 
 #: app/Hooks/Handlers/CustomAuthHandler.php:964
 #: app/Hooks/Handlers/CustomAuthHandler.php:1142
-#: app/Hooks/Handlers/MagicLoginHandler.php:211
+#: app/Hooks/Handlers/MagicLoginHandler.php:212
 msgid "That form had been open too long. Please reload the page and try again."
 msgstr ""
 
@@ -601,12 +601,12 @@ msgid "You are already logged in."
 msgstr ""
 
 #: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:211
-#: app/Hooks/Handlers/SocialAuthHandler.php:320
+#: app/Hooks/Handlers/SocialAuthHandler.php:321
 msgid "Your Google email address does not match with your current account email address. Please use the same email address"
 msgstr ""
 
 #: app/Hooks/Handlers/GoogleOneTapAuthHandler.php:216
-#: app/Hooks/Handlers/SocialAuthHandler.php:325
+#: app/Hooks/Handlers/SocialAuthHandler.php:326
 msgid "Sorry! we could not find your valid email from Google API"
 msgstr ""
 
@@ -735,7 +735,7 @@ msgstr ""
 #. translators: %d: munites
 #. translators: %d: Minite
 #: app/Hooks/Handlers/LoginSecurityHandler.php:1167
-#: app/Hooks/Handlers/MagicLoginHandler.php:201
+#: app/Hooks/Handlers/MagicLoginHandler.php:202
 #, php-format
 msgid "Too many tries. Please wait %d minutes and try again."
 msgstr ""
@@ -818,39 +818,39 @@ msgstr ""
 msgid "[%1$s] Blocked from login - %2$s"
 msgstr ""
 
-#: app/Hooks/Handlers/MagicLoginHandler.php:78
-#: app/Hooks/Handlers/MagicLoginHandler.php:108
+#: app/Hooks/Handlers/MagicLoginHandler.php:79
+#: app/Hooks/Handlers/MagicLoginHandler.php:109
 #: app/Hooks/Handlers/PasskeyLoginHandler.php:187
 msgid "Or"
 msgstr ""
 
-#: app/Hooks/Handlers/MagicLoginHandler.php:84
+#: app/Hooks/Handlers/MagicLoginHandler.php:85
 msgid "Email me a login link"
 msgstr ""
 
-#: app/Hooks/Handlers/MagicLoginHandler.php:90
+#: app/Hooks/Handlers/MagicLoginHandler.php:91
 msgid "Enter the email address or username associated with your account, and we'll send a magic link to your inbox."
 msgstr ""
 
-#: app/Hooks/Handlers/MagicLoginHandler.php:113
+#: app/Hooks/Handlers/MagicLoginHandler.php:114
 msgid "Use Regular Login form"
 msgstr ""
 
-#: app/Hooks/Handlers/MagicLoginHandler.php:161
+#: app/Hooks/Handlers/MagicLoginHandler.php:162
 msgid "Sign-in links are switched off on this site."
 msgstr ""
 
-#: app/Hooks/Handlers/MagicLoginHandler.php:333
+#: app/Hooks/Handlers/MagicLoginHandler.php:334
 msgid "We just emailed a login link to your registered email. Click the link to sign in."
 msgstr ""
 
 #. translators: %s: User Email
-#: app/Hooks/Handlers/MagicLoginHandler.php:337
+#: app/Hooks/Handlers/MagicLoginHandler.php:338
 #, php-format
 msgid "We just emailed a magic link to %s. Click the link to sign in."
 msgstr ""
 
-#: app/Hooks/Handlers/MagicLoginHandler.php:341
+#: app/Hooks/Handlers/MagicLoginHandler.php:342
 msgid "Check your inbox"
 msgstr ""
 
@@ -995,79 +995,79 @@ msgstr ""
 msgid "Updated %1$s to %2$s."
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:238
+#: app/Hooks/Handlers/SocialAuthHandler.php:239
 msgid "Sorry! we could not authenticate you via github"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:251
+#: app/Hooks/Handlers/SocialAuthHandler.php:252
 msgid "Your Github email address does not match with your current account email address. Please use the same email address"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:256
+#: app/Hooks/Handlers/SocialAuthHandler.php:257
 msgid "Sorry! we could not find your valid email via github"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:302
+#: app/Hooks/Handlers/SocialAuthHandler.php:303
 msgid "Sorry! we could not authenticate you via google"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:371
+#: app/Hooks/Handlers/SocialAuthHandler.php:372
 msgid "Sorry! we could not authenticate you via Facebook"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:389
+#: app/Hooks/Handlers/SocialAuthHandler.php:390
 msgid "Your Facebook email address does not match with your current account email address. Please use the same email address"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:394
+#: app/Hooks/Handlers/SocialAuthHandler.php:395
 msgid "Sorry! we could not find your valid email from Facebook API"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:440
+#: app/Hooks/Handlers/SocialAuthHandler.php:441
 msgid "Sorry! we could not authenticate you via LinkedIn"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:458
+#: app/Hooks/Handlers/SocialAuthHandler.php:459
 msgid "Your LinkedIn email address does not match with your current account email address. Please use the same email address"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:463
+#: app/Hooks/Handlers/SocialAuthHandler.php:464
 msgid "Sorry! we could not find your valid email from LinkedIn API"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:517
+#: app/Hooks/Handlers/SocialAuthHandler.php:518
 msgid "Login with"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:545
+#: app/Hooks/Handlers/SocialAuthHandler.php:546
 #, php-format
 msgid "%s Google"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:557
+#: app/Hooks/Handlers/SocialAuthHandler.php:558
 #, php-format
 msgid "%s Github"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:568
+#: app/Hooks/Handlers/SocialAuthHandler.php:569
 #, php-format
 msgid "%s Facebook"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:579
+#: app/Hooks/Handlers/SocialAuthHandler.php:580
 #, php-format
 msgid "%s LinkedIn"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:638
+#: app/Hooks/Handlers/SocialAuthHandler.php:639
 msgid "Signup with"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:796
+#: app/Hooks/Handlers/SocialAuthHandler.php:797
 msgid "Login or Signup"
 msgstr ""
 
-#: app/Hooks/Handlers/SocialAuthHandler.php:797
+#: app/Hooks/Handlers/SocialAuthHandler.php:798
 msgid "Connect with"
 msgstr ""
 
@@ -2325,7 +2325,7 @@ msgstr ""
 msgid "The encryption key for authenticator secrets is missing or has changed on \"%s\". Fix it in the FluentAuth settings of that site, under Two-Factor Authentication, then come back here."
 msgstr ""
 
-#: app/Modules/Network/NetworkSwitch.php:296
+#: app/Modules/Network/NetworkSwitch.php:318
 msgid "The two-factor methods could not be copied, so nothing was changed and every site still has its own setup. Please try again."
 msgstr ""
 
@@ -2369,23 +2369,27 @@ msgstr ""
 msgid "A passkey made on a site with its own domain or subdomain keeps working as the second step on that site only. On the other sites, its owner is asked for an authenticator app or a recovery code."
 msgstr ""
 
+#: app/Modules/Network/NetworkSwitchPage.php:91
+msgid "Social login works only on the main site's domain and its subdomains. Sites with another domain will not show it."
+msgstr ""
+
 #. translators: %s: number of people
-#: app/Modules/Network/NetworkSwitchPage.php:96
+#: app/Modules/Network/NetworkSwitchPage.php:99
 #, php-format
 msgid "%s person has an authenticator app on more than one site. Only the one they used last will keep working."
 msgid_plural "%s people have an authenticator app on more than one site. Only the one they used last will keep working."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/Modules/Network/NetworkSwitchPage.php:108
+#: app/Modules/Network/NetworkSwitchPage.php:111
 msgid "The logs of the other sites stay in the database, but you will not see them here."
 msgstr ""
 
-#: app/Modules/Network/NetworkSwitchPage.php:114
+#: app/Modules/Network/NetworkSwitchPage.php:117
 msgid "There is no button to go back to separate setups."
 msgstr ""
 
-#: app/Modules/Network/NetworkSwitchPage.php:118
+#: app/Modules/Network/NetworkSwitchPage.php:121
 msgid "Use one setup for all sites"
 msgstr ""
 
@@ -2471,46 +2475,46 @@ msgstr ""
 msgid "You are not allowed to login."
 msgstr ""
 
-#: app/Services/AuthService.php:456
+#: app/Services/AuthService.php:457
 msgid "<strong>Error</strong>: We could not create your account. Please contact the site owner."
 msgstr ""
 
-#: app/Services/AuthService.php:560
+#: app/Services/AuthService.php:561
 msgid "<strong>Error</strong>: Please enter a username."
 msgstr ""
 
-#: app/Services/AuthService.php:562
+#: app/Services/AuthService.php:563
 msgid "<strong>Error</strong>: That username uses characters that are not allowed. Please try another one."
 msgstr ""
 
-#: app/Services/AuthService.php:565
+#: app/Services/AuthService.php:566
 msgid "<strong>Error</strong>: That username is already taken. Please choose another one."
 msgstr ""
 
-#: app/Services/AuthService.php:570
+#: app/Services/AuthService.php:571
 msgid "<strong>Error</strong>: That username is not available. Please choose another one."
 msgstr ""
 
-#: app/Services/AuthService.php:576
+#: app/Services/AuthService.php:577
 msgid "<strong>Error</strong>: Please enter your email address."
 msgstr ""
 
-#: app/Services/AuthService.php:578
+#: app/Services/AuthService.php:579
 msgid "<strong>Error</strong>: That email address does not look right."
 msgstr ""
 
-#: app/Services/AuthService.php:583
+#: app/Services/AuthService.php:584
 msgid "<strong>Error:</strong> That email address already has an account. Please sign in, or reset your password."
 msgstr ""
 
-#: app/Services/AuthService.php:604
-#: app/Services/AuthService.php:633
+#: app/Services/AuthService.php:605
+#: app/Services/AuthService.php:634
 msgid "That code does not match the one we emailed you. Please check and try again."
 msgstr ""
 
-#: app/Services/AuthService.php:608
-#: app/Services/AuthService.php:625
-#: app/Services/AuthService.php:643
+#: app/Services/AuthService.php:609
+#: app/Services/AuthService.php:626
+#: app/Services/AuthService.php:644
 msgid "That code has expired. Please ask for a new one."
 msgstr ""
 
