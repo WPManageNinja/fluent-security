@@ -132,7 +132,7 @@ export default {
             </div>
             <div class="fls_dashboard__actions">
                 <el-button @click="$router.push({name: 'settings_general'})">{{ $t('Security settings') }}</el-button>
-                <el-button type="primary" @click="$router.push({name: 'security_scans'})">{{ $t('Scan files') }}</el-button>
+                <el-button v-if="appVars.can_manage_network" type="primary" @click="$router.push({name: 'security_scans'})">{{ $t('Scan files') }}</el-button>
             </div>
         </header>
         <div v-if="loadError" class="fls_dashboard__error" role="alert">

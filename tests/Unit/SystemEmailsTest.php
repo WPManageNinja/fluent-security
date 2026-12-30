@@ -6,6 +6,7 @@ use FluentAuth\App\Helpers\Arr;
 use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Hooks\Handlers\MagicLoginHandler;
 use FluentAuth\App\Hooks\Handlers\WPSystemEmailHandler;
+use FluentAuth\App\Http\Controllers\SystemEmailsController;
 use FluentAuth\App\Services\AuthService;
 use FluentAuth\App\Services\SystemEmailService;
 use FluentAuth\App\Services\TwoFa\EmailTwoFaMethod;
@@ -690,5 +691,141 @@ class SystemEmailsTest extends BaseTestCase
         $headers = $this->headers($this->onlyMailTo('headed@example.test'));
         $this->assertContains('From: Acme Shop <hello@acme.test>', $headers);
         $this->assertContains('Reply-To: Acme Help <help@acme.test>', $headers);
+    }
+
+    /* ------------------------------------------------- percent signs in a subject */
+
+    /**
+     * Core formats these subjects with sprintf(), which throws on a percent sign it
+     * cannot read and takes the rest of the request down with it.
+     *
+     * @dataProvider subjectsCoreFormats
+     */
+    public function test_a_percent_sign_reaches_the_subject_as_typed($type, $toAdmin, $send)
+    {
+        update_option('blogname', '100% Wool');
+        $this->setEmail($type, 'active', [
+            'subject' => '[{{site.name}}] {{user.display_name}}',
+            'body'    => '<p>Hello</p>',
+        ]);
+
+        $user = $this->makeUser('percy');
+        wp_update_user(['ID' => $user->ID, 'display_name' => '%z %s']);
+        $this->sent = [];
+
+        $send($user->ID);
+
+        $mail = $this->onlyMailTo($toAdmin ? get_option('admin_email') : 'percy@example.test');
+        $this->assertSame('[100% Wool] %z %s', $mail['subject']);
+    }
+
+    public function subjectsCoreFormats()
+    {
+        return [
+            'new user'                => ['user_registration_to_user', false, function ($id) {
+                wp_new_user_notification($id, null, 'user');
+            }],
+            'new user, to the admin'  => ['user_registration_to_admin', true, function ($id) {
+                wp_new_user_notification($id, null, 'admin');
+            }],
+            'email changed'           => ['email_change_notification_after_confimation', false, function ($id) {
+                wp_update_user(['ID' => $id, 'user_email' => 'moved@example.test']);
+            }],
+            'password changed, admin' => ['password_change_to_admin', true, function ($id) {
+                wp_password_change_notification(get_user_by('ID', $id));
+            }],
+        ];
+    }
+
+    /* ------------------------------------------------------ the shared template */
+
+    /**
+     * @dataProvider sitesThatNeverSavedTheTemplate
+     */
+    public function test_the_first_template_save_keeps_every_field($option)
+    {
+        if ($option) {
+            update_option('fa_system_email_settings', $option);
+        }
+        SystemEmailService::resetStatics();
+
+        $request = new \WP_REST_Request('POST');
+        $request->set_body_params(['settings' => [
+            'content_bg'  => '#ff0000',
+            'from_name'   => 'Acme Shop',
+            'footer_text' => 'Acme footer',
+        ]]);
+        SystemEmailsController::saveTemplateSettings($request);
+
+        $saved = get_option('fa_system_email_settings')['template_settings'];
+        $this->assertSame('#ff0000', $saved['content_bg']);
+        $this->assertSame('Acme Shop', $saved['from_name']);
+        $this->assertSame('Acme footer', $saved['footer_text']);
+    }
+
+    public function sitesThatNeverSavedTheTemplate()
+    {
+        return [
+            'nothing saved yet'   => [null],
+            'only an email saved' => [['emails' => ['magic_email_to_user' => ['status' => 'disabled']]]],
+        ];
+    }
+
+    /* ------------------------------------------------- who may save a template */
+
+    public function test_an_administrator_can_save_email_templates_on_a_single_site()
+    {
+        if (is_multisite()) {
+            $this->markTestSkipped('Single site only.');
+        }
+
+        wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));
+
+        $this->assertSame([200, 200], $this->saveTemplatesOverRest());
+    }
+
+    /**
+     * A template prints reset links and login codes for whoever it is sent to, and on a
+     * network that can be somebody the subsite administrator has no say over.
+     */
+    public function test_on_multisite_only_a_network_admin_can_save_email_templates()
+    {
+        if (!is_multisite()) {
+            $this->markTestSkipped('Multisite only: run with WP_MULTISITE=1.');
+        }
+
+        $admin = self::factory()->user->create(['role' => 'administrator']);
+        wp_set_current_user($admin);
+
+        $this->assertSame([403, 403], $this->saveTemplatesOverRest());
+        $this->assertSame('Site footer', get_option('fa_system_email_settings')['template_settings']['footer_text']);
+
+        grant_super_admin($admin);
+
+        $this->assertSame([200, 200], $this->saveTemplatesOverRest());
+    }
+
+    /** @return int[] the status of saving one email, then of saving the shared template */
+    private function saveTemplatesOverRest()
+    {
+        update_option('fa_system_email_settings', ['template_settings' => ['footer_text' => 'Site footer']]);
+        SystemEmailService::resetStatics();
+
+        $email = new \WP_REST_Request('POST', '/fluent-auth/wp-default-emails/save-email-settings');
+        $email->set_body_params([
+            'email_id' => 'password_reset_to_user',
+            'settings' => [
+                'status' => 'active',
+                'email'  => ['subject' => 'Reset', 'body' => '<p>##user.password_reset_url##</p>'],
+            ],
+        ]);
+
+        $template = new \WP_REST_Request('POST', '/fluent-auth/wp-default-emails/save-template-settings');
+        $template->set_body_params(['settings' => ['footer_text' => 'New footer']]);
+
+        return [
+            rest_do_request($email)->get_status(),
+            rest_do_request($template)->get_status(),
+        ];
     }
 }

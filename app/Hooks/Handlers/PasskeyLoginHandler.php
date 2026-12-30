@@ -138,8 +138,8 @@ class PasskeyLoginHandler
          */
         do_action('fls_load_login_helper');
 
-        $redirectTo = isset($_REQUEST['redirect_to'])
-            ? esc_url_raw(wp_unslash($_REQUEST['redirect_to']))
+        $redirectTo = isset($_REQUEST['redirect_to']) && is_string($_REQUEST['redirect_to'])
+            ? Helper::encodeBrackets(esc_url_raw(wp_unslash($_REQUEST['redirect_to'])))
             : '';
 
         $strings = [

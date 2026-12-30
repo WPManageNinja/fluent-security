@@ -48,14 +48,16 @@ export const searchIndex = (vm) => {
             title: vm.$t('Monitoring'),
             subtitle: vm.$t('File integrity scans and alerts'),
             to: {name: 'security_scans'},
-            keywords: ['malware', 'file scan', 'integrity', 'checksums', 'quarantine', 'alerts']
+            keywords: ['malware', 'file scan', 'integrity', 'checksums', 'quarantine', 'alerts'],
+            when: (appVars) => !!appVars.can_manage_network
         },
         {
             group: 'Pages',
             title: vm.$t('Been Hacked?'),
             subtitle: vm.$t('What to do after a break-in'),
             to: {name: 'security_recovery'},
-            keywords: ['recovery', 'compromised', 'cleanup', 'lock everyone out', 'emergency']
+            keywords: ['recovery', 'compromised', 'cleanup', 'lock everyone out', 'emergency'],
+            when: (appVars) => !!appVars.can_manage_network
         },
 
         {
@@ -128,14 +130,16 @@ export const searchIndex = (vm) => {
             title: vm.$t('System Emails'),
             subtitle: vm.$t('The mail WordPress sends, rewritten'),
             to: {name: 'settings_emails'},
-            keywords: ['new user email', 'password reset email', 'notifications', 'wp_mail']
+            keywords: ['new user email', 'password reset email', 'notifications', 'wp_mail'],
+            when: (appVars) => !!appVars.can_manage_network
         },
         {
             group: 'Settings',
             title: vm.$t('Email Template Design'),
             subtitle: vm.$t('The frame every system email is sent in'),
             to: {name: 'settings_email_template'},
-            keywords: ['header', 'footer', 'email branding', 'colours', 'colors']
+            keywords: ['header', 'footer', 'email branding', 'colours', 'colors'],
+            when: (appVars) => !!appVars.can_manage_network
         },
         {
             group: 'Settings',

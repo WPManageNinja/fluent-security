@@ -517,6 +517,41 @@ class FactorStore
     }
 
     /**
+     * Moves a row's counter forward, and says whether this caller is the one that moved it.
+     *
+     * Conditional for the same reason as transition(): two requests with the same code
+     * can both pass the check, and only one of them may spend it.
+     *
+     * @param $id int
+     * @param $counter int
+     * @return bool
+     */
+    public static function spendCounter($id, $counter)
+    {
+        global $wpdb;
+
+        if (!$id || !self::hasTable()) {
+            return false;
+        }
+
+        $table = self::table();
+
+        $updated = $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE $table SET `counter` = %d, `last_used_at` = %s, `updated_at` = %s
+                 WHERE `id` = %d AND `counter` < %d",
+                (int)$counter,
+                current_time('mysql'),
+                current_time('mysql'),
+                (int)$id,
+                (int)$counter
+            )
+        );
+
+        return $updated === 1;
+    }
+
+    /**
      * @param $id int
      * @param $counter int
      * @return void

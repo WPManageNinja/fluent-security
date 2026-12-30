@@ -81,6 +81,12 @@ class GoogleOneTapAuthHandler
             ], 422);
         }
 
+        if (!$this->isSentFromThisSite()) {
+            wp_send_json([
+                'message' => __('This sign-in did not start on this site. Please open the login page and try again.', 'fluent-security')
+            ], 403);
+        }
+
         if (is_user_logged_in()) {
             wp_send_json([
                 'message'      => __('You are already logged in.', 'fluent-security'),
@@ -120,6 +126,39 @@ class GoogleOneTapAuthHandler
         wp_send_json([
             'redirect_url' => $redirectUrl
         ]);
+    }
+
+    /**
+     * Without this, another site can post its own Google token and sign a visitor in to
+     * somebody else's account.
+     *
+     * Checked by origin rather than by nonce, because the button is drawn on pages that get
+     * cached and an expired nonce would refuse real sign-ins. Only hosts are compared, since
+     * WordPress leaves the port out of its list of allowed origins.
+     *
+     * @return bool
+     */
+    private function isSentFromThisSite()
+    {
+        $origin = get_http_origin();
+
+        if (!$origin) {
+            return true;
+        }
+
+        $allowed = get_allowed_http_origins();
+
+        if (!empty($_SERVER['HTTP_HOST'])) {
+            $allowed[] = 'https://' . sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST']));
+        }
+
+        $hosts = array_map(function ($url) {
+            return strtolower((string)wp_parse_url($url, PHP_URL_HOST));
+        }, $allowed);
+
+        $host = strtolower((string)wp_parse_url($origin, PHP_URL_HOST));
+
+        return $host !== '' && in_array($host, $hosts, true);
     }
 
     /**

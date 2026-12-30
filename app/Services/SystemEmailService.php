@@ -177,6 +177,7 @@ class SystemEmailService
             'font_family'          => '',
             'template'             => 'default',
             'email_footer'         => '',
+            'footer_text'          => '',
             'from_name'            => '',
             'from_email'           => '',
             'reply_to_name'        => '',
@@ -187,8 +188,8 @@ class SystemEmailService
 
         if (empty($settings)) {
             self::$formattedSettings = [
-                'emails'          => $emailsDefault,
-                'global_settings' => $emailConfig
+                'emails'            => $emailsDefault,
+                'template_settings' => $emailConfig
             ];
 
             return self::$formattedSettings;

@@ -133,3 +133,12 @@ test('chart segments fill their stack and preserve counts at different totals', 
     assert.equal(page.columns[2].segments.length, 0);
     assert.match(page.columnLabel(page.columns[0]), /Successful: 2/);
 });
+
+test('the file scan rows are only for somebody who may manage files', () => {
+    const protection = {two_fa: {enrolled: 1, total: 2}, two_fa_enabled: true, scan: {registered: true, is_ok: true}, retention: 30};
+    const routes = (can) => Array.from(screen('_SecurityAside.vue', {protection, appVars: {can_manage_network: can}}).facts, fact => fact.route);
+
+    assert.equal(routes(true).filter(route => route === 'security_scans').length, 2);
+    assert.equal(routes(false).includes('security_scans'), false);
+    assert.ok(routes(false).includes('settings_two_fa_enrollment'));
+});

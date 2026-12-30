@@ -23,6 +23,9 @@ class FileChecksTest extends BaseTestCase
     {
         parent::setUp();
 
+        // User 1 is the network admin on multisite, where the file checks need one.
+        wp_set_current_user(1);
+
         Registry::reset();
         delete_option('__fls_integrity_ignore_lists');
         delete_option('__fls_dismissed_checks');

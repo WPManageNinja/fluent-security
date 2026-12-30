@@ -387,6 +387,82 @@ class SocialAuthSecurityTest extends BaseTestCase
         $this->assertSame(admin_url(), $reply['redirect_url']);
     }
 
+    public function testARedirectSentAsAListIsIgnoredByTheSocialButtons()
+    {
+        update_option('__fls_social_auth_settings', array_merge(
+            (array)get_option('__fls_social_auth_settings'),
+            ['enabled' => 'yes']
+        ));
+        Helper::resetStatics();
+
+        $_REQUEST['redirect_to'] = ['https://example.org/'];
+
+        ob_start();
+        try {
+            (new \FluentAuth\App\Hooks\Handlers\SocialAuthHandler())->pushLoginWithButtons();
+        } finally {
+            $html = ob_get_clean();
+            unset($_REQUEST['redirect_to']);
+        }
+
+        $this->assertStringContainsString('intent_redirect_to=' . rawurlencode(admin_url()), html_entity_decode($html));
+    }
+
+    /**
+     * @dataProvider oneTapOrigins
+     */
+    public function testAOneTapSignInMustStartOnThisSite($origin, $accepted)
+    {
+        update_option('__fls_social_auth_settings', array_merge(
+            (array)get_option('__fls_social_auth_settings'),
+            ['enabled' => 'yes', 'google_one_tap' => 'yes']
+        ));
+        Helper::resetStatics();
+
+        $userId = $this->factory->user->create(['role' => 'subscriber', 'user_email' => 'one.tap.origin@example.org']);
+
+        $extraDomain = function ($origins) {
+            $origins[] = 'https://shop.example.net';
+            return $origins;
+        };
+        add_filter('allowed_http_origins', $extraDomain);
+
+        $stub = $this->withGoogleSaying([
+            'aud'            => '1234567890-test.apps.googleusercontent.com',
+            'email'          => 'one.tap.origin@example.org',
+            'email_verified' => 'true',
+            'name'           => 'One Tap Origin'
+        ]);
+
+        if ($origin !== null) {
+            $_SERVER['HTTP_ORIGIN'] = $origin;
+        }
+
+        try {
+            $reply = $this->oneTapReplyFor('an-id-token');
+        } finally {
+            unset($_SERVER['HTTP_ORIGIN']);
+            remove_filter('pre_http_request', $stub, 10);
+            remove_filter('allowed_http_origins', $extraDomain);
+        }
+
+        $this->assertSame($accepted, isset($reply['redirect_url']));
+        $this->assertSame($accepted, get_user_meta($userId, '_fls_login_google', true) !== '');
+    }
+
+    public function oneTapOrigins()
+    {
+        return [
+            'this site'                      => ['http://example.org', true],
+            'this site on another port'      => ['http://example.org:8080', true],
+            'a domain the site allows'       => ['https://shop.example.net', true],
+            'a browser that sends no origin' => [null, true],
+            'another site'                   => ['https://attacker.test', false],
+            'a lookalike of this site'       => ['https://example.org.attacker.test', false],
+            'a page that hides its origin'   => ['null', false]
+        ];
+    }
+
     /**
      * Social login carries where the visitor was going in the `fs_intent_redirect`
      * cookie rather than in $_REQUEST, so the challenge has to be handed it explicitly.

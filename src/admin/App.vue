@@ -43,7 +43,7 @@ export default {
          * them because it is padded by the height of whatever is up there.
          */
         hasSubNav() {
-            return !this.isBare && !!sectionFor(this.$route);
+            return !this.isBare && !!sectionFor(this.$route, this.appVars);
         }
     },
     methods: {

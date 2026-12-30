@@ -280,11 +280,7 @@ class TotpTwoFaMethod extends BaseTwoFaMethod
          */
         $row = FactorStore::firstForUser($user, FactorStore::TYPE_TOTP, FactorStore::STATUS_ACTIVE);
 
-        if ($row) {
-            FactorStore::touch($row->id, $counter);
-        }
-
-        return true;
+        return $row && FactorStore::spendCounter($row->id, $counter);
     }
 
     public function renderForm($data = [])

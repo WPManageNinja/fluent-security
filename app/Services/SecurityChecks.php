@@ -37,6 +37,10 @@ class SecurityChecks
         $items = [];
 
         foreach (self::definitions() as $key => $definition) {
+            if ($definition['group'] === 'files' && !Helper::canManageNetwork()) {
+                continue;
+            }
+
             $items[] = self::evaluate($key, $definition, $settings);
         }
 

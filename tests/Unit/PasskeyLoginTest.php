@@ -478,6 +478,40 @@ class PasskeyLoginTest extends BaseTestCase
         $this->assertSame('', $second);
     }
 
+    /**
+     * Core runs shortcodes after blocks, so the login block's form is parsed for them.
+     */
+    public function test_a_shortcode_in_the_redirect_does_not_run()
+    {
+        $ran = 0;
+        add_shortcode('fls_probe', function () use (&$ran) {
+            $ran++;
+            return '';
+        });
+
+        $_REQUEST['redirect_to'] = 'https://example.org/?a=https://example.org/[fls_probe]';
+
+        $html = (new PasskeyLoginHandler())->maybeRenderOnCustomForm('');
+        do_shortcode($html);
+
+        unset($_REQUEST['redirect_to']);
+        remove_shortcode('fls_probe');
+
+        $this->assertStringContainsString('%5Bfls_probe%5D', $html);
+        $this->assertSame(0, $ran);
+    }
+
+    public function test_a_redirect_sent_as_a_list_is_ignored()
+    {
+        $_REQUEST['redirect_to'] = ['https://example.org/'];
+
+        $html = (new PasskeyLoginHandler())->maybeRenderOnCustomForm('');
+
+        unset($_REQUEST['redirect_to']);
+
+        $this->assertStringContainsString('fls_passkey', $html);
+    }
+
     // ------------------------------------------------------------------------- helpers
 
     /**

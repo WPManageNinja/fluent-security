@@ -90,7 +90,8 @@ export const settingsNav = (vm) => [
         children: [
             {route: 'settings_emails', title: vm.$t('All Emails')},
             {route: 'settings_email_template', title: vm.$t('Template Design')}
-        ]
+        ],
+        when: (appVars) => !!appVars.can_manage_network
     },
     {
         route: 'settings_server_mode',

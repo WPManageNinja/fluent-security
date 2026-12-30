@@ -439,6 +439,17 @@ class Helper
         return apply_filters('fluent_auth/app_permission', 'manage_options');
     }
 
+    /**
+     * Whether what a network shares is this person's to manage: its files and the system
+     * emails. Always yes on a single site. See $networkPermissions in routes.php.
+     *
+     * @return bool
+     */
+    public static function canManageNetwork()
+    {
+        return !is_multisite() || current_user_can('manage_network_options');
+    }
+
     public static function getUserRoles($keyed = false)
     {
         if (!function_exists('get_editable_roles')) {
@@ -1252,6 +1263,18 @@ class Helper
         }
 
         return $formattedFields;
+    }
+
+    /**
+     * Square brackets in a visitor's URL would run as a shortcode if a page builder
+     * parses our form again. PHP reads the encoded form the same way.
+     *
+     * @param string $url
+     * @return string
+     */
+    public static function encodeBrackets($url)
+    {
+        return str_replace(['[', ']'], ['%5B', '%5D'], $url);
     }
 
     public static function getValidatedRedirectUrl($location, $fallback = '')
