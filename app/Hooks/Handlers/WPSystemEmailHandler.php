@@ -72,7 +72,7 @@ class WPSystemEmailHandler
         // Let's change these now
         $email = Arr::get($setting, 'email', []);
 
-        $defaults['subject'] = $this->parseCode(Arr::get($email, 'subject', $defaults['subject']), $user_data);
+        $defaults['subject'] = (new SmartCodeParser())->parseSubject(Arr::get($email, 'subject', $defaults['subject']), $user_data);
 
         $defaults['message'] = $this->withHtmlTemplate($this->parseCode(Arr::get($email, 'body', $defaults['message']), $user_data), null, $user_data);
 
@@ -126,7 +126,7 @@ class WPSystemEmailHandler
         // Templates saved from the old picker hold this code without the "user." prefix.
         $email = str_replace('{{new_changing_email_id}}', '{{user.new_changing_email_id}}', $email);
 
-        $emailSubject = $this->parseCode(Arr::get($email, 'subject', ''), $wpUser);
+        $emailSubject = (new SmartCodeParser())->parseSubject(Arr::get($email, 'subject', ''), $wpUser);
         $newEmailBody = $this->withHtmlTemplate($this->parseCode(Arr::get($email, 'body', ''), $wpUser), null, $wpUser);
 
         if (!$emailBody) {
@@ -251,7 +251,7 @@ class WPSystemEmailHandler
         }
 
         $userObj = get_user_by('ID', $userId);
-        $subject = $this->parseCode(Arr::get($email, 'subject', ''), $userObj);
+        $subject = (new SmartCodeParser())->parseSubject(Arr::get($email, 'subject', ''), $userObj);
         $emailBody = Arr::get($email, 'body', '');
         if (!$subject || !$emailBody) {
             return;
@@ -305,7 +305,7 @@ class WPSystemEmailHandler
      */
     private function parseSubjectForCore($subject, $user)
     {
-        return str_replace('%', '%%', $this->parseCode($subject, $user));
+        return str_replace('%', '%%', (new SmartCodeParser())->parseSubject($subject, $user));
     }
 
     protected function withHtmlTemplate($body, $footer = null, $wpUser = null)

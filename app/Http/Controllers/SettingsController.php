@@ -490,6 +490,11 @@ class SettingsController
             return new \WP_Error('invalid_file', __('Invalid file', 'fluent-security'));
         }
 
+        // On a network this is what the site has left. Core checks it on wp-admin uploads only.
+        if (filesize($file['tmp_name']) > wp_max_upload_size()) {
+            return new \WP_Error('file_too_large', __('This image is too large to upload. Please use a smaller one.', 'fluent-security'));
+        }
+
         // wp_check_filetype_and_ext() will look at both the file extension and the file's actual contents.
         $checked = wp_check_filetype_and_ext(
             $file['tmp_name'],

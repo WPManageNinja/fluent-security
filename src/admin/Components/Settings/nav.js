@@ -67,7 +67,8 @@ export const settingsNav = (vm) => [
     {
         route: 'settings_social_login',
         title: vm.$t('Social Login'),
-        icon: icons.login
+        icon: icons.login,
+        when: (appVars) => !!appVars.can_manage_social
     },
     {
         route: 'settings_auth_forms',

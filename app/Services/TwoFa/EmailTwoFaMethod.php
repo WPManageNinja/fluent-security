@@ -135,9 +135,13 @@ class EmailTwoFaMethod extends BaseTwoFaMethod
     {
         $code = Arr::get($challenge, 'secret');
 
-        $autoLoginUrl = TwoFaService::getChallengeUrl(Arr::get($context, 'login_hash'), [
-            'auto_code' => $code
-        ]);
+        // Without the link the email still has the code to type.
+        $autoLoginUrl = '';
+        if (Helper::mayEmailSignInLink($user)) {
+            $autoLoginUrl = TwoFaService::getChallengeUrl(Arr::get($context, 'login_hash'), [
+                'auto_code' => $code
+            ]);
+        }
 
         $data = Arr::get($context, 'row', []);
         $data['two_fa_code'] = $code;
@@ -308,6 +312,14 @@ class EmailTwoFaMethod extends BaseTwoFaMethod
         $subject = Arr::get($customSetting, 'email.subject', '');
         $body = Arr::get($customSetting, 'email.body', '');
 
+        // The built-in email leaves its button out when there is no link to give.
+        if (!$autoLoginUrl && strpos($body, 'user.secure_signin_url') !== false) {
+            return [
+                'subject' => '',
+                'body'    => ''
+            ];
+        }
+
         $replaces = [
             '{{user.two_fa_code}}'       => $data['two_fa_code'],
             '##user.two_fa_code##'       => $data['two_fa_code'],
@@ -321,7 +333,7 @@ class EmailTwoFaMethod extends BaseTwoFaMethod
         $body = SystemEmailService::withHtmlTemplate($body, null, $user);
 
         $body = (new SmartCodeParser())->parse($body, $user);
-        $subject = (new SmartCodeParser())->parse($subject, $user);
+        $subject = (new SmartCodeParser())->parseSubject($subject, $user);
 
         return [
             'subject' => $subject,

@@ -3,6 +3,7 @@
 namespace FluentAuth\App\Hooks\Handlers;
 
 use FluentAuth\App\Helpers\Arr;
+use FluentAuth\App\Helpers\Helper;
 
 class ServerModeHandler
 {
@@ -14,7 +15,10 @@ class ServerModeHandler
         }
 
         add_filter('fluent_security/app_vars', function ($vars) {
-            $vars['has_server_mode'] = 'yes';
+            if (Helper::canManageNetwork()) {
+                $vars['has_server_mode'] = 'yes';
+            }
+
             return $vars;
         });
 

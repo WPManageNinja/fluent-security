@@ -33,6 +33,19 @@ class SmartCodeParser
     }
 
 
+    /**
+     * WordPress stores the site title and names with & and < encoded. A body needs them that
+     * way: decoded, a title could add its own HTML around a sign-in link. A subject is plain text.
+     *
+     * @param string $subject
+     * @param \WP_User|null $data
+     * @return string
+     */
+    public function parseSubject($subject, $data)
+    {
+        return wp_specialchars_decode((string)$this->parse($subject, $data), ENT_QUOTES);
+    }
+
     public function parseShortcode($string, $data)
     {
         if (!$string) {
@@ -143,10 +156,6 @@ class SmartCodeParser
     {
         if ($valueKey == 'login_url') {
             return network_site_url('wp-login.php', 'login');
-        }
-
-        if ($valueKey == 'name') {
-            return wp_specialchars_decode(get_option('blogname'), ENT_QUOTES);
         }
 
         $value = get_bloginfo($valueKey);

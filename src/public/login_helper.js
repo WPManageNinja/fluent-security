@@ -1016,6 +1016,7 @@ function initMagicLogin(passkeyButtonShowing) {
     const showRegular = document.querySelector('.fls_magic_show_regular');
     const logon = byId('fls_magic_logon');
     const nonceField = byId('fls_magic_logon_nonce');
+    const remember = loginForm ? loginForm.querySelector('input[type=checkbox][name=rememberme]') : null;
 
     const openMagic = () => {
         if (initialWrapper) {
@@ -1175,11 +1176,17 @@ function initMagicLogin(passkeyButtonShowing) {
         submitButton.textContent = settings.wait_text;
         submitButton.disabled = true;
 
-        post(config().ajax_url, 'fls_magic_send_magic_email', {
+        const payload = {
             email: logon.value,
             redirect_to: redirectTarget(),
             _nonce: nonceField ? nonceField.value : ''
-        }).then(({ok, data}) => {
+        };
+
+        if (remember) {
+            payload.remember = remember.checked ? 'yes' : 'no';
+        }
+
+        post(config().ajax_url, 'fls_magic_send_magic_email', payload).then(({ok, data}) => {
             if (ok) {
                 setSuccess(data);
                 return;

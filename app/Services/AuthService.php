@@ -7,6 +7,7 @@ use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Hooks\Handlers\LoginSecurityHandler;
 use FluentAuth\App\Hooks\Handlers\TwoFaHandler;
 use FluentAuth\App\Modules\Network\NetworkMode;
+use FluentAuth\App\Modules\Network\NetworkUsers;
 use FluentAuth\App\Services\TwoFa\AuthFactor;
 
 class AuthService
@@ -37,6 +38,10 @@ class AuthService
         $userExist = get_user_by('email', $email);
 
         if ($userExist) {
+            if (!self::mayVouchFor($userExist)) {
+                return new \WP_Error('social_login_refused', __('Social login is not available for this account here. Please sign in with your password.', 'fluent-security'));
+            }
+
             self::maybeUpdateUser($userExist, $userData);
             return self::makeLogin($userExist, $provider);
         }
@@ -79,6 +84,23 @@ class AuthService
         $user = get_user_by('ID', $userId);
 
         return self::makeLogin($user, $provider);
+    }
+
+    /**
+     * Whether the providers set up on this site may sign this account in.
+     *
+     * Where every site of a network has its own setup, its administrator chooses the app the
+     * providers answer to, and that app can collect answers on any other website too. The
+     * account it opens belongs to the whole network, so it has to be a member of this site
+     * who runs no other one.
+     *
+     * @param $user \WP_User
+     * @return bool
+     */
+    private static function mayVouchFor($user)
+    {
+        return !is_multisite() || is_main_site() || Helper::isNetworkMode()
+            || (is_user_member_of_blog($user->ID) && !NetworkUsers::canChangeAnotherSite($user));
     }
 
     private static function maybeUpdateUser($user, $userData)
@@ -135,6 +157,11 @@ class AuthService
      */
     public static function getSocialTwoFaRedirect($user)
     {
+        // doUserAuth() refuses this account next.
+        if (!self::mayVouchFor($user)) {
+            return false;
+        }
+
         Helper::setSatisfiedFactors([AuthFactor::IDP, AuthFactor::EMAIL]);
 
         $handler = new TwoFaHandler();
@@ -399,6 +426,12 @@ class AuthService
             unset($extraData['__validated']);
         }
 
+        // Asked here too: a social sign-in never runs the checks above.
+        if (!self::isEmailAllowedByNetwork($user_email)) {
+            $errors->add('email_not_allowed', __('<strong>Error</strong>: That email address cannot be used to register here.', 'fluent-security'));
+            return $errors;
+        }
+
         $sanitized_user_login = sanitize_user($user_login);
 
         if (!$user_pass) {
@@ -585,6 +618,8 @@ class AuthService
         } elseif (!is_email($user_email)) {
             $errors->add('invalid_email', __('<strong>Error</strong>: That email address does not look right.', 'fluent-security'));
             $user_email = '';
+        } elseif (!self::isEmailAllowedByNetwork($user_email)) {
+            $errors->add('email_not_allowed', __('<strong>Error</strong>: That email address cannot be used to register here.', 'fluent-security'));
         } elseif (email_exists($user_email)) {
             $errors->add(
                 'email_exists',
@@ -598,6 +633,28 @@ class AuthService
         }
 
         return $errors;
+    }
+
+    /**
+     * The email domains a network admin limits or bans, as wpmu_validate_user_signup() reads them.
+     *
+     * @param $email string
+     * @return bool
+     */
+    private static function isEmailAllowedByNetwork($email)
+    {
+        if (!is_multisite()) {
+            return true;
+        }
+
+        if (is_email_address_unsafe($email)) {
+            return false;
+        }
+
+        $limited = get_site_option('limited_email_domains');
+        $domain = strtolower(substr($email, strpos($email, '@') + 1));
+
+        return !is_array($limited) || !array_filter($limited) || in_array($domain, array_map('strtolower', $limited), true);
     }
 
     public static function verifyTokenHash($verificationHash, $token, $email = '')

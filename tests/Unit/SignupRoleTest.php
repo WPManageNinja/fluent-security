@@ -23,12 +23,14 @@ class SignupRoleTest extends BaseTestCase
 
         wp_set_current_user(0);
         update_option('users_can_register', 1);
+        update_site_option('registration', 'user'); // What a network reads instead.
         $_SERVER['REMOTE_ADDR'] = '198.51.100.40';
     }
 
     public function tearDown(): void
     {
         update_option('default_role', 'subscriber');
+        delete_site_option('registration');
         remove_all_filters('fluent_auth/user_role');
         remove_all_filters('fluent_auth/signup_default_role');
         remove_all_filters('fluent_auth/verify_signup_email');
@@ -106,14 +108,38 @@ class SignupRoleTest extends BaseTestCase
     public function test_the_signup_form_cannot_create_an_administrator()
     {
         update_option('default_role', 'administrator');
+
+        $user = $this->signUpWithTheForm('role_form');
+
+        $this->assertInstanceOf(\WP_User::class, $user, 'precondition: the account was created');
+        $this->assertSame(['subscriber'], $user->roles);
+        $this->assertSame($user->ID, get_current_user_id());
+    }
+
+    public function test_a_blocked_address_is_not_signed_in_after_the_form()
+    {
+        // What the block list answers: see IpBlockEnforcementTest.
+        add_filter('fluent_auth/can_user_login', '__return_false');
+
+        $user = $this->signUpWithTheForm('blocked_form');
+
+        remove_filter('fluent_auth/can_user_login', '__return_false');
+
+        $this->assertInstanceOf(\WP_User::class, $user, 'the account is still created');
+        $this->assertSame(0, get_current_user_id());
+        $this->assertSame([], \WP_Session_Tokens::get_instance($user->ID)->get_all());
+    }
+
+    private function signUpWithTheForm($username)
+    {
         update_option('__fls_auth_forms_settings', ['enabled' => 'yes']);
         add_filter('fluent_auth/verify_signup_email', '__return_false');
         Helper::resetStatics();
 
         $_REQUEST['_fls_signup_nonce'] = wp_create_nonce('fluent_auth_signup_nonce');
         $_REQUEST['first_name'] = 'Role';
-        $_REQUEST['username'] = 'role_form';
-        $_REQUEST['email'] = 'role_form@example.org';
+        $_REQUEST['username'] = $username;
+        $_REQUEST['email'] = $username . '@example.org';
         $_REQUEST['password'] = 'secret-pass';
 
         $die = function () {
@@ -136,9 +162,6 @@ class SignupRoleTest extends BaseTestCase
         remove_filter('wp_doing_ajax', '__return_true');
         remove_filter('wp_die_ajax_handler', $die);
 
-        $user = get_user_by('login', 'role_form');
-
-        $this->assertInstanceOf(\WP_User::class, $user, 'precondition: the account was created');
-        $this->assertSame(['subscriber'], $user->roles);
+        return get_user_by('login', $username);
     }
 }

@@ -1259,7 +1259,7 @@ class LoginSecurityHandler
         $data = [
             'body'        => implode('', $lines),
             /* translators: %s: site name */
-            'pre_header'  => sprintf(__('Login success at %s', 'fluent-security'), $siteName),
+            'pre_header'  => sprintf(__('Login success at %s', 'fluent-security'), get_bloginfo('name')),
             'show_footer' => true
         ];
 
@@ -1343,7 +1343,7 @@ class LoginSecurityHandler
         $data = [
             'body'        => implode('', $lines),
             /* translators: %s: site name */
-            'pre_header'  => sprintf(__('Blocked from login at %s', 'fluent-security'), $siteName),
+            'pre_header'  => sprintf(__('Blocked from login at %s', 'fluent-security'), get_bloginfo('name')),
             'show_footer' => true
         ];
 

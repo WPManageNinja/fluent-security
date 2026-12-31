@@ -4,6 +4,7 @@ namespace FluentAuth\App\Hooks\Handlers;
 
 use FluentAuth\App\Helpers\Arr;
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Modules\Network\NetworkMode;
 use FluentAuth\App\Services\AuthService;
 use FluentAuth\App\Services\LoginAssets;
 use FluentAuth\App\Services\LoginBridge;
@@ -1082,7 +1083,8 @@ class CustomAuthHandler
         }
 
         $user = get_user_by('ID', $userId);
-        $isAutoLogin = apply_filters('fluent_auth/auto_login_after_signup', true, $user);
+        $isAutoLogin = apply_filters('fluent_auth/auto_login_after_signup', true, $user)
+            && apply_filters('fluent_auth/can_user_login', true, $user, '');
         $message = __('Your account has been created. You can sign in now.', 'fluent-security');
 
         $redirectUrl = false;
@@ -1237,11 +1239,20 @@ class CustomAuthHandler
 
         $resetKey = get_password_reset_key($user_data);
 
+        /*
+         * The key opens the account on every site of the network, so it only goes to the main
+         * site's domain. WordPress does the same in its own reset email.
+         */
+        $loginUrl = wp_login_url();
+        if (is_multisite() && !NetworkMode::isOnMainDomain($loginUrl)) {
+            $loginUrl = network_site_url('wp-login.php', 'login');
+        }
+
         $resetUrl = add_query_arg([
             'action' => 'rp',
             'key'    => $resetKey,
             'login'  => rawurlencode($user_data->user_login)
-        ], wp_login_url());
+        ], $loginUrl);
 
         $resetLink = '<a href="' . esc_url($resetUrl) . '">' . esc_html($linkText) . '</a>';
 
@@ -1252,7 +1263,7 @@ class CustomAuthHandler
          * @param string $mailSubject
          */
         /* translators: %s: Site Name */
-        $mailSubject = apply_filters('fluent_auth/reset_password_mail_subject', sprintf(__('Reset your password for %s', 'fluent-security'), get_bloginfo('name')));
+        $mailSubject = apply_filters('fluent_auth/reset_password_mail_subject', sprintf(__('Reset your password for %s', 'fluent-security'), wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES)));
 
         $greetingName = $user_data->first_name ? $user_data->first_name : $user_data->display_name;
 
