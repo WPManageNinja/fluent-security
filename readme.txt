@@ -4,7 +4,7 @@ Tags: security, two factor authentication, limit login attempts, social login, l
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.3
-Stable tag: 3.3.2
+Stable tag: 3.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -310,6 +310,13 @@ It is not a malware scanner. It tells you which files no longer match the offici
 13. Security Checklist With One-Click Fixes
 
 == Changelog ==
+
+= 3.3.3 - Date: Jan 1, 2027 =
+* New: Developers can let magic links skip 2FA with a filter.
+* Improvement: Magic links now follow the Remember Me box on the login form.
+* Fix: On networks, stronger protection for accounts that are shared between sites. We recommend this update for every network.
+* Fix: Hidden usernames and blocked addresses are now covered in more places.
+* Fix: Special characters in the site title show correctly in emails.
 
 = 3.3.2 - Date: Dec 30, 2026 =
 * New: Choose which user roles can use application passwords.
