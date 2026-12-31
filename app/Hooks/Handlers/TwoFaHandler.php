@@ -4,6 +4,7 @@ namespace FluentAuth\App\Hooks\Handlers;
 
 use FluentAuth\App\Helpers\Arr;
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Modules\Network\NetworkUsers;
 use FluentAuth\App\Services\IpRules;
 use FluentAuth\App\Services\TwoFa\AuthFactor;
 use FluentAuth\App\Services\TwoFa\BaseTwoFaMethod;
@@ -867,7 +868,18 @@ class TwoFaHandler
     }
 
     /**
-     * Whether this account can change anything about the site.
+     * @param $user \WP_User
+     * @return bool
+     */
+    private static function canChangeTheSite($user)
+    {
+        return self::canChangeThisSite($user)
+            // The same cookie opens the other sites of the network.
+            || (Helper::isNetworkMode() && NetworkUsers::canChangeAnotherSite($user));
+    }
+
+    /**
+     * Whether this account can change anything about the site being viewed.
      *
      * Read from `allcaps` rather than asked one capability at a time, so a capability
      * nobody here has heard of still counts. Role names live in that array too and are
@@ -876,7 +888,7 @@ class TwoFaHandler
      * @param $user \WP_User
      * @return bool
      */
-    private static function canChangeTheSite($user)
+    public static function canChangeThisSite($user)
     {
         /*
          * A network administrator holds everything everywhere, and core says so by
@@ -901,15 +913,6 @@ class TwoFaHandler
 
         $harmless = (array)self::harmlessCapabilities();
         $roles = array_values($user->roles);
-
-        // Roles held on other sites of the network, which the same cookie opens.
-        foreach (array_diff(Helper::rolesOf($user), $roles) as $name) {
-            $role = get_role($name);
-
-            if (!$role || array_diff(array_keys(array_filter($role->capabilities)), $harmless)) {
-                return true;
-            }
-        }
 
         foreach ((array)$user->allcaps as $capability => $granted) {
             if (!$granted || in_array($capability, $roles, true) || in_array($capability, $harmless, true)) {

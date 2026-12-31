@@ -2,6 +2,8 @@
 
 namespace FluentAuth\App\Modules\Network;
 
+use FluentAuth\App\Hooks\Handlers\TwoFaHandler;
+
 /**
  * People, asked about across a whole network.
  *
@@ -39,6 +41,48 @@ class NetworkUsers
         }
 
         return array_values(array_unique($roles));
+    }
+
+    /**
+     * Whether a sign-in here also opens a site this account can change.
+     *
+     * @param \WP_User $user
+     * @return bool
+     */
+    public static function canChangeAnotherSite($user)
+    {
+        if (is_super_admin($user->ID)) {
+            return true;
+        }
+
+        $sites = array_diff(array_keys(get_blogs_of_user($user->ID, true)), [get_current_blog_id()]);
+
+        foreach ($sites as $site) {
+            $canChange = NetworkMode::onSite($site, function () use ($user) {
+                return TwoFaHandler::canChangeThisSite(new \WP_User($user->ID));
+            });
+
+            if ($canChange) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether an email may carry a link that signs this person in on the site being viewed.
+     *
+     * Anybody can ask for one in somebody else's name. It points at this site's domain, which
+     * can belong to somebody else, and it opens the account on every site of the network.
+     *
+     * @param \WP_User $user
+     * @return bool
+     */
+    public static function mayGetSignInLink($user)
+    {
+        return NetworkMode::sharesMainDomain(get_current_blog_id())
+            || (is_user_member_of_blog($user->ID) && !self::canChangeAnotherSite($user));
     }
 
     /**

@@ -24,6 +24,9 @@ class FakeElement {
         this.tagName = tag.toUpperCase();
         this.id = attrs.id || '';
         this.type = attrs.type || '';
+        this.name = attrs.name || '';
+        this.checked = !!attrs.checked;
+        this.value = attrs.value || '';
         this.disabled = !!attrs.disabled;
         this.tabIndex = attrs.tabindex === undefined ? 0 : attrs.tabindex;
         this.style = {display: attrs.display || ''};
@@ -99,8 +102,10 @@ class FakeElement {
         const tag = compound.match(/^[a-z]+/i);
         const id = compound.match(/#([\w-]+)/);
         const classes = compound.match(/\.[\w-]+/g) || [];
+        const name = compound.match(/\[name=(\w+)\]/);
+        const type = compound.match(/\[type=(\w+)\]/);
 
-        return (!tag || this.tagName === tag[0].toUpperCase())
+        return (!name || this.name === name[1]) && (!type || this.type === type[1]) && (!tag || this.tagName === tag[0].toUpperCase())
             && (!id || this.id === id[1])
             && classes.every((cls) => this.classes.has(cls.slice(1)));
     }
@@ -145,7 +150,7 @@ class FakeElement {
  * sit in a <p> directly inside their wrapper, which is what parentNode.parentNode hides.
  * With magic login on, its block is printed inside #loginform (login_form_bottom).
  */
-function renderAuthForm({magic = false, magicPrimary = false, signupFields, loginFormTop = []} = {}) {
+function renderAuthForm({magic = false, magicPrimary = false, remembered = true, sent = [], signupFields, loginFormTop = []} = {}) {
     const document = {
         readyState: 'complete',
         activeElement: null,
@@ -165,7 +170,7 @@ function renderAuthForm({magic = false, magicPrimary = false, signupFields, logi
         el('input', {type: 'hidden'}),
         el('p', {}, el('input', {id: 'user_login', type: 'text'})),
         el('p', {}, el('input', {id: 'user_pass', type: 'password'})),
-        el('p', {}, el('input', {id: 'rememberme', type: 'checkbox'})),
+        el('p', {}, el('input', {id: 'rememberme', name: 'rememberme', type: 'checkbox', checked: remembered})),
         el('p', {}, el('input', {id: 'wp-submit', type: 'submit'}), el('input', {type: 'hidden'}))
     );
 
@@ -212,6 +217,16 @@ function renderAuthForm({magic = false, magicPrimary = false, signupFields, logi
     const window = {fluentAuthPublic: (magic || magicPrimary) ? {magic: {is_primary: magicPrimary}} : {}};
     window.window = window;
     window.document = document;
+    window.FormData = class {
+        append(key, value) {
+            this[key] = value;
+        }
+    };
+    window.fetch = (url, options) => {
+        sent.push(options.body);
+
+        return new Promise(() => {});
+    };
     vm.runInNewContext(source, window);
 
     return document;
@@ -318,4 +333,26 @@ test('a honeypot that Tab skips is passed over', () => {
     press(document, '#fls_show_login');
 
     assert.equal(document.activeElement.id, 'user_login');
+});
+
+test('a magic link request carries the Remember Me choice of the password form', () => {
+    const ask = (remembered, changedTo = remembered) => {
+        const sent = [];
+        const loginFormTop = [{tag: 'input', id: 'other_plugin_remember', name: 'rememberme', type: 'hidden'}];
+        const document = renderAuthForm({magic: true, remembered, sent, loginFormTop});
+
+        document.getElementById('rememberme').checked = changedTo;
+        press(document, '.fls_magic_show_btn');
+        document.getElementById('fls_magic_logon').value = 'jane';
+        press(document, '#fls_magic_submit');
+
+        assert.equal(sent.length, 1);
+
+        return sent[0].remember;
+    };
+
+    assert.equal(ask(true), 'yes');
+    assert.equal(ask(false), 'no');
+    assert.equal(ask(true, false), 'no');
+    assert.equal(ask(false, true), 'yes');
 });

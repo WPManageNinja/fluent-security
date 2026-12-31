@@ -4,7 +4,6 @@ namespace FluentAuth\App\Hooks\Handlers;
 
 use FluentAuth\App\Helpers\Arr;
 use FluentAuth\App\Helpers\Helper;
-use FluentAuth\App\Modules\Network\NetworkMode;
 use FluentAuth\App\Services\IpRules;
 use FluentAuth\App\Services\LoginAssets;
 use FluentAuth\App\Services\SmartCodeParser;
@@ -14,6 +13,10 @@ use FluentAuth\App\Services\TwoFa\AuthFactor;
 
 class MagicLoginHandler
 {
+    /** End of a stored link's hash: what the person chose. No hash format uses a hyphen followed by these. */
+    const REMEMBER = '-auth';
+    const DO_NOT_REMEMBER = '-session';
+
     private $assetLoaded = false;
 
     public function register()
@@ -223,7 +226,7 @@ class MagicLoginHandler
             $user = get_user_by('login', $username);
         }
 
-        $canUseMagicLogin = apply_filters('fluent_auth/magic_login_can_use', $this->canUseMagic($user) && $this->mayEmailLink($user), $user);
+        $canUseMagicLogin = apply_filters('fluent_auth/magic_login_can_use', $this->canUseMagic($user) && Helper::mayEmailSignInLink($user), $user);
 
         if (!$canUseMagicLogin) {
             /*
@@ -275,7 +278,10 @@ class MagicLoginHandler
             $redirect_to = '';
         }
 
-        $loginUrl = esc_url($this->getMagicLoginUrl($user, $validity, false, $redirect_to));
+        // Null when the page has no password form: the setting decides then.
+        $remember = isset($_REQUEST['remember']) ? $_REQUEST['remember'] === 'yes' : null;
+
+        $loginUrl = esc_url($this->getMagicLoginUrl($user, $validity, false, $redirect_to, $remember));
 
 
         $emailData = $this->getCustomizedEmailSubjectBody($user, $loginUrl);
@@ -400,7 +406,7 @@ class MagicLoginHandler
         $body = SystemEmailService::withHtmlTemplate($body, null, $user);
 
         $body = (new SmartCodeParser())->parse($body, $user);
-        $subject = (new SmartCodeParser())->parse($subject, $user);
+        $subject = (new SmartCodeParser())->parseSubject($subject, $user);
 
         return [
             'subject' => $subject,
@@ -439,7 +445,7 @@ class MagicLoginHandler
         ]);
     }
 
-    private function getMagicLoginUrl($user, $validity = 5, $baseUrl = false, $redirectIntend = '')
+    private function getMagicLoginUrl($user, $validity = 5, $baseUrl = false, $redirectIntend = '', $remember = null)
     {
         if (!$baseUrl) {
             $baseUrl = site_url('/');
@@ -453,14 +459,14 @@ class MagicLoginHandler
         $redirectIntend = $redirectIntend ? Helper::getValidatedRedirectUrl($redirectIntend, '') : '';
 
         $args = [
-            'fls_al'         => $this->generateHash($user, $validity, $redirectIntend),
+            'fls_al'         => $this->generateHash($user, $validity, $redirectIntend, $remember),
             'force_redirect' => 'yes'
         ];
 
         return add_query_arg($args, $baseUrl);
     }
 
-    private function generateHash($user, $validity = 5, $redirectIntend = '') // $validity in minutes
+    private function generateHash($user, $validity = 5, $redirectIntend = '', $remember = null) // $validity in minutes
     {
         if (!$user || !$this->isEnabled()) {
             return false;
@@ -477,6 +483,11 @@ class MagicLoginHandler
          */
         $string = bin2hex(random_bytes(32));
         $hash = wp_hash_password(Helper::emailBoundSecret($string, $user->user_email));
+
+        // Kept with the link, because it can be opened on another device.
+        if ($remember !== null) {
+            $hash .= $remember ? self::REMEMBER : self::DO_NOT_REMEMBER;
+        }
 
         $data = array(
             'login_hash'      => $hash,
@@ -682,7 +693,21 @@ class MagicLoginHandler
          * those would leave the mailbox as the only thing guarding an account that
          * explicitly asked for a stronger factor.
          */
-        Helper::setSatisfiedFactors([AuthFactor::EMAIL]);
+        $factors = [AuthFactor::EMAIL];
+
+        /*
+         * Filter to let a magic link sign this person in without their second factor.
+         *
+         * Whoever can open the inbox can then open the account.
+         *
+         * @param bool $skip
+         * @param \WP_User $user
+         */
+        if (apply_filters('fluent_auth/magic_login_skip_2fa', false, $user)) {
+            $factors[] = AuthFactor::DEVICE;
+        }
+
+        Helper::setSatisfiedFactors($factors);
 
         /*
          * Wordfence Login Security asks for a reCAPTCHA token on every sign-in that passes
@@ -698,7 +723,7 @@ class MagicLoginHandler
         add_filter('wordfence_ls_require_captcha', $noCaptcha);
         add_filter('authenticate', array($this, 'allowProgrammaticLogin'), 10, 3);    // hook in earlier than other callbacks to short-circuit them
 
-        $remember = SessionLengthHandler::rememberByDefault();
+        $remember = $this->isRemembered($row->login_hash);
 
         // A 2FA challenge raised inside wp_signon() reads the choice from the request.
         $hadRemember = array_key_exists('rememberme', $_REQUEST);
@@ -774,7 +799,20 @@ class MagicLoginHandler
 
     private function isPasswordEqual($password, $stored_hash)
     {
-        return wp_check_password($password, $stored_hash);
+        return wp_check_password($password, str_replace([self::REMEMBER, self::DO_NOT_REMEMBER], '', $stored_hash));
+    }
+
+    /**
+     * @param string $storedHash
+     * @return bool
+     */
+    private function isRemembered($storedHash)
+    {
+        if (strpos($storedHash, self::DO_NOT_REMEMBER)) {
+            return false;
+        }
+
+        return strpos($storedHash, self::REMEMBER) || SessionLengthHandler::rememberByDefault();
     }
 
     public function allowProgrammaticLogin($user, $username, $password)
@@ -795,19 +833,6 @@ class MagicLoginHandler
      * @param $user \WP_User
      * @return bool|mixed
      */
-    /**
-     * Anybody can ask for a link in somebody else's name. It points at this site's domain, and
-     * it opens the account on every site of the network.
-     *
-     * @param \WP_User $user
-     * @return bool
-     */
-    private function mayEmailLink($user)
-    {
-        return !is_multisite() || NetworkMode::sharesMainDomain(get_current_blog_id())
-            || (!is_super_admin($user->ID) && is_user_member_of_blog($user->ID));
-    }
-
     private function canUseMagic($user)
     {
         if (!$user) {

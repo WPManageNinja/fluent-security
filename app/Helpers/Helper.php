@@ -82,7 +82,29 @@ class Helper
      */
     public static function rolesOf($user)
     {
-        return self::isNetworkMode() ? NetworkUsers::rolesOf($user) : array_values((array)$user->roles);
+        if (self::isNetworkMode()) {
+            return NetworkUsers::rolesOf($user);
+        }
+
+        $roles = array_values((array)$user->roles);
+
+        // A network admin is an administrator here without a role that says so.
+        if (is_multisite() && is_super_admin($user->ID)) {
+            $roles = array_values(array_unique(array_merge($roles, ['administrator'])));
+        }
+
+        return $roles;
+    }
+
+    /**
+     * Whether an email from this site may carry a link that signs this person in.
+     *
+     * @param \WP_User $user
+     * @return bool
+     */
+    public static function mayEmailSignInLink($user)
+    {
+        return !is_multisite() || NetworkUsers::mayGetSignInLink($user);
     }
 
     /**

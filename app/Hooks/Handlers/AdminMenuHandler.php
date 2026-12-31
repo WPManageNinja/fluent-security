@@ -259,6 +259,7 @@ class AdminMenuHandler
              */
             'can_list_users'  => current_user_can('list_users'),
             'can_manage_network' => Helper::canManageNetwork(),
+            'can_manage_social'  => !is_main_site() || Helper::canManageNetwork(),
             'me'              => [
                 'id'        => $currentUser->ID,
                 'full_name' => $fullName,

@@ -123,7 +123,7 @@ class SystemEmailsController
             $body = SystemEmailService::parseSignupEmail($emailBody, $sample, '123456', true);
         } else {
             $wpUser = get_user_by('ID', get_current_user_id());
-            $subject = (new SmartCodeParser())->parse($subject, $wpUser);
+            $subject = (new SmartCodeParser())->parseSubject($subject, $wpUser);
             $body = (new SmartCodeParser())->parse($emailBody, $wpUser);
         }
         $body = SystemEmailService::withHtmlTemplate($body, null, $wpUser);
@@ -173,10 +173,13 @@ class SystemEmailsController
                 ]);
             }
 
-            $allEmailSettings['emails'][$emailId]['email'] = [
-                'subject' => sanitize_text_field(Arr::get($settings, 'email.subject')),
-                'body'    => $emailBody,
-            ];
+            $email = ['subject' => $subject, 'body' => $emailBody];
+
+            if (is_multisite() && SystemEmailService::leaksSecret($emailId, $email)) {
+                return new \WP_Error('invalid_email_settings', __('This email could show a sign-in link or code to somebody else. Use the link code alone as the address of a button, or put the code in the text of an email to the user.', 'fluent-security'), ['status' => 400]);
+            }
+
+            $allEmailSettings['emails'][$emailId]['email'] = $email;
         } else if ($settings['status'] == 'disabled') {
             $allEmailSettings['emails'][$emailId]['status'] = 'disabled';
             $allEmailSettings['emails'][$emailId]['email'] = [

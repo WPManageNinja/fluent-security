@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: FluentAuth - Auth Security Plugin 3.3.2\n"
+"Project-Id-Version: FluentAuth - Auth Security Plugin 3.3.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/fluent-security\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T15:41:37+00:00\n"
+"POT-Creation-Date: 2026-12-31T20:22:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fluent-security\n"
@@ -35,44 +35,44 @@ msgstr ""
 msgid "Fluent Auth Team"
 msgstr ""
 
-#: app/Helpers/Helper.php:415
+#: app/Helpers/Helper.php:437
 #: app/Http/Controllers/DashboardController.php:291
 msgid "Successful"
 msgstr ""
 
-#: app/Helpers/Helper.php:420
+#: app/Helpers/Helper.php:442
 #: app/Http/Controllers/DashboardController.php:292
 msgid "Failed"
 msgstr ""
 
-#: app/Helpers/Helper.php:425
+#: app/Helpers/Helper.php:447
 #: app/Http/Controllers/DashboardController.php:293
 #: app/Services/TransStrings.php:264
 msgid "Blocked"
 msgstr ""
 
-#: app/Helpers/Helper.php:430
+#: app/Helpers/Helper.php:452
 msgid "Site activity"
 msgstr ""
 
-#: app/Helpers/Helper.php:485
+#: app/Helpers/Helper.php:507
 #: app/Services/TransStrings.php:608
 msgid "Login form"
 msgstr ""
 
-#: app/Helpers/Helper.php:486
+#: app/Helpers/Helper.php:508
 msgid "Magic link"
 msgstr ""
 
-#: app/Helpers/Helper.php:487
-#: app/Helpers/Helper.php:490
+#: app/Helpers/Helper.php:509
+#: app/Helpers/Helper.php:512
 #: app/Hooks/Handlers/TwoFaProfileHandler.php:545
 #: app/Services/TransStrings.php:400
 msgid "Email code"
 msgstr ""
 
-#: app/Helpers/Helper.php:488
-#: app/Helpers/Helper.php:491
+#: app/Helpers/Helper.php:510
+#: app/Helpers/Helper.php:513
 #: app/Hooks/Handlers/TwoFaProfileHandler.php:290
 #: app/Services/TransStrings.php:237
 #: app/Services/TwoFa/FactorMigration.php:156
@@ -80,7 +80,7 @@ msgstr ""
 msgid "Authenticator app"
 msgstr ""
 
-#: app/Helpers/Helper.php:492
+#: app/Helpers/Helper.php:514
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:303
 #: app/Services/TransStrings.php:766
 #: app/Services/TwoFa/EnrollmentTwoFaMethod.php:593
@@ -89,103 +89,103 @@ msgstr ""
 msgid "Passkey"
 msgstr ""
 
-#: app/Helpers/Helper.php:494
+#: app/Helpers/Helper.php:516
 msgid "Passkey (no password)"
 msgstr ""
 
-#: app/Helpers/Helper.php:495
+#: app/Helpers/Helper.php:517
 msgid "Two-factor setup"
 msgstr ""
 
-#: app/Helpers/Helper.php:496
+#: app/Helpers/Helper.php:518
 msgid "Two-factor skipped (wp-config)"
 msgstr ""
 
-#: app/Helpers/Helper.php:497
+#: app/Helpers/Helper.php:519
 msgid "Application password"
 msgstr ""
 
-#: app/Helpers/Helper.php:500
+#: app/Helpers/Helper.php:522
 msgid "Programmatic login"
 msgstr ""
 
-#: app/Helpers/Helper.php:501
+#: app/Helpers/Helper.php:523
 #: app/Services/TransStrings.php:503
 msgid "Google"
 msgstr ""
 
-#: app/Helpers/Helper.php:502
+#: app/Helpers/Helper.php:524
 #: app/Services/TransStrings.php:490
 msgid "GitHub"
 msgstr ""
 
-#: app/Helpers/Helper.php:503
+#: app/Helpers/Helper.php:525
 #: app/Services/TransStrings.php:452
 msgid "Facebook"
 msgstr ""
 
-#: app/Helpers/Helper.php:504
+#: app/Helpers/Helper.php:526
 #: app/Services/TransStrings.php:591
 msgid "LinkedIn"
 msgstr ""
 
-#: app/Helpers/Helper.php:512
+#: app/Helpers/Helper.php:534
 msgid "Sessions cleared"
 msgstr ""
 
-#: app/Helpers/Helper.php:513
+#: app/Helpers/Helper.php:535
 msgid "Bulk password reset started"
 msgstr ""
 
-#: app/Helpers/Helper.php:514
+#: app/Helpers/Helper.php:536
 msgid "Bulk password reset finished"
 msgstr ""
 
-#: app/Helpers/Helper.php:515
+#: app/Helpers/Helper.php:537
 msgid "File deleted"
 msgstr ""
 
-#: app/Helpers/Helper.php:516
+#: app/Helpers/Helper.php:538
 msgid "File quarantined"
 msgstr ""
 
-#: app/Helpers/Helper.php:517
+#: app/Helpers/Helper.php:539
 msgid "File restored"
 msgstr ""
 
-#: app/Helpers/Helper.php:518
+#: app/Helpers/Helper.php:540
 msgid "WordPress reinstalled"
 msgstr ""
 
-#: app/Helpers/Helper.php:519
+#: app/Helpers/Helper.php:541
 msgid "Plugin reinstalled"
 msgstr ""
 
-#: app/Helpers/Helper.php:520
+#: app/Helpers/Helper.php:542
 msgid "Theme reinstalled"
 msgstr ""
 
-#: app/Helpers/Helper.php:521
+#: app/Helpers/Helper.php:543
 msgid "Plugin activated"
 msgstr ""
 
-#: app/Helpers/Helper.php:522
+#: app/Helpers/Helper.php:544
 msgid "Plugin deactivated"
 msgstr ""
 
-#: app/Helpers/Helper.php:523
+#: app/Helpers/Helper.php:545
 msgid "Plugin updated"
 msgstr ""
 
-#: app/Helpers/Helper.php:524
+#: app/Helpers/Helper.php:546
 msgid "Password reset requested"
 msgstr ""
 
-#: app/Helpers/Helper.php:525
+#: app/Helpers/Helper.php:547
 msgid "Application password revoked"
 msgstr ""
 
-#: app/Helpers/Helper.php:526
+#: app/Helpers/Helper.php:548
 msgid "Account created"
 msgstr ""
 
@@ -246,138 +246,138 @@ msgid "You do not have access to list users. Restriction added from fluent auth 
 msgstr ""
 
 #. translators: %s: Plugin Name
-#: app/Hooks/Handlers/BasicTasksHandler.php:375
+#: app/Hooks/Handlers/BasicTasksHandler.php:378
 #, php-format
 msgid "Thank you for installing %s. Open the settings to choose how your site is protected."
 msgstr ""
 
-#: app/Hooks/Handlers/BasicTasksHandler.php:376
+#: app/Hooks/Handlers/BasicTasksHandler.php:379
 msgid "Open the settings"
 msgstr ""
 
-#: app/Hooks/Handlers/BasicTasksHandler.php:465
+#: app/Hooks/Handlers/BasicTasksHandler.php:468
 #: app/Http/Controllers/DashboardController.php:193
 msgid "Successful Logins"
 msgstr ""
 
-#: app/Hooks/Handlers/BasicTasksHandler.php:469
+#: app/Hooks/Handlers/BasicTasksHandler.php:472
 msgid "Failed Logins"
 msgstr ""
 
-#: app/Hooks/Handlers/BasicTasksHandler.php:473
+#: app/Hooks/Handlers/BasicTasksHandler.php:476
 msgid "Blocked Logins"
 msgstr ""
 
-#: app/Hooks/Handlers/BasicTasksHandler.php:485
+#: app/Hooks/Handlers/BasicTasksHandler.php:488
 msgid "Login via URL"
 msgstr ""
 
 #. translators: %s: site URL
-#: app/Hooks/Handlers/BasicTasksHandler.php:513
+#: app/Hooks/Handlers/BasicTasksHandler.php:516
 #, php-format
 msgid "Here is the daily report of sign-in activity on %s."
 msgstr ""
 
 #. translators: %s: site URL
-#: app/Hooks/Handlers/BasicTasksHandler.php:515
+#: app/Hooks/Handlers/BasicTasksHandler.php:518
 #, php-format
 msgid "Here is the weekly report of sign-in activity on %s."
 msgstr ""
 
 #. translators: %s: site URL
-#: app/Hooks/Handlers/BasicTasksHandler.php:517
+#: app/Hooks/Handlers/BasicTasksHandler.php:520
 #, php-format
 msgid "Here is the monthly report of sign-in activity on %s."
 msgstr ""
 
 #. translators: 1: site name, 2: date
-#: app/Hooks/Handlers/BasicTasksHandler.php:522
+#: app/Hooks/Handlers/BasicTasksHandler.php:525
 #, php-format
 msgid "Daily report for %1$s - %2$s"
 msgstr ""
 
 #. translators: 1: site name, 2: date
-#: app/Hooks/Handlers/BasicTasksHandler.php:524
+#: app/Hooks/Handlers/BasicTasksHandler.php:527
 #, php-format
 msgid "Weekly report for %1$s - %2$s"
 msgstr ""
 
 #. translators: 1: site name, 2: date
-#: app/Hooks/Handlers/BasicTasksHandler.php:526
+#: app/Hooks/Handlers/BasicTasksHandler.php:529
 #, php-format
 msgid "Monthly report for %1$s - %2$s"
 msgstr ""
 
-#: app/Hooks/Handlers/BasicTasksHandler.php:530
+#: app/Hooks/Handlers/BasicTasksHandler.php:533
 #: app/Hooks/Handlers/LoginSecurityHandler.php:1253
 #: app/Hooks/Handlers/LoginSecurityHandler.php:1337
 msgid "Hello there,"
 msgstr ""
 
 #. translators: %s: site name
-#: app/Hooks/Handlers/BasicTasksHandler.php:540
+#: app/Hooks/Handlers/BasicTasksHandler.php:543
 #, php-format
 msgid "Sign-in report for %s"
 msgstr ""
 
 #. translators: %s: Site URL
-#: app/Hooks/Handlers/CustomAuthHandler.php:173
-#: app/Hooks/Handlers/CustomAuthHandler.php:261
-#: app/Hooks/Handlers/CustomAuthHandler.php:325
-#: app/Hooks/Handlers/CustomAuthHandler.php:383
-#: app/Hooks/Handlers/CustomAuthHandler.php:420
+#: app/Hooks/Handlers/CustomAuthHandler.php:174
+#: app/Hooks/Handlers/CustomAuthHandler.php:262
+#: app/Hooks/Handlers/CustomAuthHandler.php:326
+#: app/Hooks/Handlers/CustomAuthHandler.php:384
+#: app/Hooks/Handlers/CustomAuthHandler.php:421
 #, php-format
 msgid "You are already logged in. <a href=\"%s\">Go to Home Page</a>"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:224
+#: app/Hooks/Handlers/CustomAuthHandler.php:225
 msgid "Not registered?"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:226
+#: app/Hooks/Handlers/CustomAuthHandler.php:227
 msgid "Create an Account"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:232
+#: app/Hooks/Handlers/CustomAuthHandler.php:233
 msgid "Forgot your password?"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:234
-#: app/Hooks/Handlers/CustomAuthHandler.php:360
+#: app/Hooks/Handlers/CustomAuthHandler.php:235
+#: app/Hooks/Handlers/CustomAuthHandler.php:361
 #: app/Hooks/Handlers/LoginCustomizerHandler.php:109
 msgid "Reset Password"
 msgstr ""
 
 #. translators: %s: Site URL
-#: app/Hooks/Handlers/CustomAuthHandler.php:255
+#: app/Hooks/Handlers/CustomAuthHandler.php:256
 #, php-format
 msgid "User registration is not enabled. <a href=\"%s\">Go to Home Page</a>"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:297
+#: app/Hooks/Handlers/CustomAuthHandler.php:298
 msgid "Signup"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:305
+#: app/Hooks/Handlers/CustomAuthHandler.php:306
 msgid "Already have an account?"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:307
+#: app/Hooks/Handlers/CustomAuthHandler.php:308
 #: app/Services/TransStrings.php:599
-#: app/Services/TwoFa/EmailTwoFaMethod.php:205
+#: app/Services/TwoFa/EmailTwoFaMethod.php:209
 #: app/Services/TwoFa/TotpTwoFaMethod.php:329
 msgid "Login"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:439
-#: app/Hooks/Handlers/CustomAuthHandler.php:441
-#: app/Hooks/Handlers/MagicLoginHandler.php:94
-#: app/Hooks/Handlers/MagicLoginHandler.php:96
+#: app/Hooks/Handlers/CustomAuthHandler.php:440
+#: app/Hooks/Handlers/CustomAuthHandler.php:442
+#: app/Hooks/Handlers/MagicLoginHandler.php:97
+#: app/Hooks/Handlers/MagicLoginHandler.php:99
 msgid "Your Email/Username"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:450
-#: app/Hooks/Handlers/MagicLoginHandler.php:102
+#: app/Hooks/Handlers/CustomAuthHandler.php:451
+#: app/Hooks/Handlers/MagicLoginHandler.php:105
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:902
 #: app/Hooks/Handlers/TotpSetupPageHandler.php:913
 #: app/Hooks/Handlers/TwoFaProfileHandler.php:720
@@ -385,206 +385,206 @@ msgstr ""
 msgid "Continue"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:554
-#: app/Hooks/Handlers/CustomAuthHandler.php:556
+#: app/Hooks/Handlers/CustomAuthHandler.php:555
+#: app/Hooks/Handlers/CustomAuthHandler.php:557
 #: app/Http/Controllers/SystemEmailsController.php:41
-#: app/Services/SystemEmailService.php:117
+#: app/Services/SystemEmailService.php:121
 msgid "First Name"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:560
-#: app/Hooks/Handlers/CustomAuthHandler.php:562
+#: app/Hooks/Handlers/CustomAuthHandler.php:561
+#: app/Hooks/Handlers/CustomAuthHandler.php:563
 #: app/Http/Controllers/SystemEmailsController.php:42
-#: app/Services/SystemEmailService.php:118
+#: app/Services/SystemEmailService.php:122
 msgid "Last Name"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:567
-#: app/Hooks/Handlers/CustomAuthHandler.php:569
+#: app/Hooks/Handlers/CustomAuthHandler.php:568
+#: app/Hooks/Handlers/CustomAuthHandler.php:570
 #: app/Hooks/Handlers/LoginSecurityHandler.php:1241
 #: app/Hooks/Handlers/LoginSecurityHandler.php:1316
 #: app/Hooks/Handlers/LoginSecurityHandler.php:1330
 #: app/Http/Controllers/SystemEmailsController.php:45
-#: app/Services/SystemEmailService.php:120
+#: app/Services/SystemEmailService.php:124
 #: app/Services/TransStrings.php:1212
 msgid "Username"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:574
-#: app/Hooks/Handlers/CustomAuthHandler.php:601
+#: app/Hooks/Handlers/CustomAuthHandler.php:575
+#: app/Hooks/Handlers/CustomAuthHandler.php:602
 #: app/Services/TransStrings.php:396
 msgid "Email Address"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:576
-#: app/Hooks/Handlers/CustomAuthHandler.php:603
+#: app/Hooks/Handlers/CustomAuthHandler.php:577
+#: app/Hooks/Handlers/CustomAuthHandler.php:604
 #: app/Services/TransStrings.php:1303
 msgid "Your Email Address"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:581
-#: app/Hooks/Handlers/CustomAuthHandler.php:583
-#: app/Hooks/Handlers/CustomAuthHandler.php:1470
+#: app/Hooks/Handlers/CustomAuthHandler.php:582
+#: app/Hooks/Handlers/CustomAuthHandler.php:584
+#: app/Hooks/Handlers/CustomAuthHandler.php:1481
 #: app/Hooks/Handlers/LoginCustomizerHandler.php:229
 #: app/Services/LoginAssets.php:88
 #: app/Services/TransStrings.php:770
 msgid "Password"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:854
+#: app/Hooks/Handlers/CustomAuthHandler.php:855
 msgid "Login is not enabled"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:862
-#: app/Hooks/Handlers/CustomAuthHandler.php:868
+#: app/Hooks/Handlers/CustomAuthHandler.php:863
+#: app/Hooks/Handlers/CustomAuthHandler.php:869
 #: app/Hooks/Handlers/PasskeyLoginHandler.php:311
 msgid "This page has expired. Please reload it and try again."
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:875
-#: app/Http/Controllers/SettingsController.php:563
-#: app/Http/Controllers/SettingsController.php:569
-#: app/Http/Controllers/SettingsController.php:661
-#: app/Http/Controllers/SettingsController.php:665
-#: app/Http/Controllers/SettingsController.php:764
+#: app/Hooks/Handlers/CustomAuthHandler.php:876
+#: app/Http/Controllers/SettingsController.php:568
+#: app/Http/Controllers/SettingsController.php:574
+#: app/Http/Controllers/SettingsController.php:666
+#: app/Http/Controllers/SettingsController.php:670
+#: app/Http/Controllers/SettingsController.php:769
 msgid "Invalid request"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:881
+#: app/Hooks/Handlers/CustomAuthHandler.php:882
 msgid "Please enter your email address and password."
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:925
+#: app/Hooks/Handlers/CustomAuthHandler.php:926
 msgid "That email address and password do not match. Please try again."
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:958
+#: app/Hooks/Handlers/CustomAuthHandler.php:959
 msgid "User registration is not enabled"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:964
-#: app/Hooks/Handlers/CustomAuthHandler.php:1142
-#: app/Hooks/Handlers/MagicLoginHandler.php:212
+#: app/Hooks/Handlers/CustomAuthHandler.php:965
+#: app/Hooks/Handlers/CustomAuthHandler.php:1144
+#: app/Hooks/Handlers/MagicLoginHandler.php:215
 msgid "That form had been open too long. Please reload the page and try again."
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1005
+#: app/Hooks/Handlers/CustomAuthHandler.php:1006
 msgid "Some of the details are not right. Please check the form and try again."
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1040
+#: app/Hooks/Handlers/CustomAuthHandler.php:1041
 msgid "Please provide a valid name"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1086
+#: app/Hooks/Handlers/CustomAuthHandler.php:1088
 msgid "Your account has been created. You can sign in now."
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1095
-#: app/Services/AuthService.php:227
+#: app/Hooks/Handlers/CustomAuthHandler.php:1097
+#: app/Services/AuthService.php:254
 msgid "Please complete the second step to finish signing in."
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1101
+#: app/Hooks/Handlers/CustomAuthHandler.php:1103
 msgid "Successfully registered to the site."
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1159
+#: app/Hooks/Handlers/CustomAuthHandler.php:1161
 msgid "Username or email is required"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1182
+#: app/Hooks/Handlers/CustomAuthHandler.php:1184
 msgid "Please check your email for the reset link"
 msgstr ""
 
 #. translators: %s: Site Name
-#: app/Hooks/Handlers/CustomAuthHandler.php:1236
-#: app/Hooks/Handlers/CustomAuthHandler.php:1255
+#: app/Hooks/Handlers/CustomAuthHandler.php:1238
+#: app/Hooks/Handlers/CustomAuthHandler.php:1266
 #, php-format
 msgid "Reset your password for %s"
 msgstr ""
 
 #. translators: %s: User's first name, or display name when there is none
-#: app/Hooks/Handlers/CustomAuthHandler.php:1260
+#: app/Hooks/Handlers/CustomAuthHandler.php:1271
 #, php-format
 msgid "Hi %s,"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1261
+#: app/Hooks/Handlers/CustomAuthHandler.php:1272
 msgid "Someone asked to reset the password for this account:"
 msgstr ""
 
 #. translators: %s: User's Login
-#: app/Hooks/Handlers/CustomAuthHandler.php:1263
+#: app/Hooks/Handlers/CustomAuthHandler.php:1274
 #, php-format
 msgid "Username: %s"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1265
+#: app/Hooks/Handlers/CustomAuthHandler.php:1276
 msgid "If you did not request to reset your password, please ignore this email."
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1279
+#: app/Hooks/Handlers/CustomAuthHandler.php:1290
 msgid "Reset your password"
 msgstr ""
 
 #. translators: %s: Form Field Label
-#: app/Hooks/Handlers/CustomAuthHandler.php:1336
+#: app/Hooks/Handlers/CustomAuthHandler.php:1347
 #, php-format
 msgid "%s is required"
 msgstr ""
 
 #. translators: %s: Form Field Label
-#: app/Hooks/Handlers/CustomAuthHandler.php:1342
+#: app/Hooks/Handlers/CustomAuthHandler.php:1353
 #, php-format
 msgid "Provided %s is not a valid email"
 msgstr ""
 
 #. translators: %s: Form Field Label
-#: app/Hooks/Handlers/CustomAuthHandler.php:1351
+#: app/Hooks/Handlers/CustomAuthHandler.php:1362
 #, php-format
 msgid "Please select a valid %s"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1359
+#: app/Hooks/Handlers/CustomAuthHandler.php:1370
 msgid "Password must be at least 6 characters long"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1469
+#: app/Hooks/Handlers/CustomAuthHandler.php:1480
 #: app/Services/TransStrings.php:1213
 msgid "Username or Email Address"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1471
+#: app/Hooks/Handlers/CustomAuthHandler.php:1482
 #: app/Services/TransStrings.php:845
 msgid "Remember Me"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1472
+#: app/Hooks/Handlers/CustomAuthHandler.php:1483
 #: app/Services/TransStrings.php:597
 msgid "Log In"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1564
+#: app/Hooks/Handlers/CustomAuthHandler.php:1575
 msgid "Too many requests. Please try again later"
 msgstr ""
 
 #. translators: %s: Email
-#: app/Hooks/Handlers/CustomAuthHandler.php:1615
+#: app/Hooks/Handlers/CustomAuthHandler.php:1626
 #, php-format
 msgid "A verification code has been sent to %s. Please provide the code below: "
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1618
-#: app/Services/SystemEmailService.php:116
+#: app/Hooks/Handlers/CustomAuthHandler.php:1629
+#: app/Services/SystemEmailService.php:120
 msgid "Verification Code"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1622
+#: app/Hooks/Handlers/CustomAuthHandler.php:1633
 msgid "2FA Code"
 msgstr ""
 
-#: app/Hooks/Handlers/CustomAuthHandler.php:1637
+#: app/Hooks/Handlers/CustomAuthHandler.php:1648
 msgid "Complete Signup"
 msgstr ""
 
@@ -735,7 +735,7 @@ msgstr ""
 #. translators: %d: munites
 #. translators: %d: Minite
 #: app/Hooks/Handlers/LoginSecurityHandler.php:1176
-#: app/Hooks/Handlers/MagicLoginHandler.php:202
+#: app/Hooks/Handlers/MagicLoginHandler.php:205
 #, php-format
 msgid "Too many tries. Please wait %d minutes and try again."
 msgstr ""
@@ -767,7 +767,7 @@ msgstr ""
 #: app/Hooks/Handlers/LoginSecurityHandler.php:1246
 #: app/Hooks/Handlers/LoginSecurityHandler.php:1331
 #: app/Http/Controllers/SystemEmailsController.php:44
-#: app/Services/SystemEmailService.php:119
+#: app/Services/SystemEmailService.php:123
 #: app/Services/TransStrings.php:395
 msgid "Email"
 msgstr ""
@@ -818,39 +818,39 @@ msgstr ""
 msgid "[%1$s] Blocked from login - %2$s"
 msgstr ""
 
-#: app/Hooks/Handlers/MagicLoginHandler.php:79
-#: app/Hooks/Handlers/MagicLoginHandler.php:109
+#: app/Hooks/Handlers/MagicLoginHandler.php:82
+#: app/Hooks/Handlers/MagicLoginHandler.php:112
 #: app/Hooks/Handlers/PasskeyLoginHandler.php:187
 msgid "Or"
 msgstr ""
 
-#: app/Hooks/Handlers/MagicLoginHandler.php:85
+#: app/Hooks/Handlers/MagicLoginHandler.php:88
 msgid "Email me a login link"
 msgstr ""
 
-#: app/Hooks/Handlers/MagicLoginHandler.php:91
+#: app/Hooks/Handlers/MagicLoginHandler.php:94
 msgid "Enter the email address or username associated with your account, and we'll send a magic link to your inbox."
 msgstr ""
 
-#: app/Hooks/Handlers/MagicLoginHandler.php:114
+#: app/Hooks/Handlers/MagicLoginHandler.php:117
 msgid "Use Regular Login form"
 msgstr ""
 
-#: app/Hooks/Handlers/MagicLoginHandler.php:162
+#: app/Hooks/Handlers/MagicLoginHandler.php:165
 msgid "Sign-in links are switched off on this site."
 msgstr ""
 
-#: app/Hooks/Handlers/MagicLoginHandler.php:334
+#: app/Hooks/Handlers/MagicLoginHandler.php:340
 msgid "We just emailed a login link to your registered email. Click the link to sign in."
 msgstr ""
 
 #. translators: %s: User Email
-#: app/Hooks/Handlers/MagicLoginHandler.php:338
+#: app/Hooks/Handlers/MagicLoginHandler.php:344
 #, php-format
 msgid "We just emailed a magic link to %s. Click the link to sign in."
 msgstr ""
 
-#: app/Hooks/Handlers/MagicLoginHandler.php:342
+#: app/Hooks/Handlers/MagicLoginHandler.php:348
 msgid "Check your inbox"
 msgstr ""
 
@@ -1291,66 +1291,66 @@ msgstr ""
 msgid "It currently covers %1$s, who can sign in with a password alone. Remove the %2$s line once the second factor is working again."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaHandler.php:214
+#: app/Hooks/Handlers/TwoFaHandler.php:215
 msgid "Provide Login Code"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaHandler.php:464
-#: app/Services/TwoFa/EmailTwoFaMethod.php:170
+#: app/Hooks/Handlers/TwoFaHandler.php:465
+#: app/Services/TwoFa/EmailTwoFaMethod.php:174
 msgid "Please enter your login code."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaHandler.php:476
+#: app/Hooks/Handlers/TwoFaHandler.php:477
 msgid "That link or code is not valid."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaHandler.php:490
-#: app/Hooks/Handlers/TwoFaHandler.php:581
+#: app/Hooks/Handlers/TwoFaHandler.php:491
+#: app/Hooks/Handlers/TwoFaHandler.php:582
 msgid "That code has expired. Please sign in again."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaHandler.php:501
+#: app/Hooks/Handlers/TwoFaHandler.php:502
 #: app/Services/TwoFa/TotpTwoFaMethod.php:270
 msgid "That way of signing in is not available for your account."
 msgstr ""
 
 #. translators: %d: minutes
-#: app/Hooks/Handlers/TwoFaHandler.php:511
+#: app/Hooks/Handlers/TwoFaHandler.php:512
 #, php-format
 msgid "Too many wrong codes. Please wait %d minutes, then sign in again."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaHandler.php:536
+#: app/Hooks/Handlers/TwoFaHandler.php:537
 msgid "Too many tries with that code. Please sign in again."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaHandler.php:561
+#: app/Hooks/Handlers/TwoFaHandler.php:562
 msgid "That code is not correct. If you got more than one email, use the code from the newest one."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaHandler.php:562
+#: app/Hooks/Handlers/TwoFaHandler.php:563
 msgid "That code is not correct. Please try again."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaHandler.php:651
+#: app/Hooks/Handlers/TwoFaHandler.php:652
 msgid "Something went wrong while signing you in. Please try again."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaHandler.php:742
+#: app/Hooks/Handlers/TwoFaHandler.php:743
 msgid "This account needs a second factor, which cannot be completed over the REST API. Sign in through the site's login page, or use an application password."
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaHandler.php:1256
+#: app/Hooks/Handlers/TwoFaHandler.php:1259
 msgid "Finish signing in"
 msgstr ""
 
 #. translators: %s: URL of the second factor form
-#: app/Hooks/Handlers/TwoFaHandler.php:1261
+#: app/Hooks/Handlers/TwoFaHandler.php:1264
 #, php-format
 msgid "Finish signing in at %s"
 msgstr ""
 
-#: app/Hooks/Handlers/TwoFaHandler.php:1489
+#: app/Hooks/Handlers/TwoFaHandler.php:1492
 msgid "That code is not correct."
 msgstr ""
 
@@ -2073,69 +2073,73 @@ msgstr ""
 msgid "Invalid file"
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:513
+#: app/Http/Controllers/SettingsController.php:495
+msgid "This image is too large to upload. Please use a smaller one."
+msgstr ""
+
+#: app/Http/Controllers/SettingsController.php:518
 msgid "Sorry, you can only upload JPG, PNG, GIF, WebP or BMP files."
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:541
-#: app/Http/Controllers/SettingsController.php:632
+#: app/Http/Controllers/SettingsController.php:546
+#: app/Http/Controllers/SettingsController.php:637
 msgid "This feature is only available in the server mode."
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:556
+#: app/Http/Controllers/SettingsController.php:561
 msgid "Site has been removed successfully"
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:574
+#: app/Http/Controllers/SettingsController.php:579
 msgid "Invalid site URL"
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:577
+#: app/Http/Controllers/SettingsController.php:582
 msgid "Invalid callback URL"
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:607
+#: app/Http/Controllers/SettingsController.php:612
 msgid "This site already exists."
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:623
+#: app/Http/Controllers/SettingsController.php:628
 msgid "Site has been added successfully"
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:682
+#: app/Http/Controllers/SettingsController.php:687
 msgid "Invalid Site ID"
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:686
+#: app/Http/Controllers/SettingsController.php:691
 msgid "Invalid server token"
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:694
-#: app/Http/Controllers/SettingsController.php:701
+#: app/Http/Controllers/SettingsController.php:699
+#: app/Http/Controllers/SettingsController.php:706
 msgid "Invalid user token"
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:725
+#: app/Http/Controllers/SettingsController.php:730
 msgid "That sign-in link has expired. Please try again."
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:768
+#: app/Http/Controllers/SettingsController.php:773
 msgid "You do not have permission to install plugins"
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:772
+#: app/Http/Controllers/SettingsController.php:777
 msgid "FluentSMTP is already installed as part of Fluent Mail plugin."
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:785
+#: app/Http/Controllers/SettingsController.php:790
 msgid "Plugin installation failed. Please try again."
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:789
+#: app/Http/Controllers/SettingsController.php:794
 msgid "FluentSMTP has been installed successfully"
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:852
+#: app/Http/Controllers/SettingsController.php:857
 msgid "Could not retrieve plugin download link."
 msgstr ""
 
@@ -2201,19 +2205,23 @@ msgstr ""
 msgid "Email body is not valid. Please check the smartcodes."
 msgstr ""
 
-#: app/Http/Controllers/SystemEmailsController.php:193
+#: app/Http/Controllers/SystemEmailsController.php:179
+msgid "This email could show a sign-in link or code to somebody else. Use the link code alone as the address of a button, or put the code in the text of an email to the user."
+msgstr ""
+
+#: app/Http/Controllers/SystemEmailsController.php:196
 msgid "Email settings have been updated."
 msgstr ""
 
-#: app/Http/Controllers/SystemEmailsController.php:260
+#: app/Http/Controllers/SystemEmailsController.php:263
 msgid "From email is not valid"
 msgstr ""
 
-#: app/Http/Controllers/SystemEmailsController.php:270
+#: app/Http/Controllers/SystemEmailsController.php:273
 msgid "Reply to email is not valid"
 msgstr ""
 
-#: app/Http/Controllers/SystemEmailsController.php:283
+#: app/Http/Controllers/SystemEmailsController.php:286
 msgid "Email template settings have been updated."
 msgstr ""
 
@@ -2463,63 +2471,72 @@ msgstr ""
 msgid "Revoked the application password \"%1$s\" of %2$s."
 msgstr ""
 
-#: app/Services/AuthService.php:46
+#: app/Services/AuthService.php:42
+msgid "Social login is not available for this account here. Please sign in with your password."
+msgstr ""
+
+#: app/Services/AuthService.php:51
 msgid "User registration is disabled"
 msgstr ""
 
-#: app/Services/AuthService.php:188
+#: app/Services/AuthService.php:215
 msgid "User not found"
 msgstr ""
 
-#: app/Services/AuthService.php:198
+#: app/Services/AuthService.php:225
 msgid "You are not allowed to login."
 msgstr ""
 
-#: app/Services/AuthService.php:464
+#: app/Services/AuthService.php:431
+#: app/Services/AuthService.php:622
+msgid "<strong>Error</strong>: That email address cannot be used to register here."
+msgstr ""
+
+#: app/Services/AuthService.php:497
 msgid "<strong>Error</strong>: We could not create your account. Please contact the site owner."
 msgstr ""
 
-#: app/Services/AuthService.php:568
+#: app/Services/AuthService.php:601
 msgid "<strong>Error</strong>: Please enter a username."
 msgstr ""
 
-#: app/Services/AuthService.php:570
+#: app/Services/AuthService.php:603
 msgid "<strong>Error</strong>: That username uses characters that are not allowed. Please try another one."
 msgstr ""
 
-#: app/Services/AuthService.php:573
+#: app/Services/AuthService.php:606
 msgid "<strong>Error</strong>: That username is already taken. Please choose another one."
 msgstr ""
 
-#: app/Services/AuthService.php:578
+#: app/Services/AuthService.php:611
 msgid "<strong>Error</strong>: That username is not available. Please choose another one."
 msgstr ""
 
-#: app/Services/AuthService.php:584
+#: app/Services/AuthService.php:617
 msgid "<strong>Error</strong>: Please enter your email address."
 msgstr ""
 
-#: app/Services/AuthService.php:586
+#: app/Services/AuthService.php:619
 msgid "<strong>Error</strong>: That email address does not look right."
 msgstr ""
 
-#: app/Services/AuthService.php:591
+#: app/Services/AuthService.php:626
 msgid "<strong>Error:</strong> That email address already has an account. Please sign in, or reset your password."
 msgstr ""
 
-#: app/Services/AuthService.php:612
-#: app/Services/AuthService.php:641
+#: app/Services/AuthService.php:669
+#: app/Services/AuthService.php:698
 msgid "That code does not match the one we emailed you. Please check and try again."
 msgstr ""
 
-#: app/Services/AuthService.php:616
-#: app/Services/AuthService.php:633
-#: app/Services/AuthService.php:651
+#: app/Services/AuthService.php:673
+#: app/Services/AuthService.php:690
+#: app/Services/AuthService.php:708
 msgid "That code has expired. Please ask for a new one."
 msgstr ""
 
 #. translators: %1$s: Site Name, %2$d: login code
-#: app/Services/BuiltInEmails.php:26
+#: app/Services/BuiltInEmails.php:27
 #, php-format
 msgid "Your login code for %1$s - %2$d"
 msgstr ""
@@ -2529,92 +2546,92 @@ msgstr ""
 #. translators: %s: First Name
 #. translators: %s: First Name placeholder.
 #. translators: %s: the new user's display name placeholder
-#: app/Services/BuiltInEmails.php:30
-#: app/Services/BuiltInEmails.php:71
-#: app/Services/BuiltInEmails.php:111
-#: app/Services/SystemEmailService.php:306
-#: app/Services/SystemEmailService.php:479
+#: app/Services/BuiltInEmails.php:31
+#: app/Services/BuiltInEmails.php:72
+#: app/Services/BuiltInEmails.php:112
+#: app/Services/SystemEmailService.php:385
+#: app/Services/SystemEmailService.php:558
 #, php-format
 msgid "Hello %s,"
 msgstr ""
 
 #. translators: %s: Site Name
-#: app/Services/BuiltInEmails.php:32
+#: app/Services/BuiltInEmails.php:33
 #, php-format
 msgid "Someone asked to sign in to %s. Here is the code to type into the login form:"
 msgstr ""
 
-#: app/Services/BuiltInEmails.php:33
+#: app/Services/BuiltInEmails.php:34
 msgid "Your Login Code: "
 msgstr ""
 
 #. translators: %d: Minute
-#: app/Services/BuiltInEmails.php:36
+#: app/Services/BuiltInEmails.php:37
 #, php-format
 msgid "This code will expire in %d minutes and can only be used once."
 msgstr ""
 
-#: app/Services/BuiltInEmails.php:45
+#: app/Services/BuiltInEmails.php:46
 msgid "Or you can sign in by tapping the button below."
 msgstr ""
 
 #. translators: %s: Site Name
-#: app/Services/BuiltInEmails.php:48
-#: app/Services/BuiltInEmails.php:67
-#: app/Services/BuiltInEmails.php:80
+#: app/Services/BuiltInEmails.php:49
+#: app/Services/BuiltInEmails.php:68
+#: app/Services/BuiltInEmails.php:81
 #: app/Views/magic_login/redeem.php:33
 #, php-format
 msgid "Sign in to %s"
 msgstr ""
 
-#: app/Services/BuiltInEmails.php:55
-#: app/Services/BuiltInEmails.php:88
+#: app/Services/BuiltInEmails.php:56
+#: app/Services/BuiltInEmails.php:89
 msgid "If you did not make this request, you can safely ignore this email."
 msgstr ""
 
 #. translators: %s: Site Name
-#: app/Services/BuiltInEmails.php:73
+#: app/Services/BuiltInEmails.php:74
 #, php-format
 msgid "Click the link below to sign in to your %s account"
 msgstr ""
 
 #. translators: %d: Minute
-#: app/Services/BuiltInEmails.php:75
+#: app/Services/BuiltInEmails.php:76
 #, php-format
 msgid "This link will expire in %d minutes and can only be used once."
 msgstr ""
 
-#: app/Services/BuiltInEmails.php:85
+#: app/Services/BuiltInEmails.php:86
 msgid "If the button above does not work, paste this link into your web browser:"
 msgstr ""
 
 #. translators: %s: Site Name
 #. translators: %s: Site Name placeholder.
-#: app/Services/BuiltInEmails.php:104
-#: app/Services/SystemEmailService.php:280
+#: app/Services/BuiltInEmails.php:105
+#: app/Services/SystemEmailService.php:359
 #, php-format
 msgid "Your registration verification code for %s"
 msgstr ""
 
-#: app/Services/BuiltInEmails.php:112
-#: app/Services/SystemEmailService.php:310
+#: app/Services/BuiltInEmails.php:113
+#: app/Services/SystemEmailService.php:389
 msgid "Thanks for signing up. Enter the code below on the registration page to finish setting up your account."
 msgstr ""
 
 #. translators: %s: Verification code
 #. translators: %s: Verification code placeholder.
-#: app/Services/BuiltInEmails.php:114
-#: app/Services/SystemEmailService.php:308
+#: app/Services/BuiltInEmails.php:115
+#: app/Services/SystemEmailService.php:387
 #, php-format
 msgid "Verification Code: %s"
 msgstr ""
 
-#: app/Services/BuiltInEmails.php:116
-#: app/Services/SystemEmailService.php:312
+#: app/Services/BuiltInEmails.php:117
+#: app/Services/SystemEmailService.php:391
 msgid "The code works for 10 minutes. If you did not ask for it, you can ignore this email."
 msgstr ""
 
-#: app/Services/BuiltInEmails.php:128
+#: app/Services/BuiltInEmails.php:129
 msgid "Activate your account"
 msgstr ""
 
@@ -4130,155 +4147,155 @@ msgstr ""
 msgid "This is the only check that can tell you a file was edited after somebody got in."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:28
-#: app/Services/SystemEmailService.php:86
+#: app/Services/SystemEmailService.php:32
+#: app/Services/SystemEmailService.php:90
 msgid "New User Registration Notification"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:29
+#: app/Services/SystemEmailService.php:33
 msgid "An essential email sent to new users upon account signup."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:34
-#: app/Services/SystemEmailService.php:47
+#: app/Services/SystemEmailService.php:38
+#: app/Services/SystemEmailService.php:51
 msgid "Password Set URL"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:39
+#: app/Services/SystemEmailService.php:43
 msgid "Password Reset Request Email"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:40
+#: app/Services/SystemEmailService.php:44
 msgid "A security-critical email sent when a user requests to reset their password, containing a unique reset link with time-limited access."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:52
+#: app/Services/SystemEmailService.php:56
 msgid "Email Address Change Confirmation"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:53
+#: app/Services/SystemEmailService.php:57
 msgid "Sent to the new email addresses to confirm and validate an email address change, providing security against unauthorized modifications."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:60
+#: app/Services/SystemEmailService.php:64
 msgid "Confirm Email Change URL"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:61
+#: app/Services/SystemEmailService.php:65
 msgid "New Email Address"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:66
+#: app/Services/SystemEmailService.php:70
 msgid "Email Address Change Notification After Confirmation"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:67
+#: app/Services/SystemEmailService.php:71
 msgid "Send email notification to the old email address of the user after confirmation."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:72
+#: app/Services/SystemEmailService.php:76
 msgid "Previous Email Address"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:77
+#: app/Services/SystemEmailService.php:81
 msgid "Welcome email after sign-up when the password is set by the user"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:78
+#: app/Services/SystemEmailService.php:82
 msgid "A friendly welcome email sent to new users after registering via the FluentAuth Signup Form or when the password is set."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:87
+#: app/Services/SystemEmailService.php:91
 msgid "An essential email sent to the admin when someone signup."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:93
-#: app/Services/SystemEmailService.php:105
+#: app/Services/SystemEmailService.php:97
+#: app/Services/SystemEmailService.php:109
 msgid "User Profile Edit URL"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:98
+#: app/Services/SystemEmailService.php:102
 msgid "Password Change Notification"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:99
+#: app/Services/SystemEmailService.php:103
 msgid "Sent to the admin every time a user resets their password. Worth turning off on a site with a lot of users."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:110
+#: app/Services/SystemEmailService.php:114
 msgid "Signup Verification Code Email"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:111
+#: app/Services/SystemEmailService.php:115
 msgid "Sent before an account is created to verify the email address entered on the signup form."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:125
+#: app/Services/SystemEmailService.php:129
 msgid "Two-Factor Authentication (2FA) Code Email"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:126
+#: app/Services/SystemEmailService.php:130
 msgid "An email containing a time-sensitive authentication code sent to users during the login process when Two-Factor Authentication (2FA) is enabled."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:133
-#: app/Services/TwoFa/EmailTwoFaMethod.php:194
+#: app/Services/SystemEmailService.php:137
+#: app/Services/TwoFa/EmailTwoFaMethod.php:198
 msgid "Login code"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:134
-#: app/Services/SystemEmailService.php:147
+#: app/Services/SystemEmailService.php:138
+#: app/Services/SystemEmailService.php:151
 msgid "Secure Signin URL"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:139
+#: app/Services/SystemEmailService.php:143
 msgid "Login Email via Magic URL"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:140
+#: app/Services/SystemEmailService.php:144
 msgid "This email will be sent to user when a user requests to login via Magic URL."
 msgstr ""
 
 #. translators: %s: site name placeholder
-#: app/Services/SystemEmailService.php:265
+#: app/Services/SystemEmailService.php:344
 #, php-format
 msgid "Welcome to %s - your account is ready"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:480
+#: app/Services/SystemEmailService.php:559
 msgid "Thank you for signing up. Your account is ready to use."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:481
+#: app/Services/SystemEmailService.php:560
 msgid "Your account details:"
 msgstr ""
 
 #. translators: %s: the new user's email address placeholder
-#: app/Services/SystemEmailService.php:484
+#: app/Services/SystemEmailService.php:563
 #, php-format
 msgid "Login email: %s"
 msgstr ""
 
 #. translators: %s: the login page address placeholder
-#: app/Services/SystemEmailService.php:486
+#: app/Services/SystemEmailService.php:565
 #, php-format
 msgid "Login URL: %s"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:489
+#: app/Services/SystemEmailService.php:568
 msgid "Visit the website"
 msgstr ""
 
-#: app/Services/SystemEmailService.php:491
+#: app/Services/SystemEmailService.php:570
 msgid "If you have any questions, please contact us."
 msgstr ""
 
-#: app/Services/SystemEmailService.php:492
+#: app/Services/SystemEmailService.php:571
 msgid "Best regards,"
 msgstr ""
 
 #. translators: %s: site name placeholder
-#: app/Services/SystemEmailService.php:494
+#: app/Services/SystemEmailService.php:573
 #, php-format
 msgid "All at %s"
 msgstr ""
@@ -9554,11 +9571,11 @@ msgstr ""
 msgid "We have emailed you a login code."
 msgstr ""
 
-#: app/Services/TwoFa/EmailTwoFaMethod.php:193
+#: app/Services/TwoFa/EmailTwoFaMethod.php:197
 msgid "Check your email for your login code, then type it in below."
 msgstr ""
 
-#: app/Services/TwoFa/EmailTwoFaMethod.php:196
+#: app/Services/TwoFa/EmailTwoFaMethod.php:200
 #: app/Services/TwoFa/TotpTwoFaMethod.php:315
 msgid "Login Code"
 msgstr ""

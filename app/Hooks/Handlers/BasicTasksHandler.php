@@ -298,7 +298,10 @@ class BasicTasksHandler
      */
     public function maybeBlockAuthorIdLookup()
     {
-        if (!isset($_GET['author']) || is_array($_GET['author'])) {
+        // WordPress reads a posted id too, and redirect_canonical() leaves a POST alone.
+        $author = $_POST['author'] ?? $_GET['author'] ?? null;
+
+        if ($author === null || is_array($author)) {
             return;
         }
 
@@ -308,7 +311,7 @@ class BasicTasksHandler
          * redirect_canonical() follows it to the slug, so a stricter test here than
          * core's own is a hole, not a safeguard.
          */
-        $authorId = preg_replace('/[^0-9]/', '', (string)wp_unslash($_GET['author']));
+        $authorId = preg_replace('/[^0-9]/', '', (string)wp_unslash($author));
 
         if ($authorId === '') {
             return;
@@ -537,7 +540,7 @@ class BasicTasksHandler
         $data = [
             'body'        => implode('', $lines),
             /* translators: %s: site name */
-            'pre_header'  => sprintf(__('Sign-in report for %s', 'fluent-security'), $siteName),
+            'pre_header'  => sprintf(__('Sign-in report for %s', 'fluent-security'), get_bloginfo('name')),
             'show_footer' => true
         ];
 

@@ -8,6 +8,7 @@ use FluentAuth\App\Hooks\Handlers\MagicLoginHandler;
 use FluentAuth\App\Hooks\Handlers\WPSystemEmailHandler;
 use FluentAuth\App\Http\Controllers\SystemEmailsController;
 use FluentAuth\App\Services\AuthService;
+use FluentAuth\App\Services\BuiltInEmails;
 use FluentAuth\App\Services\SystemEmailService;
 use FluentAuth\App\Services\TwoFa\EmailTwoFaMethod;
 
@@ -691,6 +692,38 @@ class SystemEmailsTest extends BaseTestCase
         $headers = $this->headers($this->onlyMailTo('headed@example.test'));
         $this->assertContains('From: Acme Shop <hello@acme.test>', $headers);
         $this->assertContains('Reply-To: Acme Help <help@acme.test>', $headers);
+    }
+
+    /* ------------------------------------------------- the site title in an email */
+
+    /** A title that opens a tag around the link would send the link to another website. */
+    public function test_the_site_title_adds_no_html_to_an_email()
+    {
+        update_option('blogname', "Bob's <img src='https://evil.test/?");
+        $user = $this->makeUser('titled');
+
+        $builtIn = BuiltInEmails::twoFaCode($user, '104729', 'https://example.test/', 10);
+        $this->assertSame("Your login code for Bob's <img src='https://evil.test/? - 104729", $builtIn['subject']);
+        $this->assertStringNotContainsString('<img', $builtIn['body']);
+
+        foreach ([
+            BuiltInEmails::magicLink($user, 'https://example.test/', 10),
+            BuiltInEmails::signupCode(['first_name' => 'Ann'], '104729'),
+        ] as $builtIn) {
+            $this->assertStringContainsString("Bob's <img src='https://evil.test/?", $builtIn['subject']);
+            $this->assertStringNotContainsString('<img', $builtIn['body']);
+        }
+
+        $this->setEmail('two_fa_email_to_user', 'active', [
+            'subject' => 'Code for {{site.name}}',
+            'body'    => '<p>{{site.name}} ##user.secure_signin_url##</p>',
+        ]);
+        $this->assertTrue($this->send2FaEmail($user, '104729'));
+
+        $mail = $this->onlyMailTo('titled@example.test');
+        $this->assertSame("Code for Bob's <img src='https://evil.test/?", $mail['subject']);
+        $this->assertStringNotContainsString('<img', $mail['message']);
+        $this->assertStringContainsString('https://example.test/secure-signin', $mail['message']);
     }
 
     /* ------------------------------------------------- percent signs in a subject */

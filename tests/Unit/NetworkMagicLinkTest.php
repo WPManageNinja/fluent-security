@@ -3,7 +3,6 @@
 namespace FluentAuth\Tests\Unit;
 
 use FluentAuth\App\Helpers\Helper;
-use FluentAuth\App\Hooks\Handlers\MagicLoginHandler;
 use FluentAuth\App\Modules\Network\NetworkMode;
 
 /**
@@ -60,6 +59,26 @@ class NetworkMagicLinkTest extends BaseTestCase
         }
     }
 
+    public function test_what_somebody_may_do_on_another_site_decides_too()
+    {
+        $shopEditor = self::factory()->user->create();
+        add_user_to_blog($this->shop, $shopEditor, 'editor');
+        add_user_to_blog($this->members, $shopEditor, 'subscriber');
+
+        $ownEditor = self::factory()->user->create();
+        add_user_to_blog($this->shop, $ownEditor, 'subscriber');
+        add_user_to_blog($this->members, $ownEditor, 'editor');
+
+        foreach (['separate setups', 'one setup'] as $mode) {
+            if ($mode === 'one setup') {
+                $this->switchOn();
+            }
+
+            $this->assertSame([true, true], $this->whoGetsLinks($this->shop, [$shopEditor, $ownEditor]), $mode);
+            $this->assertSame([false, true], $this->whoGetsLinks($this->members, [$shopEditor, $ownEditor]), $mode);
+        }
+    }
+
     public function test_a_login_page_moved_to_the_main_domain_changes_nothing()
     {
         $networkAdmin = self::factory()->user->create();
@@ -74,14 +93,11 @@ class NetworkMagicLinkTest extends BaseTestCase
     /** @return bool[] */
     private function whoGetsLinks($site, $userIds)
     {
-        $canUse = new \ReflectionMethod(MagicLoginHandler::class, 'mayEmailLink');
-        $canUse->setAccessible(true);
-
-        return NetworkMode::onSite($site, function () use ($userIds, $canUse) {
+        return NetworkMode::onSite($site, function () use ($userIds) {
             Helper::resetStatics();
 
-            return array_map(function ($userId) use ($canUse) {
-                return $canUse->invoke(new MagicLoginHandler(), get_userdata($userId));
+            return array_map(function ($userId) {
+                return Helper::mayEmailSignInLink(get_userdata($userId));
             }, $userIds);
         });
     }

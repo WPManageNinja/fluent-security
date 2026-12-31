@@ -151,6 +151,43 @@ class MagicLoginTest extends BaseTestCase
         $this->assertEqualsWithDelta(2 * DAY_IN_SECONDS, $this->signedInSessionLength(), 5);
     }
 
+    /**
+     * @dataProvider rememberChoices
+     */
+    public function testAMagicLinkKeepsTheChoiceMadeWhenItWasRequested($default, $choice, $days)
+    {
+        $settings = get_option('__fls_auth_settings', []);
+        $settings['remember_default'] = $default;
+        update_option('__fls_auth_settings', $settings, false);
+        Helper::resetStatics();
+
+        $body = '';
+        $trap = function ($sent, $mail) use (&$body) {
+            $body = $mail['message'];
+
+            return true;
+        };
+        add_filter('pre_wp_mail', $trap, 10, 2);
+        $this->requestLink($choice === null ? [] : ['remember' => $choice]);
+        remove_filter('pre_wp_mail', $trap, 10);
+
+        $this->assertSame(1, preg_match('/fls_al=([a-f0-9]+:\d+)/', $body, $match));
+        $this->assertTrue($this->handler->isRedeemable($match[1]));
+        $this->assertTrue($this->handler->makeLogin($match[1]));
+        $this->assertEqualsWithDelta($days * DAY_IN_SECONDS, $this->signedInSessionLength(), 5);
+    }
+
+    public function rememberChoices()
+    {
+        return [
+            'unticked'                   => ['yes', 'no', 2],
+            'ticked'                     => ['no', 'yes', 14],
+            'left ticked'                => ['yes', 'yes', 14],
+            'no box, remembered default' => ['yes', null, 14],
+            'no box, other default'      => ['no', null, 2],
+        ];
+    }
+
     public function testAMagicLinkThatOwesAFactorStaysRememberedAfterTheChallenge()
     {
         $settings = get_option('__fls_auth_settings', []);
@@ -182,6 +219,17 @@ class MagicLoginTest extends BaseTestCase
         $this->assertNotNull($pending, 'precondition: a challenge was raised');
         $this->assertStringEndsWith('-auth', $pending->login_hash);
         $this->assertArrayNotHasKey('rememberme', $_REQUEST);
+
+        // A site can choose the people whose link is enough.
+        $skip = function ($skip, $user) {
+            return $user->ID === $this->user->ID;
+        };
+        add_filter('fluent_auth/magic_login_skip_2fa', $skip, 10, 2);
+
+        $this->assertTrue($this->handler->makeLogin($this->issueLink()));
+        $this->assertSame($this->user->ID, get_current_user_id());
+
+        remove_filter('fluent_auth/magic_login_skip_2fa', $skip, 10);
     }
 
     /**

@@ -8,6 +8,10 @@ use FluentAuth\App\Services\Libs\Emogrifier\Emogrifier;
 
 class SystemEmailService
 {
+    /** Smart codes that open an account, or move it to another email address. */
+    const SECRET_LINKS = 'user\s*\.\s*(password_reset_url|password_set_url|secure_signin_url|confirm_email_change_url)';
+    const SECRET_CODES = '/' . self::SECRET_LINKS . '|user\s*\.\s*two_fa_code|signup\s*\.\s*verification_code/';
+
     private static $formattedSettings = null;
 
     /**
@@ -198,6 +202,16 @@ class SystemEmailService
         $emails = $settings['emails'] ?? [];
         $globalSettings = $settings['template_settings'] ?? [];
 
+        // Before 3.3.0 the administrator of any site of a network could save these.
+        if (is_multisite()) {
+            $emails = array_filter((array)$emails, function ($email, $type) {
+                return Arr::get((array)$email, 'status') !== 'active' || !self::leaksSecret($type, Arr::get((array)$email, 'email'));
+            }, ARRAY_FILTER_USE_BOTH);
+            $globalSettings = array_filter((array)$globalSettings, function ($value) {
+                return !is_string($value) || !preg_match(self::SECRET_CODES, self::decode($value));
+            });
+        }
+
         $emails = wp_parse_args($emails, $emailsDefault);
         $globalSettings = wp_parse_args($globalSettings, $emailConfig);
 
@@ -207,6 +221,71 @@ class SystemEmailService
         ];
 
         return self::$formattedSettings;
+    }
+
+    /**
+     * Whether an email template hands a sign-in secret to somebody other than the account's owner.
+     *
+     * @param string $type
+     * @param array $email subject and body
+     * @return bool
+     */
+    public static function leaksSecret($type, $email)
+    {
+        $subject = Arr::get((array)$email, 'subject');
+        $body = Arr::get((array)$email, 'body');
+        $body = is_string($body) ? $body : '';
+
+        // The site's own administrator reads these.
+        if (substr($type, -9) === '_to_admin') {
+            return (bool)preg_match(self::SECRET_CODES, self::decode($body . "\n" . (is_string($subject) ? $subject : '')));
+        }
+
+        return self::sendsSecretAway($body);
+    }
+
+    /** Some emails read their codes after the HTML is parsed, when &#46; is a dot. */
+    private static function decode($html)
+    {
+        return html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
+    /**
+     * Whether a template puts a sign-in secret in an address that is not the secret link itself,
+     * such as an image on another website that is loaded when the email is opened.
+     *
+     * @param string $html
+     * @return bool
+     */
+    private static function sendsSecretAway($html)
+    {
+        $decoded = self::decode($html);
+
+        if (!preg_match(self::SECRET_CODES, $decoded)) {
+            return false;
+        }
+
+        // A code can hold a default text, and a tag in there would open around the secret.
+        preg_match_all('/({{|##)+(.*?)(}}|##)/', $html . "\n" . $decoded, $codes);
+
+        // Some servers run PHP without the DOM extension.
+        if (preg_grep('/[<>]/', $codes[2]) || !class_exists('DOMDocument')) {
+            return true;
+        }
+
+        $dom = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="UTF-8"?><body>' . $html . '</body>');
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        foreach ((new \DOMXPath($dom))->query('//@*|//style') as $node) {
+            if (preg_match(self::SECRET_CODES, $node->nodeValue) && !preg_match('/^\s*(##|{{)\s*' . self::SECRET_LINKS . '\s*(##|}})\s*$/', $node->nodeValue)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static function getEmailSettingsByType($emailType)
@@ -590,7 +669,9 @@ class SystemEmailService
         }
 
         // Parse site/account tokens first: signup input must never become a smartcode.
-        return strtr((new SmartCodeParser())->parse($template, null), $replaces);
+        $parser = new SmartCodeParser();
+
+        return strtr($html ? $parser->parse($template, null) : $parser->parseSubject($template, null), $replaces);
     }
 
     public static function withHtmlTemplate($body, $footer = null, $wpUser = null)

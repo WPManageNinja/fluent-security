@@ -67,7 +67,7 @@ if ! node tests/lint/translation-map.js; then echo 'translation map lint failed'
 # Execute build steps if required
 if "$nodeBuild"; then
   echo -e "\nBuilding Main App\n"
-  npx mix --production
+  if ! npx mix --production; then echo 'frontend build failed'; exit 1; fi
   echo -e "\nBuild Completed for Main App\n"
 fi
 

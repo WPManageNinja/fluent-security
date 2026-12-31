@@ -193,6 +193,25 @@ class BasicTasksHandlerTest extends BaseTestCase
         $this->assertSame(home_url('/'), $sentTo);
     }
 
+    public function testAPostedAuthorIdIsBlockedToo()
+    {
+        $this->saveSettings(['disable_users_rest' => 'yes']);
+        $this->set_permalink_structure('/%postname%/');
+        wp_set_current_user(0);
+        $_POST['author'] = '1';
+
+        try {
+            $sentTo = $this->captureRedirect(function () {
+                $this->handler->maybeBlockAuthorIdLookup();
+            });
+        } finally {
+            unset($_POST['author']);
+            $this->set_permalink_structure('');
+        }
+
+        $this->assertSame(home_url('/'), $sentTo);
+    }
+
     public function testAuthorIdLookupsAreLeftAloneWherePlainPermalinksNeedThem()
     {
         $this->saveSettings(['disable_users_rest' => 'yes']);

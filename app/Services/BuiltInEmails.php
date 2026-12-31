@@ -20,10 +20,11 @@ class BuiltInEmails
 {
     public static function twoFaCode($user, $code, $autoLoginUrl, $validityMinutes)
     {
-        $blogName = html_entity_decode(get_bloginfo('name'), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $blogName = get_bloginfo('name');
 
+        // Stored with & already encoded; a mail subject is plain text.
         /* translators: %1$s: Site Name, %2$d: login code */
-        $subject = sprintf(__('Your login code for %1$s - %2$d', 'fluent-security'), $blogName, $code);
+        $subject = sprintf(__('Your login code for %1$s - %2$d', 'fluent-security'), html_entity_decode($blogName, ENT_QUOTES | ENT_HTML5, 'UTF-8'), $code);
 
         $lines = [
             /* translators: %s: User's Display Name  */
@@ -57,7 +58,7 @@ class BuiltInEmails
 
         return [
             'subject' => $subject,
-            'body'    => self::magicLayout($subject, $lines, $callToAction, $footerLines)
+            'body'    => self::magicLayout(esc_html($subject), $lines, $callToAction, $footerLines)
         ];
     }
 
@@ -89,7 +90,7 @@ class BuiltInEmails
         ];
 
         return [
-            'subject' => $subject,
+            'subject' => wp_specialchars_decode($subject, ENT_QUOTES),
             'body'    => self::magicLayout($subject, $lines, $callToAction, $footerLines)
         ];
     }
@@ -116,7 +117,7 @@ class BuiltInEmails
             $pStart . __('The code works for 10 minutes. If you did not ask for it, you can ignore this email.', 'fluent-security') . '</p>';
 
         return [
-            'subject' => $subject,
+            'subject' => wp_specialchars_decode($subject, ENT_QUOTES),
             'body'    => $message
         ];
     }
@@ -174,7 +175,7 @@ class BuiltInEmails
                 $parser = new SmartCodeParser();
 
                 return self::html([
-                    'subject' => $parser->parse(Arr::get($email, 'subject', ''), $user),
+                    'subject' => $parser->parseSubject(Arr::get($email, 'subject', ''), $user),
                     'body'    => SystemEmailService::withHtmlTemplate($parser->parse(Arr::get($email, 'body', ''), $user), null, $user)
                 ]);
 
